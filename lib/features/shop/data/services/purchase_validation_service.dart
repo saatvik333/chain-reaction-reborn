@@ -35,9 +35,7 @@ class ValidatedPurchase {
 
 /// Service for validating purchase receipts with app stores
 class PurchaseValidationService {
-  PurchaseValidationService({String? androidApiKey, String? iosSharedSecret})
-    : _androidApiKey = androidApiKey,
-      _iosSharedSecret = iosSharedSecret;
+  PurchaseValidationService({this._androidApiKey, this._iosSharedSecret});
   // In production, these should be stored securely (environment variables, key management)
   final String? _androidApiKey;
   final String? _iosSharedSecret;

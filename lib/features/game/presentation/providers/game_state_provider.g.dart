@@ -11,13 +11,13 @@ part of 'game_state_provider.dart';
 /// Notifier for managing game state.
 
 @ProviderFor(GameNotifier)
-const gameProvider = GameNotifierProvider._();
+final gameProvider = GameNotifierProvider._();
 
 /// Notifier for managing game state.
 final class GameNotifierProvider
     extends $NotifierProvider<GameNotifier, GameState?> {
   /// Notifier for managing game state.
-  const GameNotifierProvider._()
+  GameNotifierProvider._()
     : super(
         from: null,
         argument: null,
@@ -44,7 +44,7 @@ final class GameNotifierProvider
   }
 }
 
-String _$gameNotifierHash() => r'8aec7f3f4cc42ecc2f997b6501b615f0073bdd60';
+String _$gameNotifierHash() => r'a576e3b95b5e5ef54377d76a70da9660183c3be7';
 
 /// Notifier for managing game state.
 
@@ -53,7 +53,6 @@ abstract class _$GameNotifier extends $Notifier<GameState?> {
   @$mustCallSuper
   @override
   void runBuild() {
-    final created = build();
     final ref = this.ref as $Ref<GameState?, GameState?>;
     final element =
         ref.element
@@ -63,17 +62,17 @@ abstract class _$GameNotifier extends $Notifier<GameState?> {
               Object?,
               Object?
             >;
-    element.handleValue(ref, created);
+    element.handleCreate(ref, build);
   }
 }
 
 @ProviderFor(currentPlayer)
-const currentPlayerProvider = CurrentPlayerProvider._();
+final currentPlayerProvider = CurrentPlayerProvider._();
 
 final class CurrentPlayerProvider
     extends $FunctionalProvider<Player?, Player?, Player?>
     with $Provider<Player?> {
-  const CurrentPlayerProvider._()
+  CurrentPlayerProvider._()
     : super(
         from: null,
         argument: null,
@@ -109,12 +108,12 @@ final class CurrentPlayerProvider
 String _$currentPlayerHash() => r'f19ce02eb240b22a8b75ee5593a3eb23023a99f4';
 
 @ProviderFor(players)
-const playersProvider = PlayersProvider._();
+final playersProvider = PlayersProvider._();
 
 final class PlayersProvider
     extends $FunctionalProvider<List<Player>?, List<Player>?, List<Player>?>
     with $Provider<List<Player>?> {
-  const PlayersProvider._()
+  PlayersProvider._()
     : super(
         from: null,
         argument: null,
@@ -150,7 +149,7 @@ final class PlayersProvider
 String _$playersHash() => r'f3fa4b572f7fc3929cc1a9fd1e78af4149e44852';
 
 @ProviderFor(flyingAtoms)
-const flyingAtomsProvider = FlyingAtomsProvider._();
+final flyingAtomsProvider = FlyingAtomsProvider._();
 
 final class FlyingAtomsProvider
     extends
@@ -160,7 +159,7 @@ final class FlyingAtomsProvider
           List<FlyingAtom>
         >
     with $Provider<List<FlyingAtom>> {
-  const FlyingAtomsProvider._()
+  FlyingAtomsProvider._()
     : super(
         from: null,
         argument: null,
@@ -196,11 +195,11 @@ final class FlyingAtomsProvider
 String _$flyingAtomsHash() => r'10e4eef1811bdc4a79a3619ced0e02c233eca508';
 
 @ProviderFor(isProcessing)
-const isProcessingProvider = IsProcessingProvider._();
+final isProcessingProvider = IsProcessingProvider._();
 
 final class IsProcessingProvider extends $FunctionalProvider<bool, bool, bool>
     with $Provider<bool> {
-  const IsProcessingProvider._()
+  IsProcessingProvider._()
     : super(
         from: null,
         argument: null,
@@ -236,11 +235,11 @@ final class IsProcessingProvider extends $FunctionalProvider<bool, bool, bool>
 String _$isProcessingHash() => r'0ebbceed3edde5b82888baa7149c8dd66be004d7';
 
 @ProviderFor(isGameOver)
-const isGameOverProvider = IsGameOverProvider._();
+final isGameOverProvider = IsGameOverProvider._();
 
 final class IsGameOverProvider extends $FunctionalProvider<bool, bool, bool>
     with $Provider<bool> {
-  const IsGameOverProvider._()
+  IsGameOverProvider._()
     : super(
         from: null,
         argument: null,
@@ -276,12 +275,12 @@ final class IsGameOverProvider extends $FunctionalProvider<bool, bool, bool>
 String _$isGameOverHash() => r'89d66864c6f976d6c3a7a192d73f5fa4c6c35708';
 
 @ProviderFor(winner)
-const winnerProvider = WinnerProvider._();
+final winnerProvider = WinnerProvider._();
 
 final class WinnerProvider
     extends $FunctionalProvider<Player?, Player?, Player?>
     with $Provider<Player?> {
-  const WinnerProvider._()
+  WinnerProvider._()
     : super(
         from: null,
         argument: null,
@@ -317,7 +316,7 @@ final class WinnerProvider
 String _$winnerHash() => r'5e13dcf03a916919d364c3dd46ee565201eb8096';
 
 @ProviderFor(grid)
-const gridProvider = GridProvider._();
+final gridProvider = GridProvider._();
 
 final class GridProvider
     extends
@@ -327,7 +326,7 @@ final class GridProvider
           List<List<Cell>>?
         >
     with $Provider<List<List<Cell>>?> {
-  const GridProvider._()
+  GridProvider._()
     : super(
         from: null,
         argument: null,
@@ -364,11 +363,11 @@ final class GridProvider
 String _$gridHash() => r'21f813e4109eb6a5b85502c482d5c89976158807';
 
 @ProviderFor(turnCount)
-const turnCountProvider = TurnCountProvider._();
+final turnCountProvider = TurnCountProvider._();
 
 final class TurnCountProvider extends $FunctionalProvider<int, int, int>
     with $Provider<int> {
-  const TurnCountProvider._()
+  TurnCountProvider._()
     : super(
         from: null,
         argument: null,
@@ -404,11 +403,11 @@ final class TurnCountProvider extends $FunctionalProvider<int, int, int>
 String _$turnCountHash() => r'9e99a95e1fb13a27510b61004b3e11bedc37aad2';
 
 @ProviderFor(totalMoves)
-const totalMovesProvider = TotalMovesProvider._();
+final totalMovesProvider = TotalMovesProvider._();
 
 final class TotalMovesProvider extends $FunctionalProvider<int, int, int>
     with $Provider<int> {
-  const TotalMovesProvider._()
+  TotalMovesProvider._()
     : super(
         from: null,
         argument: null,

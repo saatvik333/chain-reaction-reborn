@@ -11,7 +11,7 @@ part of 'shop_provider.dart';
 /// Provider for [ShopRepository].
 
 @ProviderFor(shopRepository)
-const shopRepositoryProvider = ShopRepositoryProvider._();
+final shopRepositoryProvider = ShopRepositoryProvider._();
 
 /// Provider for [ShopRepository].
 
@@ -19,7 +19,7 @@ final class ShopRepositoryProvider
     extends $FunctionalProvider<ShopRepository, ShopRepository, ShopRepository>
     with $Provider<ShopRepository> {
   /// Provider for [ShopRepository].
-  const ShopRepositoryProvider._()
+  ShopRepositoryProvider._()
     : super(
         from: null,
         argument: null,
@@ -58,7 +58,7 @@ String _$shopRepositoryHash() => r'f4650e6bdb86852a4e9b9fa144c5d5444d2026e3';
 /// This allows us to override the service in tests with a mock.
 
 @ProviderFor(iapService)
-const iapServiceProvider = IapServiceProvider._();
+final iapServiceProvider = IapServiceProvider._();
 
 /// Provider for [IAPService].
 /// This allows us to override the service in tests with a mock.
@@ -68,7 +68,7 @@ final class IapServiceProvider
     with $Provider<IAPService> {
   /// Provider for [IAPService].
   /// This allows us to override the service in tests with a mock.
-  const IapServiceProvider._()
+  IapServiceProvider._()
     : super(
         from: null,
         argument: null,
@@ -101,14 +101,14 @@ final class IapServiceProvider
   }
 }
 
-String _$iapServiceHash() => r'efa35b923b0e5d991c9220ccaa1d2fa60d68f055';
+String _$iapServiceHash() => r'0d1e76b6ef07b7a22d3f5e974fde48b9df64b698';
 
 @ProviderFor(ShopNotifier)
-const shopProvider = ShopNotifierProvider._();
+final shopProvider = ShopNotifierProvider._();
 
 final class ShopNotifierProvider
     extends $AsyncNotifierProvider<ShopNotifier, ShopState> {
-  const ShopNotifierProvider._()
+  ShopNotifierProvider._()
     : super(
         from: null,
         argument: null,
@@ -134,7 +134,6 @@ abstract class _$ShopNotifier extends $AsyncNotifier<ShopState> {
   @$mustCallSuper
   @override
   void runBuild() {
-    final created = build();
     final ref = this.ref as $Ref<AsyncValue<ShopState>, ShopState>;
     final element =
         ref.element
@@ -144,6 +143,6 @@ abstract class _$ShopNotifier extends $AsyncNotifier<ShopState> {
               Object?,
               Object?
             >;
-    element.handleValue(ref, created);
+    element.handleCreate(ref, build);
   }
 }

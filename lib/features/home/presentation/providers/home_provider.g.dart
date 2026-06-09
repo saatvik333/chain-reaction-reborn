@@ -10,11 +10,11 @@ part of 'home_provider.dart';
 // ignore_for_file: type=lint, type=warning
 
 @ProviderFor(HomeNotifier)
-const homeProvider = HomeNotifierProvider._();
+final homeProvider = HomeNotifierProvider._();
 
 final class HomeNotifierProvider
     extends $NotifierProvider<HomeNotifier, HomeState> {
-  const HomeNotifierProvider._()
+  HomeNotifierProvider._()
     : super(
         from: null,
         argument: null,
@@ -48,7 +48,6 @@ abstract class _$HomeNotifier extends $Notifier<HomeState> {
   @$mustCallSuper
   @override
   void runBuild() {
-    final created = build();
     final ref = this.ref as $Ref<HomeState, HomeState>;
     final element =
         ref.element
@@ -58,6 +57,6 @@ abstract class _$HomeNotifier extends $Notifier<HomeState> {
               Object?,
               Object?
             >;
-    element.handleValue(ref, created);
+    element.handleCreate(ref, build);
   }
 }

@@ -13,12 +13,10 @@ class IAPService {
     InAppPurchase? iap,
     PurchaseStateManager? stateManager,
     PurchaseValidationService? validationService,
-    bool allowUnconfiguredValidationFallback = false,
+    this._allowUnconfiguredValidationFallback = false,
   }) : _iap = iap ?? InAppPurchase.instance,
        _stateManager = stateManager ?? PurchaseStateManager(),
-       _validationService = validationService ?? PurchaseValidationService(),
-       _allowUnconfiguredValidationFallback =
-           allowUnconfiguredValidationFallback;
+       _validationService = validationService ?? PurchaseValidationService();
   final InAppPurchase _iap;
   late StreamSubscription<List<PurchaseDetails>> _subscription;
   final PurchaseValidationService _validationService;

@@ -1,0 +1,1507 @@
+{
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/.claude/settings.json": {
+    "mtime": 1781003240.011144,
+    "ast_hash": "bfee062c3962c14264fd704e975a6b38",
+    "semantic_hash": "bfee062c3962c14264fd704e975a6b38"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/.claude/settings.local.json": {
+    "mtime": 1773334498.8305278,
+    "ast_hash": "3dd71bb30173c1166286df3c96d8e741",
+    "semantic_hash": "3dd71bb30173c1166286df3c96d8e741"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/.opencode/opencode.json": {
+    "mtime": 1781003260.0619931,
+    "ast_hash": "e5f74d14a81702b55bdf53b33ec991d7",
+    "semantic_hash": "e5f74d14a81702b55bdf53b33ec991d7"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/.opencode/package.json": {
+    "mtime": 1781003266.4009912,
+    "ast_hash": "c9442b1dfba4cd254e8dc712cf2d3da8",
+    "semantic_hash": "c9442b1dfba4cd254e8dc712cf2d3da8"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/.opencode/plugins/graphify.js": {
+    "mtime": 1781003663.867849,
+    "ast_hash": "64ccd3c03dbfe0980b6095766f5c4e52",
+    "semantic_hash": "64ccd3c03dbfe0980b6095766f5c4e52"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/android/app/build.gradle.kts": {
+    "mtime": 1770482528.3870008,
+    "ast_hash": "009d993abbf7d8c5e8085d506bfe6517",
+    "semantic_hash": "009d993abbf7d8c5e8085d506bfe6517"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/android/app/src/main/java/io/flutter/plugins/GeneratedPluginRegistrant.java": {
+    "mtime": 1781002533.2811337,
+    "ast_hash": "f591006a911d2c717864b2f0a21b7b9e",
+    "semantic_hash": "f591006a911d2c717864b2f0a21b7b9e"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/android/app/src/main/kotlin/xyz/saatvik/chain_reaction_reborn/MainActivity.kt": {
+    "mtime": 1769540735.5328336,
+    "ast_hash": "0fe17d3dc2e0df0d4a0f070dfc163c9f",
+    "semantic_hash": "0fe17d3dc2e0df0d4a0f070dfc163c9f"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/android/build.gradle.kts": {
+    "mtime": 1769445487.5193741,
+    "ast_hash": "f11f360aed44d4f6871b398346af14f0",
+    "semantic_hash": "f11f360aed44d4f6871b398346af14f0"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/android/gradlew": {
+    "mtime": 1769486782.1232967,
+    "ast_hash": "7f1cd7eb3f75a1dc85cd37753972a6e2",
+    "semantic_hash": "7f1cd7eb3f75a1dc85cd37753972a6e2"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/android/settings.gradle.kts": {
+    "mtime": 1769445487.519932,
+    "ast_hash": "094e3cafe85d4dbf756dfe0bd754c6cb",
+    "semantic_hash": "094e3cafe85d4dbf756dfe0bd754c6cb"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/ios/Flutter/ephemeral/flutter_lldb_helper.py": {
+    "mtime": 1781002532.9841335,
+    "ast_hash": "98fc75412162af387e2e3461e4e58094",
+    "semantic_hash": "98fc75412162af387e2e3461e4e58094"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/ios/Flutter/flutter_export_environment.sh": {
+    "mtime": 1781002532.9901335,
+    "ast_hash": "5d42de99e5ced929b44b52a29d19361d",
+    "semantic_hash": "5d42de99e5ced929b44b52a29d19361d"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/ios/Runner/AppDelegate.swift": {
+    "mtime": 1769445487.525727,
+    "ast_hash": "303ca46dbd58544be7b816861d70a27c",
+    "semantic_hash": "303ca46dbd58544be7b816861d70a27c"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/ios/Runner/Assets.xcassets/AppIcon.appiconset/Contents.json": {
+    "mtime": 1769516028.0901873,
+    "ast_hash": "c870f277d0c83d1af12f8dc2d368879a",
+    "semantic_hash": "c870f277d0c83d1af12f8dc2d368879a"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/ios/Runner/Assets.xcassets/LaunchBackground.imageset/Contents.json": {
+    "mtime": 1769545492.0579872,
+    "ast_hash": "5cbbd25e938b9ba754aa4b1dbd876eca",
+    "semantic_hash": "5cbbd25e938b9ba754aa4b1dbd876eca"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/ios/Runner/Assets.xcassets/LaunchImage.imageset/Contents.json": {
+    "mtime": 1769545490.913977,
+    "ast_hash": "66df0f3863daef8ce69e628ee699338b",
+    "semantic_hash": "66df0f3863daef8ce69e628ee699338b"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/ios/Runner/GeneratedPluginRegistrant.h": {
+    "mtime": 1769445558.3516853,
+    "ast_hash": "decb9041b5e91a07e66f4664e5dac408",
+    "semantic_hash": "decb9041b5e91a07e66f4664e5dac408"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/ios/Runner/GeneratedPluginRegistrant.m": {
+    "mtime": 1769972193.4022942,
+    "ast_hash": "e142aae2491988142ea693436c2f3759",
+    "semantic_hash": "e142aae2491988142ea693436c2f3759"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/ios/Runner/Runner-Bridging-Header.h": {
+    "mtime": 1769445487.5303335,
+    "ast_hash": "e07862ac930ed4d8479185d52c6cc66d",
+    "semantic_hash": "e07862ac930ed4d8479185d52c6cc66d"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/ios/RunnerTests/RunnerTests.swift": {
+    "mtime": 1769445487.5303335,
+    "ast_hash": "a225a382d14d7b16b6f602a5c1d49331",
+    "semantic_hash": "a225a382d14d7b16b6f602a5c1d49331"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/lib/core/constants/app_dimensions.dart": {
+    "mtime": 1781003366.4029593,
+    "ast_hash": "3d91342306826f525c2143dd1c6c6eb2",
+    "semantic_hash": "3d91342306826f525c2143dd1c6c6eb2"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/lib/core/constants/breakpoints.dart": {
+    "mtime": 1770290152.793017,
+    "ast_hash": "7362f8d428c9cc265a7b27a06495ca7d",
+    "semantic_hash": "7362f8d428c9cc265a7b27a06495ca7d"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/lib/core/constants/constants.dart": {
+    "mtime": 1781003366.4049592,
+    "ast_hash": "0609532b80885a80e78ec7ceac101891",
+    "semantic_hash": "0609532b80885a80e78ec7ceac101891"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/lib/core/core.dart": {
+    "mtime": 1770017697.639329,
+    "ast_hash": "53be6ab28b42273c2407e0354e4071ca",
+    "semantic_hash": "53be6ab28b42273c2407e0354e4071ca"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/lib/core/error/error.dart": {
+    "mtime": 1770012974.0339634,
+    "ast_hash": "244d389f69231d29e3be80b7e9f1d016",
+    "semantic_hash": "244d389f69231d29e3be80b7e9f1d016"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/lib/core/error/failures.dart": {
+    "mtime": 1770032747.9697633,
+    "ast_hash": "18dcb30731e4c1606a12cd24200e00a1",
+    "semantic_hash": "18dcb30731e4c1606a12cd24200e00a1"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/lib/core/errors/domain_exceptions.dart": {
+    "mtime": 1770031659.1889725,
+    "ast_hash": "a1e503e79e95cd3c527ec1b920cdfd66",
+    "semantic_hash": "a1e503e79e95cd3c527ec1b920cdfd66"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/lib/core/extensions/extensions.dart": {
+    "mtime": 1770288702.5611258,
+    "ast_hash": "721ed419d2d761e0ddfaccfff1a4cec5",
+    "semantic_hash": "721ed419d2d761e0ddfaccfff1a4cec5"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/lib/core/presentation/widgets/custom_popup.dart": {
+    "mtime": 1770032747.9867635,
+    "ast_hash": "3f4993fb94ef344695d2f6de79015990",
+    "semantic_hash": "3f4993fb94ef344695d2f6de79015990"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/lib/core/presentation/widgets/desktop_integration_wrapper.dart": {
+    "mtime": 1770119553.19005,
+    "ast_hash": "334d65431b1620d3fd48f6f67ed5c073",
+    "semantic_hash": "334d65431b1620d3fd48f6f67ed5c073"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/lib/core/presentation/widgets/edit_player_dialog.dart": {
+    "mtime": 1770032747.9957633,
+    "ast_hash": "4d9dbed97f64872b20cd217e67c4b8b8",
+    "semantic_hash": "4d9dbed97f64872b20cd217e67c4b8b8"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/lib/core/presentation/widgets/fade_entry_widget.dart": {
+    "mtime": 1770119554.181046,
+    "ast_hash": "41832504e40fd139a43cc9cb5665c8ae",
+    "semantic_hash": "41832504e40fd139a43cc9cb5665c8ae"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/lib/core/presentation/widgets/game_menu_dialog.dart": {
+    "mtime": 1770123190.0812292,
+    "ast_hash": "a9b66fa7cd85695e4955513d9ad20be1",
+    "semantic_hash": "a9b66fa7cd85695e4955513d9ad20be1"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/lib/core/presentation/widgets/game_selector.dart": {
+    "mtime": 1781003366.4059594,
+    "ast_hash": "94980feef84bc3ebf4ede047f32d641c",
+    "semantic_hash": "94980feef84bc3ebf4ede047f32d641c"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/lib/core/presentation/widgets/pill_button.dart": {
+    "mtime": 1781003366.4069593,
+    "ast_hash": "6d21becc32a6c7c457a63c8310860cd9",
+    "semantic_hash": "6d21becc32a6c7c457a63c8310860cd9"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/lib/core/presentation/widgets/responsive_container.dart": {
+    "mtime": 1770288704.4351273,
+    "ast_hash": "90b1d696a3fd75e7904c2b7c56bfdb38",
+    "semantic_hash": "90b1d696a3fd75e7904c2b7c56bfdb38"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/lib/core/presentation/widgets/responsive_row.dart": {
+    "mtime": 1770289692.1112916,
+    "ast_hash": "c6f267825c2a8142602c5f231613a658",
+    "semantic_hash": "c6f267825c2a8142602c5f231613a658"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/lib/core/presentation/widgets/responsive_scaffold.dart": {
+    "mtime": 1770289426.4025295,
+    "ast_hash": "eeb10db9f30e9c56657df954c78a1ede",
+    "semantic_hash": "eeb10db9f30e9c56657df954c78a1ede"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/lib/core/presentation/widgets/responsive_widget.dart": {
+    "mtime": 1770288832.6191852,
+    "ast_hash": "deca68e07e7b39a773676770143726fe",
+    "semantic_hash": "deca68e07e7b39a773676770143726fe"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/lib/core/services/haptic/haptic_service.dart": {
+    "mtime": 1781003366.4089592,
+    "ast_hash": "da7b8ae654d37ae0e54f2ec4c810d1c3",
+    "semantic_hash": "da7b8ae654d37ae0e54f2ec4c810d1c3"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/lib/core/services/storage/storage_service.dart": {
+    "mtime": 1770032554.9819512,
+    "ast_hash": "1376060ed2727c44a7d8a76504d57c88",
+    "semantic_hash": "1376060ed2727c44a7d8a76504d57c88"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/lib/core/theme/app_theme.dart": {
+    "mtime": 1770032557.628643,
+    "ast_hash": "f77fe0354ac1c9ee11e79da71bc98037",
+    "semantic_hash": "f77fe0354ac1c9ee11e79da71bc98037"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/lib/core/theme/custom_transitions.dart": {
+    "mtime": 1770032748.0507634,
+    "ast_hash": "01b21b3469a1215f10ef3946c6cb5d4b",
+    "semantic_hash": "01b21b3469a1215f10ef3946c6cb5d4b"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/lib/core/theme/providers/theme_provider.dart": {
+    "mtime": 1781003366.4109592,
+    "ast_hash": "75b75fd844f5b524edcbcfee504b70ce",
+    "semantic_hash": "75b75fd844f5b524edcbcfee504b70ce"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/lib/core/theme/responsive_theme.dart": {
+    "mtime": 1770289404.3572779,
+    "ast_hash": "2277172c90b0103a3c26581231f86571",
+    "semantic_hash": "2277172c90b0103a3c26581231f86571"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/lib/core/theme/theme.dart": {
+    "mtime": 1769445487.531312,
+    "ast_hash": "7486cb7379ce7d2a674b95ed40cb8dc5",
+    "semantic_hash": "7486cb7379ce7d2a674b95ed40cb8dc5"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/lib/core/utils/fluid_dialog.dart": {
+    "mtime": 1770024674.2467685,
+    "ast_hash": "68a0b1425a0769b90e1d2628e481e75a",
+    "semantic_hash": "68a0b1425a0769b90e1d2628e481e75a"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/lib/core/utils/json_converters.dart": {
+    "mtime": 1769485805.4381747,
+    "ast_hash": "fafc16eb689c730532f9b35d187404f1",
+    "semantic_hash": "fafc16eb689c730532f9b35d187404f1"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/lib/core/utils/themed_snackbar.dart": {
+    "mtime": 1773335468.2436838,
+    "ast_hash": "62dc1aaf652ebbfcbd3434ea8df6075a",
+    "semantic_hash": "62dc1aaf652ebbfcbd3434ea8df6075a"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/lib/features/game/data/repositories/game_repository_impl.dart": {
+    "mtime": 1770028745.6873462,
+    "ast_hash": "5e45b4814828b241b22defde0cdf1626",
+    "semantic_hash": "5e45b4814828b241b22defde0cdf1626"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/lib/features/game/domain/ai/ai_service.dart": {
+    "mtime": 1770472823.1488209,
+    "ast_hash": "1a412dd433c8ab7c09ca8ef086e8bcb8",
+    "semantic_hash": "1a412dd433c8ab7c09ca8ef086e8bcb8"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/lib/features/game/domain/ai/ai_strategy.dart": {
+    "mtime": 1770029763.0734332,
+    "ast_hash": "e563fea1ac9e69c886029174eb1d737c",
+    "semantic_hash": "e563fea1ac9e69c886029174eb1d737c"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/lib/features/game/domain/ai/strategies/extreme_strategy.dart": {
+    "mtime": 1770472513.0904078,
+    "ast_hash": "7bbc7c358686e0b8c72360676e9014a1",
+    "semantic_hash": "7bbc7c358686e0b8c72360676e9014a1"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/lib/features/game/domain/ai/strategies/god_strategy.dart": {
+    "mtime": 1770472863.0007477,
+    "ast_hash": "09bbd3a64e1b003a2a85fe4bbea34337",
+    "semantic_hash": "09bbd3a64e1b003a2a85fe4bbea34337"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/lib/features/game/domain/ai/strategies/greedy_strategy.dart": {
+    "mtime": 1770472487.074459,
+    "ast_hash": "d25c522a7de53031e15f354076e60468",
+    "semantic_hash": "d25c522a7de53031e15f354076e60468"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/lib/features/game/domain/ai/strategies/random_strategy.dart": {
+    "mtime": 1770031739.1518629,
+    "ast_hash": "3f22d81536559f3f28900c7c730981c7",
+    "semantic_hash": "3f22d81536559f3f28900c7c730981c7"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/lib/features/game/domain/ai/strategies/strategic_strategy.dart": {
+    "mtime": 1770472492.9004476,
+    "ast_hash": "6f1cc06435540cb142dc9bfa9d5cc72f",
+    "semantic_hash": "6f1cc06435540cb142dc9bfa9d5cc72f"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/lib/features/game/domain/domain.dart": {
+    "mtime": 1769445487.5318549,
+    "ast_hash": "5d39847cd9545c1560e9b45f96765375",
+    "semantic_hash": "5d39847cd9545c1560e9b45f96765375"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/lib/features/game/domain/entities/cell.dart": {
+    "mtime": 1770116668.716744,
+    "ast_hash": "a615d2ad2d9a932b2f976ac3d90552d6",
+    "semantic_hash": "a615d2ad2d9a932b2f976ac3d90552d6"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/lib/features/game/domain/entities/cell.freezed.dart": {
+    "mtime": 1770290856.0174909,
+    "ast_hash": "9e2d804f95a26d9f65ce4a3d3b3ec490",
+    "semantic_hash": "9e2d804f95a26d9f65ce4a3d3b3ec490"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/lib/features/game/domain/entities/cell.g.dart": {
+    "mtime": 1770290856.0216353,
+    "ast_hash": "da93c4116c3d9ac6ad6fa6c9e3498f70",
+    "semantic_hash": "da93c4116c3d9ac6ad6fa6c9e3498f70"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/lib/features/game/domain/entities/entities.dart": {
+    "mtime": 1770116668.833924,
+    "ast_hash": "af7a9f37066117b08583e3562e1a30ed",
+    "semantic_hash": "af7a9f37066117b08583e3562e1a30ed"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/lib/features/game/domain/entities/flying_atom.dart": {
+    "mtime": 1770029156.9851975,
+    "ast_hash": "3803cff8ee97dcce4661050d1b445575",
+    "semantic_hash": "3803cff8ee97dcce4661050d1b445575"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/lib/features/game/domain/entities/flying_atom.freezed.dart": {
+    "mtime": 1770290856.0182483,
+    "ast_hash": "7522a70e74d5ea94c60b4ac1dd87b19a",
+    "semantic_hash": "7522a70e74d5ea94c60b4ac1dd87b19a"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/lib/features/game/domain/entities/flying_atom.g.dart": {
+    "mtime": 1770290856.0219767,
+    "ast_hash": "d7fd38984034df8e77b6e147959a0ea9",
+    "semantic_hash": "d7fd38984034df8e77b6e147959a0ea9"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/lib/features/game/domain/entities/game_state.dart": {
+    "mtime": 1770116668.4609232,
+    "ast_hash": "9319698b31179d0ac89a369116797982",
+    "semantic_hash": "9319698b31179d0ac89a369116797982"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/lib/features/game/domain/entities/game_state.freezed.dart": {
+    "mtime": 1770290856.0184653,
+    "ast_hash": "99a6979e74be0a650665d6710d2d7fd2",
+    "semantic_hash": "99a6979e74be0a650665d6710d2d7fd2"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/lib/features/game/domain/entities/game_state.g.dart": {
+    "mtime": 1770290856.022089,
+    "ast_hash": "1cac238ee2caa7676938c23ece1f6991",
+    "semantic_hash": "1cac238ee2caa7676938c23ece1f6991"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/lib/features/game/domain/entities/player.dart": {
+    "mtime": 1770472814.5458367,
+    "ast_hash": "363780ca5be7b658b107c967dd6bdf28",
+    "semantic_hash": "363780ca5be7b658b107c967dd6bdf28"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/lib/features/game/domain/entities/player.freezed.dart": {
+    "mtime": 1770290856.0186374,
+    "ast_hash": "b804df18e011b0d82c02e42d11727cbd",
+    "semantic_hash": "b804df18e011b0d82c02e42d11727cbd"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/lib/features/game/domain/entities/player.g.dart": {
+    "mtime": 1781003369.7779582,
+    "ast_hash": "bf20c5a6150bda69bd6ff711adb087ce",
+    "semantic_hash": "bf20c5a6150bda69bd6ff711adb087ce"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/lib/features/game/domain/logic/game_rules.dart": {
+    "mtime": 1770116667.8859217,
+    "ast_hash": "7ab7354f2299aa98bf317069b14e3f43",
+    "semantic_hash": "7ab7354f2299aa98bf317069b14e3f43"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/lib/features/game/domain/repositories/game_repository.dart": {
+    "mtime": 1770024674.2467685,
+    "ast_hash": "9460aec4c62b35c23c1ac73e965e25bd",
+    "semantic_hash": "9460aec4c62b35c23c1ac73e965e25bd"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/lib/features/game/domain/usecases/place_atom.dart": {
+    "mtime": 1770466619.5929646,
+    "ast_hash": "3b64b5c7c12ff636e88a1db09ad55bfc",
+    "semantic_hash": "3b64b5c7c12ff636e88a1db09ad55bfc"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/lib/features/game/domain/usecases/usecases.dart": {
+    "mtime": 1770062648.4896111,
+    "ast_hash": "40be38d91aa96b4072787c472f796ea3",
+    "semantic_hash": "40be38d91aa96b4072787c472f796ea3"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/lib/features/game/presentation/providers/game_providers.dart": {
+    "mtime": 1781003366.4129593,
+    "ast_hash": "f4957779460c630c8c71829f2bbcb2e3",
+    "semantic_hash": "f4957779460c630c8c71829f2bbcb2e3"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/lib/features/game/presentation/providers/game_state_provider.dart": {
+    "mtime": 1781003366.4149592,
+    "ast_hash": "980ab02149a9953aef04975e8b91bcd9",
+    "semantic_hash": "980ab02149a9953aef04975e8b91bcd9"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/lib/features/game/presentation/providers/game_state_provider.g.dart": {
+    "mtime": 1770290856.0221853,
+    "ast_hash": "94a3eab410f0e0439b134de09800933a",
+    "semantic_hash": "94a3eab410f0e0439b134de09800933a"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/lib/features/game/presentation/providers/player_names_provider.dart": {
+    "mtime": 1770119573.0999696,
+    "ast_hash": "6953fd17cb98dfba01e3ea77aec73f96",
+    "semantic_hash": "6953fd17cb98dfba01e3ea77aec73f96"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/lib/features/game/presentation/providers/providers.dart": {
+    "mtime": 1770024674.248676,
+    "ast_hash": "bdfdaf90ddcf412fdfc5e13663d956f8",
+    "semantic_hash": "bdfdaf90ddcf412fdfc5e13663d956f8"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/lib/features/game/presentation/screens/game_screen.dart": {
+    "mtime": 1781003366.4159594,
+    "ast_hash": "88828f2e5d7cb52250b28a71e73d6796",
+    "semantic_hash": "88828f2e5d7cb52250b28a71e73d6796"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/lib/features/game/presentation/screens/winner_screen.dart": {
+    "mtime": 1781003366.4179592,
+    "ast_hash": "92bc883a1f2d63cf7637f8df6af67b2c",
+    "semantic_hash": "92bc883a1f2d63cf7637f8df6af67b2c"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/lib/features/game/presentation/widgets/ai_thinking_indicator.dart": {
+    "mtime": 1773335496.4435687,
+    "ast_hash": "d4cf710109cdb878fb8469d9f63ffad0",
+    "semantic_hash": "d4cf710109cdb878fb8469d9f63ffad0"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/lib/features/game/presentation/widgets/atom_painter.dart": {
+    "mtime": 1781003366.4189591,
+    "ast_hash": "7d287d2ac61d80081b24c7568bb7eac6",
+    "semantic_hash": "7d287d2ac61d80081b24c7568bb7eac6"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/lib/features/game/presentation/widgets/atom_widget.dart": {
+    "mtime": 1781003366.4189591,
+    "ast_hash": "69653850b5189fb73751499e2841f4f5",
+    "semantic_hash": "69653850b5189fb73751499e2841f4f5"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/lib/features/game/presentation/widgets/cell_widget.dart": {
+    "mtime": 1781003366.4199593,
+    "ast_hash": "6feb47694080c8d28b11e90e57bbcf65",
+    "semantic_hash": "6feb47694080c8d28b11e90e57bbcf65"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/lib/features/game/presentation/widgets/flying_atom_widget.dart": {
+    "mtime": 1781003366.4209592,
+    "ast_hash": "48faa908573c66dbe43cfc399c3eedfd",
+    "semantic_hash": "48faa908573c66dbe43cfc399c3eedfd"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/lib/features/game/presentation/widgets/game_grid.dart": {
+    "mtime": 1781003366.4219592,
+    "ast_hash": "af3854480a4b563c0b221e5e0e80ea42",
+    "semantic_hash": "af3854480a4b563c0b221e5e0e80ea42"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/lib/features/game/presentation/widgets/scoped_cell_widget.dart": {
+    "mtime": 1781003366.4229593,
+    "ast_hash": "8ded006dc5d031e2368abe05b930685d",
+    "semantic_hash": "8ded006dc5d031e2368abe05b930685d"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/lib/features/game/presentation/widgets/widgets.dart": {
+    "mtime": 1769445487.5329933,
+    "ast_hash": "5466f29abf37abb86fece152ecc69b1c",
+    "semantic_hash": "5466f29abf37abb86fece152ecc69b1c"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/lib/features/home/presentation/providers/home_provider.dart": {
+    "mtime": 1770472817.9868302,
+    "ast_hash": "bcdbc43f8695f25c54b786dfc3fb7e22",
+    "semantic_hash": "bcdbc43f8695f25c54b786dfc3fb7e22"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/lib/features/home/presentation/providers/home_provider.freezed.dart": {
+    "mtime": 1770290856.020491,
+    "ast_hash": "7ed8e5b1a00848715bd022bc0c4bc122",
+    "semantic_hash": "7ed8e5b1a00848715bd022bc0c4bc122"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/lib/features/home/presentation/providers/home_provider.g.dart": {
+    "mtime": 1770290856.0221853,
+    "ast_hash": "46ef6324ce4302ffdc87610710029d12",
+    "semantic_hash": "46ef6324ce4302ffdc87610710029d12"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/lib/features/home/presentation/screens/home_screen.dart": {
+    "mtime": 1781003366.4239593,
+    "ast_hash": "ac88c19920982d79697da0f27d295cda",
+    "semantic_hash": "ac88c19920982d79697da0f27d295cda"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/lib/features/home/presentation/screens/info_screen.dart": {
+    "mtime": 1781003366.4249592,
+    "ast_hash": "4d18a0a8735cc21a6983fdfd6e1a57e5",
+    "semantic_hash": "4d18a0a8735cc21a6983fdfd6e1a57e5"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/lib/features/home/presentation/widgets/home_bottom_bar.dart": {
+    "mtime": 1781003366.4259593,
+    "ast_hash": "61ec4ffd8f58cc3e02802259aa3a72be",
+    "semantic_hash": "61ec4ffd8f58cc3e02802259aa3a72be"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/lib/features/home/presentation/widgets/home_configuration.dart": {
+    "mtime": 1770466194.8322587,
+    "ast_hash": "2f520c69191aeea8e7fb681856b77233",
+    "semantic_hash": "2f520c69191aeea8e7fb681856b77233"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/lib/features/home/presentation/widgets/home_mode_selection.dart": {
+    "mtime": 1770293533.0626748,
+    "ast_hash": "68d0f288d1008faaffc687de785d79cf",
+    "semantic_hash": "68d0f288d1008faaffc687de785d79cf"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/lib/features/home/presentation/widgets/home_orb.dart": {
+    "mtime": 1781003366.4279592,
+    "ast_hash": "253444c6740d4b533cf683ab8cbac10b",
+    "semantic_hash": "253444c6740d4b533cf683ab8cbac10b"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/lib/features/settings/data/repositories/settings_repository_impl.dart": {
+    "mtime": 1781003366.4289591,
+    "ast_hash": "b3617b107997fd5113cb19324622c593",
+    "semantic_hash": "b3617b107997fd5113cb19324622c593"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/lib/features/settings/domain/repositories/settings_repository.dart": {
+    "mtime": 1781003366.4299593,
+    "ast_hash": "0907dc000baecdb2057ee2e55d7c98f4",
+    "semantic_hash": "0907dc000baecdb2057ee2e55d7c98f4"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/lib/features/settings/presentation/providers/settings_providers.dart": {
+    "mtime": 1770026850.24465,
+    "ast_hash": "c6372f291d2c1230b9c1ce26d30873f7",
+    "semantic_hash": "c6372f291d2c1230b9c1ce26d30873f7"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/lib/features/settings/presentation/screens/settings_screen.dart": {
+    "mtime": 1781003366.4309592,
+    "ast_hash": "a251a06152cd9838a297d874047af330",
+    "semantic_hash": "a251a06152cd9838a297d874047af330"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/lib/features/shop/data/repositories/shop_repository_impl.dart": {
+    "mtime": 1770461653.3367913,
+    "ast_hash": "de514c189be25f70c7ede2cf3a1b85d5",
+    "semantic_hash": "de514c189be25f70c7ede2cf3a1b85d5"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/lib/features/shop/data/services/iap_service.dart": {
+    "mtime": 1770463062.5822563,
+    "ast_hash": "31838c64b3ecb35c966f3799dee52180",
+    "semantic_hash": "31838c64b3ecb35c966f3799dee52180"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/lib/features/shop/data/services/purchase_state_manager.dart": {
+    "mtime": 1770040724.4592407,
+    "ast_hash": "3ad832110c9a67f8743a16197d6fd062",
+    "semantic_hash": "3ad832110c9a67f8743a16197d6fd062"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/lib/features/shop/data/services/purchase_validation_service.dart": {
+    "mtime": 1770463067.2152517,
+    "ast_hash": "04ddbd277e69a99df717a94fee7a4412",
+    "semantic_hash": "04ddbd277e69a99df717a94fee7a4412"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/lib/features/shop/domain/entities/shop_event.dart": {
+    "mtime": 1770032385.052122,
+    "ast_hash": "d5a347834015e98ffb7f80b73af5b6c2",
+    "semantic_hash": "d5a347834015e98ffb7f80b73af5b6c2"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/lib/features/shop/domain/entities/shop_event.freezed.dart": {
+    "mtime": 1770290856.020491,
+    "ast_hash": "b635ae5a0e830cc9ec64435f5831eb78",
+    "semantic_hash": "b635ae5a0e830cc9ec64435f5831eb78"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/lib/features/shop/domain/repositories/shop_repository.dart": {
+    "mtime": 1769445487.534028,
+    "ast_hash": "18713a6f35b1d8ca9a56d40d1d4d82eb",
+    "semantic_hash": "18713a6f35b1d8ca9a56d40d1d4d82eb"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/lib/features/shop/presentation/providers/shop_provider.dart": {
+    "mtime": 1770462938.8843806,
+    "ast_hash": "b05c42ee9dde131431c217775f285957",
+    "semantic_hash": "b05c42ee9dde131431c217775f285957"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/lib/features/shop/presentation/providers/shop_provider.freezed.dart": {
+    "mtime": 1770290856.020491,
+    "ast_hash": "ab81345d4251b81cd814cb0aee2cd97f",
+    "semantic_hash": "ab81345d4251b81cd814cb0aee2cd97f"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/lib/features/shop/presentation/providers/shop_provider.g.dart": {
+    "mtime": 1770290856.0221853,
+    "ast_hash": "0f150823134380adf01e3d1d82e428b9",
+    "semantic_hash": "0f150823134380adf01e3d1d82e428b9"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/lib/features/shop/presentation/screens/palette_screen.dart": {
+    "mtime": 1781003366.4319592,
+    "ast_hash": "1d33b65b15fd85ded38dabd87dc5ad9a",
+    "semantic_hash": "1d33b65b15fd85ded38dabd87dc5ad9a"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/lib/features/shop/presentation/screens/purchase_screen.dart": {
+    "mtime": 1781003366.4329593,
+    "ast_hash": "9dfe3f0b51e09f8430577a064c697e5d",
+    "semantic_hash": "9dfe3f0b51e09f8430577a064c697e5d"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/lib/features/shop/presentation/widgets/theme_preview_dialog.dart": {
+    "mtime": 1781003366.4339592,
+    "ast_hash": "89d12004aac542f9919fb7969b89d365",
+    "semantic_hash": "89d12004aac542f9919fb7969b89d365"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/lib/l10n/generated/app_localizations.dart": {
+    "mtime": 1781003431.3299377,
+    "ast_hash": "78e26bd02bfaa367802935ae93d9a551",
+    "semantic_hash": "78e26bd02bfaa367802935ae93d9a551"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/lib/l10n/generated/app_localizations_en.dart": {
+    "mtime": 1781003431.3249378,
+    "ast_hash": "9ab06da2c9832f2581744b2b61c7f476",
+    "semantic_hash": "9ab06da2c9832f2581744b2b61c7f476"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/lib/main.dart": {
+    "mtime": 1770463503.3211,
+    "ast_hash": "ab2c5bf35ed7504d68036edddff29507",
+    "semantic_hash": "ab2c5bf35ed7504d68036edddff29507"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/lib/routing/app_router.dart": {
+    "mtime": 1781003366.4379592,
+    "ast_hash": "497adf7f9d7c2532b441699b36b0543d",
+    "semantic_hash": "497adf7f9d7c2532b441699b36b0543d"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/lib/routing/routes.dart": {
+    "mtime": 1770017697.644577,
+    "ast_hash": "681d6c7286904c76b2157290077c8608",
+    "semantic_hash": "681d6c7286904c76b2157290077c8608"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/linux/flutter/ephemeral/flutter_linux/fl_application.h": {
+    "mtime": 1770292953.8691,
+    "ast_hash": "5774eb642609ea54649f5a74272b973f",
+    "semantic_hash": "5774eb642609ea54649f5a74272b973f"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/linux/flutter/ephemeral/flutter_linux/fl_basic_message_channel.h": {
+    "mtime": 1770292953.8699021,
+    "ast_hash": "6cba49677d30f16cadf943f2648123fc",
+    "semantic_hash": "6cba49677d30f16cadf943f2648123fc"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/linux/flutter/ephemeral/flutter_linux/fl_binary_codec.h": {
+    "mtime": 1770292953.870431,
+    "ast_hash": "5997440e26e079541337c498925226f1",
+    "semantic_hash": "5997440e26e079541337c498925226f1"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/linux/flutter/ephemeral/flutter_linux/fl_binary_messenger.h": {
+    "mtime": 1770292953.8708324,
+    "ast_hash": "ede736022263f14bbdff0885eb66ec86",
+    "semantic_hash": "ede736022263f14bbdff0885eb66ec86"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/linux/flutter/ephemeral/flutter_linux/fl_dart_project.h": {
+    "mtime": 1770292953.8715582,
+    "ast_hash": "1ddbe3c8a2821804ced450e37fa9701a",
+    "semantic_hash": "1ddbe3c8a2821804ced450e37fa9701a"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/linux/flutter/ephemeral/flutter_linux/fl_engine.h": {
+    "mtime": 1770292953.8722456,
+    "ast_hash": "1b028c1fa72fa880b3f8ceb15c1c69df",
+    "semantic_hash": "1b028c1fa72fa880b3f8ceb15c1c69df"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/linux/flutter/ephemeral/flutter_linux/fl_event_channel.h": {
+    "mtime": 1770292953.8726287,
+    "ast_hash": "defbac680fc3c78d98ef61319ff0dbb6",
+    "semantic_hash": "defbac680fc3c78d98ef61319ff0dbb6"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/linux/flutter/ephemeral/flutter_linux/fl_json_message_codec.h": {
+    "mtime": 1770292953.873406,
+    "ast_hash": "1fa21d2586a24da4ab78ae2936263c7f",
+    "semantic_hash": "1fa21d2586a24da4ab78ae2936263c7f"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/linux/flutter/ephemeral/flutter_linux/fl_json_method_codec.h": {
+    "mtime": 1770292953.873836,
+    "ast_hash": "c31254629784a8fd48a5ec671df85e64",
+    "semantic_hash": "c31254629784a8fd48a5ec671df85e64"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/linux/flutter/ephemeral/flutter_linux/fl_message_codec.h": {
+    "mtime": 1770292953.8741922,
+    "ast_hash": "f68e09ad8fbb558e8ba442fee9dcc884",
+    "semantic_hash": "f68e09ad8fbb558e8ba442fee9dcc884"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/linux/flutter/ephemeral/flutter_linux/fl_method_call.h": {
+    "mtime": 1770292953.8751118,
+    "ast_hash": "96e3a074c3f1f33e88ad3ccc60d6f9d3",
+    "semantic_hash": "96e3a074c3f1f33e88ad3ccc60d6f9d3"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/linux/flutter/ephemeral/flutter_linux/fl_method_channel.h": {
+    "mtime": 1770292953.875545,
+    "ast_hash": "5a5b80bcf4d72767c5fee74693a1140e",
+    "semantic_hash": "5a5b80bcf4d72767c5fee74693a1140e"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/linux/flutter/ephemeral/flutter_linux/fl_method_codec.h": {
+    "mtime": 1770292953.876575,
+    "ast_hash": "ea928ca76b491e0a1313d69a25103ee3",
+    "semantic_hash": "ea928ca76b491e0a1313d69a25103ee3"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/linux/flutter/ephemeral/flutter_linux/fl_method_response.h": {
+    "mtime": 1770292953.877189,
+    "ast_hash": "63f9825adadb5fe17a5f3df6a8202686",
+    "semantic_hash": "63f9825adadb5fe17a5f3df6a8202686"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/linux/flutter/ephemeral/flutter_linux/fl_pixel_buffer_texture.h": {
+    "mtime": 1770292953.8778756,
+    "ast_hash": "fb73b65a52e89c14449cd8524058187b",
+    "semantic_hash": "fb73b65a52e89c14449cd8524058187b"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/linux/flutter/ephemeral/flutter_linux/fl_plugin_registrar.h": {
+    "mtime": 1770292953.878312,
+    "ast_hash": "3d850b5432140f7e565baa806ee1f716",
+    "semantic_hash": "3d850b5432140f7e565baa806ee1f716"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/linux/flutter/ephemeral/flutter_linux/fl_plugin_registry.h": {
+    "mtime": 1770292953.8787813,
+    "ast_hash": "9093dc992b7f0c62c899bb5ee75437bb",
+    "semantic_hash": "9093dc992b7f0c62c899bb5ee75437bb"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/linux/flutter/ephemeral/flutter_linux/fl_standard_message_codec.h": {
+    "mtime": 1770292953.8792777,
+    "ast_hash": "c9ddf466fd4c06d0991614cd26dd74c5",
+    "semantic_hash": "c9ddf466fd4c06d0991614cd26dd74c5"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/linux/flutter/ephemeral/flutter_linux/fl_standard_method_codec.h": {
+    "mtime": 1770292953.8799808,
+    "ast_hash": "09d4ac26822e07f1c2f16d89380b40dc",
+    "semantic_hash": "09d4ac26822e07f1c2f16d89380b40dc"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/linux/flutter/ephemeral/flutter_linux/fl_string_codec.h": {
+    "mtime": 1770292953.8803842,
+    "ast_hash": "5edcd4ae8b7d3acb2e56bf8bfad75d4d",
+    "semantic_hash": "5edcd4ae8b7d3acb2e56bf8bfad75d4d"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/linux/flutter/ephemeral/flutter_linux/fl_texture.h": {
+    "mtime": 1770292953.8808386,
+    "ast_hash": "d1894650bbfe9ba65c6f0b195645a9a5",
+    "semantic_hash": "d1894650bbfe9ba65c6f0b195645a9a5"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/linux/flutter/ephemeral/flutter_linux/fl_texture_gl.h": {
+    "mtime": 1770292953.8813405,
+    "ast_hash": "2ff91c9748bb7c022a2aeee861f51b81",
+    "semantic_hash": "2ff91c9748bb7c022a2aeee861f51b81"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/linux/flutter/ephemeral/flutter_linux/fl_texture_registrar.h": {
+    "mtime": 1770292953.8817632,
+    "ast_hash": "455c45888f33294a5054d8adacac5a2e",
+    "semantic_hash": "455c45888f33294a5054d8adacac5a2e"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/linux/flutter/ephemeral/flutter_linux/fl_value.h": {
+    "mtime": 1770292953.882159,
+    "ast_hash": "0fad916a7405474cce0f6d85509a12ac",
+    "semantic_hash": "0fad916a7405474cce0f6d85509a12ac"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/linux/flutter/ephemeral/flutter_linux/fl_view.h": {
+    "mtime": 1770292953.8833902,
+    "ast_hash": "e27fc7ec7888b59ffac04a45e4461699",
+    "semantic_hash": "e27fc7ec7888b59ffac04a45e4461699"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/linux/flutter/ephemeral/flutter_linux/flutter_linux.h": {
+    "mtime": 1770292953.8838177,
+    "ast_hash": "1dcce1af8eb3052e29d06a756f0535db",
+    "semantic_hash": "1dcce1af8eb3052e29d06a756f0535db"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/linux/flutter/generated_plugin_registrant.cc": {
+    "mtime": 1769972187.3152812,
+    "ast_hash": "f9b7aaad0a683e7b31428aaa10f06c47",
+    "semantic_hash": "f9b7aaad0a683e7b31428aaa10f06c47"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/linux/flutter/generated_plugin_registrant.h": {
+    "mtime": 1769445487.5355356,
+    "ast_hash": "d295462c9da9f7fef22dc86c34492318",
+    "semantic_hash": "d295462c9da9f7fef22dc86c34492318"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/linux/runner/main.cc": {
+    "mtime": 1769445487.5356746,
+    "ast_hash": "0643b8609698e96b3abd63c210361a87",
+    "semantic_hash": "0643b8609698e96b3abd63c210361a87"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/linux/runner/my_application.cc": {
+    "mtime": 1769445487.5356746,
+    "ast_hash": "305df93136e6afbee4cf6d6c196b815e",
+    "semantic_hash": "305df93136e6afbee4cf6d6c196b815e"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/linux/runner/my_application.h": {
+    "mtime": 1769445487.5356746,
+    "ast_hash": "326a85d68857137fdfe8698a0c071baf",
+    "semantic_hash": "326a85d68857137fdfe8698a0c071baf"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/macos/Flutter/GeneratedPluginRegistrant.swift": {
+    "mtime": 1769972187.3152812,
+    "ast_hash": "5482c39454fc20f17d062fe6c87ec693",
+    "semantic_hash": "5482c39454fc20f17d062fe6c87ec693"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/macos/Flutter/ephemeral/flutter_export_environment.sh": {
+    "mtime": 1781002532.9981337,
+    "ast_hash": "a2915837aa6e151a5a5985bb1a825401",
+    "semantic_hash": "a2915837aa6e151a5a5985bb1a825401"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/macos/Runner/AppDelegate.swift": {
+    "mtime": 1769445487.5360937,
+    "ast_hash": "2a7411ae3e7c6715525b94b6f8d2e80b",
+    "semantic_hash": "2a7411ae3e7c6715525b94b6f8d2e80b"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/macos/Runner/Assets.xcassets/AppIcon.appiconset/Contents.json": {
+    "mtime": 1769445487.5361965,
+    "ast_hash": "5bd47c3ef1d1a261037c87fb3ddb9cfd",
+    "semantic_hash": "5bd47c3ef1d1a261037c87fb3ddb9cfd"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/macos/Runner/MainFlutterWindow.swift": {
+    "mtime": 1769445487.5373483,
+    "ast_hash": "4a747b1f256d62a2bbb79bd976891eb5",
+    "semantic_hash": "4a747b1f256d62a2bbb79bd976891eb5"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/macos/RunnerTests/RunnerTests.swift": {
+    "mtime": 1769445487.5373483,
+    "ast_hash": "97d3a20fd20a063c192e886d1822b4a8",
+    "semantic_hash": "97d3a20fd20a063c192e886d1822b4a8"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/skills-lock.json": {
+    "mtime": 1781003157.2950237,
+    "ast_hash": "32aa944cfd0d1dc158eafc697f9fcffa",
+    "semantic_hash": "32aa944cfd0d1dc158eafc697f9fcffa"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/test/features/game/domain/determinism_test.dart": {
+    "mtime": 1770461807.8785975,
+    "ast_hash": "5a443fed806e128927fd3204b3485d8b",
+    "semantic_hash": "5a443fed806e128927fd3204b3485d8b"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/test/features/game/domain/entities/domain_assertion_test.dart": {
+    "mtime": 1770116666.5519185,
+    "ast_hash": "ebe8a2b631d8f21acce8e936cdb2882c",
+    "semantic_hash": "ebe8a2b631d8f21acce8e936cdb2882c"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/test/features/game/domain/logic/game_rules_extended_test.dart": {
+    "mtime": 1770116667.4889207,
+    "ast_hash": "d086072d45c82953defd436ea94605e5",
+    "semantic_hash": "d086072d45c82953defd436ea94605e5"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/test/features/game/domain/logic/game_rules_test.dart": {
+    "mtime": 1770116666.4509184,
+    "ast_hash": "08942ab60082fe57a58cdb6f43fdb93d",
+    "semantic_hash": "08942ab60082fe57a58cdb6f43fdb93d"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/test/features/game/domain/usecases/place_atom_test.dart": {
+    "mtime": 1770466619.6069646,
+    "ast_hash": "4ba5723cf51827e6399e0d2e3977d9b0",
+    "semantic_hash": "4ba5723cf51827e6399e0d2e3977d9b0"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/test/features/game/presentation/providers/game_notifier_test.dart": {
+    "mtime": 1770463212.6001062,
+    "ast_hash": "3a1c75ef2e744e884365cbf208f7bfce",
+    "semantic_hash": "3a1c75ef2e744e884365cbf208f7bfce"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/test/screens/game_screen_test.dart": {
+    "mtime": 1770463678.014536,
+    "ast_hash": "b6f4033bb90f4cc3d73557c0a1d2860c",
+    "semantic_hash": "b6f4033bb90f4cc3d73557c0a1d2860c"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/test/screens/winner_screen_test.dart": {
+    "mtime": 1781003366.4379592,
+    "ast_hash": "4b0444eef75d778d86c4cf933169d232",
+    "semantic_hash": "4b0444eef75d778d86c4cf933169d232"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/test/utils/test_helpers.dart": {
+    "mtime": 1770116666.6848109,
+    "ast_hash": "ab0d19c990881127c4966ec9dcc80b84",
+    "semantic_hash": "ab0d19c990881127c4966ec9dcc80b84"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/test/widget_test.dart": {
+    "mtime": 1770110429.2563653,
+    "ast_hash": "43d7aff269ba7be6ae7d5f6fd169cbc2",
+    "semantic_hash": "43d7aff269ba7be6ae7d5f6fd169cbc2"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/web/manifest.json": {
+    "mtime": 1770463607.5653813,
+    "ast_hash": "b48203b1b5b6c8cea645b4f664c2ea92",
+    "semantic_hash": "b48203b1b5b6c8cea645b4f664c2ea92"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/windows/flutter/generated_plugin_registrant.cc": {
+    "mtime": 1769972187.316281,
+    "ast_hash": "076c582bfe5a6505ed4a0409f8575683",
+    "semantic_hash": "076c582bfe5a6505ed4a0409f8575683"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/windows/flutter/generated_plugin_registrant.h": {
+    "mtime": 1769445487.5499043,
+    "ast_hash": "0ea33875f9f8e118f9c2ded03e2e2835",
+    "semantic_hash": "0ea33875f9f8e118f9c2ded03e2e2835"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/windows/runner/flutter_window.cpp": {
+    "mtime": 1769445487.5500166,
+    "ast_hash": "9b92b95a9eecce25e3e9d356688d0cb6",
+    "semantic_hash": "9b92b95a9eecce25e3e9d356688d0cb6"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/windows/runner/flutter_window.h": {
+    "mtime": 1769445487.5500166,
+    "ast_hash": "79bea736711adda00c49419a39a4a0b4",
+    "semantic_hash": "79bea736711adda00c49419a39a4a0b4"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/windows/runner/main.cpp": {
+    "mtime": 1769445487.5500166,
+    "ast_hash": "93d4b3ea2b7fab6c41c565004dd36904",
+    "semantic_hash": "93d4b3ea2b7fab6c41c565004dd36904"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/windows/runner/resource.h": {
+    "mtime": 1769445487.5500166,
+    "ast_hash": "c8f809a4f8d3f2f625e358fd90f72fee",
+    "semantic_hash": "c8f809a4f8d3f2f625e358fd90f72fee"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/windows/runner/utils.cpp": {
+    "mtime": 1769445487.5500166,
+    "ast_hash": "9b5697b276c8ad67a02ec12ad2c09851",
+    "semantic_hash": "9b5697b276c8ad67a02ec12ad2c09851"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/windows/runner/utils.h": {
+    "mtime": 1769445487.5500166,
+    "ast_hash": "c741fb9cddbf3a62f4688b6cca39ddcc",
+    "semantic_hash": "c741fb9cddbf3a62f4688b6cca39ddcc"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/windows/runner/win32_window.cpp": {
+    "mtime": 1769445487.5500166,
+    "ast_hash": "928e86a2be27eca688669dce6c9177d9",
+    "semantic_hash": "928e86a2be27eca688669dce6c9177d9"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/windows/runner/win32_window.h": {
+    "mtime": 1769445487.5500166,
+    "ast_hash": "5a4cf051798d7e6931ee0405a4523c8f",
+    "semantic_hash": "5a4cf051798d7e6931ee0405a4523c8f"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/.agent/rules/flutter-rulebook.md": {
+    "mtime": 1770020802.192851,
+    "ast_hash": "d76a88525de18a513285b32500b16215",
+    "semantic_hash": "d76a88525de18a513285b32500b16215"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/.agent/rules/guidelines.md": {
+    "mtime": 1770482528.3840008,
+    "ast_hash": "742159981bf67ced6c9a358140a149e4",
+    "semantic_hash": "742159981bf67ced6c9a358140a149e4"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/.agents/rules/graphify.md": {
+    "mtime": 1781003233.0808632,
+    "ast_hash": "f1e53ecc9194573d3c28fc116c743a2e",
+    "semantic_hash": "f1e53ecc9194573d3c28fc116c743a2e"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/.agents/skills/flutter-add-integration-test/SKILL.md": {
+    "mtime": 1781003157.2010238,
+    "ast_hash": "fedf086d6bd5450c9d917e863d9dc2fd",
+    "semantic_hash": "fedf086d6bd5450c9d917e863d9dc2fd"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/.agents/skills/flutter-add-widget-preview/SKILL.md": {
+    "mtime": 1781003157.2074628,
+    "ast_hash": "b2b52ee6d90911bc4ad287026ec90996",
+    "semantic_hash": "b2b52ee6d90911bc4ad287026ec90996"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/.agents/skills/flutter-add-widget-test/SKILL.md": {
+    "mtime": 1781003157.2127094,
+    "ast_hash": "0268529aca7b57ec90d325e3e4e60618",
+    "semantic_hash": "0268529aca7b57ec90d325e3e4e60618"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/.agents/skills/flutter-apply-architecture-best-practices/SKILL.md": {
+    "mtime": 1781003157.218456,
+    "ast_hash": "028255574719f035ca5a18208b401f1b",
+    "semantic_hash": "028255574719f035ca5a18208b401f1b"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/.agents/skills/flutter-build-responsive-layout/SKILL.md": {
+    "mtime": 1781003157.2238688,
+    "ast_hash": "8a37634a5def06d47c1dcf60db9f5eab",
+    "semantic_hash": "8a37634a5def06d47c1dcf60db9f5eab"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/.agents/skills/flutter-fix-layout-issues/SKILL.md": {
+    "mtime": 1781003157.230843,
+    "ast_hash": "0227d262dd3e6f0f9f68db65754fd877",
+    "semantic_hash": "0227d262dd3e6f0f9f68db65754fd877"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/.agents/skills/flutter-implement-json-serialization/SKILL.md": {
+    "mtime": 1781003157.2362435,
+    "ast_hash": "af90e41997cc917368381fce352cfd4e",
+    "semantic_hash": "af90e41997cc917368381fce352cfd4e"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/.agents/skills/flutter-setup-declarative-routing/SKILL.md": {
+    "mtime": 1781003157.2415555,
+    "ast_hash": "504977d8957249afaaa9a5c95219880e",
+    "semantic_hash": "504977d8957249afaaa9a5c95219880e"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/.agents/skills/flutter-setup-localization/SKILL.md": {
+    "mtime": 1781003157.2502005,
+    "ast_hash": "3e240c27963f9a6f839306fb80d91e4d",
+    "semantic_hash": "3e240c27963f9a6f839306fb80d91e4d"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/.agents/skills/flutter-use-http-package/SKILL.md": {
+    "mtime": 1781003157.255455,
+    "ast_hash": "8171aee8fb2232ea758d0ae4115409f2",
+    "semantic_hash": "8171aee8fb2232ea758d0ae4115409f2"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/.agents/workflows/graphify.md": {
+    "mtime": 1781003233.0810654,
+    "ast_hash": "0bc020d491fca99550c1ea3de0a5f862",
+    "semantic_hash": "0bc020d491fca99550c1ea3de0a5f862"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/.github/FUNDING.yml": {
+    "mtime": 1769538127.8318617,
+    "ast_hash": "68a06cfe0d51e43cc5c946c32dbb84e3",
+    "semantic_hash": "68a06cfe0d51e43cc5c946c32dbb84e3"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/.github/workflows/release.yml": {
+    "mtime": 1770482528.3860009,
+    "ast_hash": "d8ab55db5f15a35a7d63ecb584e4007c",
+    "semantic_hash": "d8ab55db5f15a35a7d63ecb584e4007c"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/AGENTS.md": {
+    "mtime": 1781003253.2443287,
+    "ast_hash": "62c05a2bf20bf036a0b2633478663e64",
+    "semantic_hash": "62c05a2bf20bf036a0b2633478663e64"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/CLAUDE.md": {
+    "mtime": 1781003240.0105045,
+    "ast_hash": "e2cc389f77f8d82c775860300f8c9400",
+    "semantic_hash": "e2cc389f77f8d82c775860300f8c9400"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/README.md": {
+    "mtime": 1770476170.9664395,
+    "ast_hash": "fbf028d23e1500a3a1ac6d00a61fdcb1",
+    "semantic_hash": "fbf028d23e1500a3a1ac6d00a61fdcb1"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/analysis_options.yaml": {
+    "mtime": 1770118206.8056893,
+    "ast_hash": "c8fe613def04986fc4ef83dc9a7eb929",
+    "semantic_hash": "c8fe613def04986fc4ef83dc9a7eb929"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/architecture.md": {
+    "mtime": 1770476254.4354017,
+    "ast_hash": "37deba34aee9029c90ce03c617579a39",
+    "semantic_hash": "37deba34aee9029c90ce03c617579a39"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/devtools_options.yaml": {
+    "mtime": 1769445487.5241818,
+    "ast_hash": "d1ff5187b1b67653e7357395895e8449",
+    "semantic_hash": "d1ff5187b1b67653e7357395895e8449"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/ios/Runner/Assets.xcassets/LaunchImage.imageset/README.md": {
+    "mtime": 1769445487.529182,
+    "ast_hash": "e175e436acacf76c814d83532d0b662c",
+    "semantic_hash": "e175e436acacf76c814d83532d0b662c"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/l10n.yaml": {
+    "mtime": 1769445487.5303335,
+    "ast_hash": "2c924e196384294cca963e0e0a115f9c",
+    "semantic_hash": "2c924e196384294cca963e0e0a115f9c"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/linux/CMakeLists.txt": {
+    "mtime": 1769445487.5353775,
+    "ast_hash": "ccab91ba29af4b4d5aa84383cec1f158",
+    "semantic_hash": "ccab91ba29af4b4d5aa84383cec1f158"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/linux/flutter/CMakeLists.txt": {
+    "mtime": 1769445487.5353775,
+    "ast_hash": "46690fb8ffaf7d227d8bc4713f31140d",
+    "semantic_hash": "46690fb8ffaf7d227d8bc4713f31140d"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/linux/runner/CMakeLists.txt": {
+    "mtime": 1769445487.5355356,
+    "ast_hash": "6d75431dc21756981b53a7494c836311",
+    "semantic_hash": "6d75431dc21756981b53a7494c836311"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/pubspec.yaml": {
+    "mtime": 1773334087.151945,
+    "ast_hash": "7d4139c8117e874271dabab2a5526dba",
+    "semantic_hash": "7d4139c8117e874271dabab2a5526dba"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/web/index.html": {
+    "mtime": 1770462978.4103408,
+    "ast_hash": "7cd456e7a191a438260f8741e09a004b",
+    "semantic_hash": "7cd456e7a191a438260f8741e09a004b"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/windows/CMakeLists.txt": {
+    "mtime": 1769445487.5498197,
+    "ast_hash": "34c262dcb94533b41f37c2e3b0500455",
+    "semantic_hash": "34c262dcb94533b41f37c2e3b0500455"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/windows/flutter/CMakeLists.txt": {
+    "mtime": 1769445487.5498197,
+    "ast_hash": "0c500410e3259a9a053797dc1c28070e",
+    "semantic_hash": "0c500410e3259a9a053797dc1c28070e"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/windows/runner/CMakeLists.txt": {
+    "mtime": 1769445487.5499043,
+    "ast_hash": "e99a99b5cc82a168fc557eb23b8d5a96",
+    "semantic_hash": "e99a99b5cc82a168fc557eb23b8d5a96"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/android/app/src/main/res/drawable-hdpi/android12splash.png": {
+    "mtime": 1769545486.706939,
+    "ast_hash": "d0ddaa941ff152aa78c6cde1595909ec",
+    "semantic_hash": "d0ddaa941ff152aa78c6cde1595909ec"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/android/app/src/main/res/drawable-hdpi/splash.png": {
+    "mtime": 1769545482.4389,
+    "ast_hash": "4ba68fd2756694323cee76ac6502a107",
+    "semantic_hash": "4ba68fd2756694323cee76ac6502a107"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/android/app/src/main/res/drawable-mdpi/android12splash.png": {
+    "mtime": 1769545486.3369355,
+    "ast_hash": "9b01c968eb25f2bddd8baa296157e493",
+    "semantic_hash": "9b01c968eb25f2bddd8baa296157e493"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/android/app/src/main/res/drawable-mdpi/splash.png": {
+    "mtime": 1769545482.3008988,
+    "ast_hash": "37a2f1d0936144626f42df7cd8dc2da6",
+    "semantic_hash": "37a2f1d0936144626f42df7cd8dc2da6"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/android/app/src/main/res/drawable-night-hdpi/android12splash.png": {
+    "mtime": 1769545489.8689675,
+    "ast_hash": "ba5cff566d3b890d55cdb0ca5e2c1cc9",
+    "semantic_hash": "ba5cff566d3b890d55cdb0ca5e2c1cc9"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/android/app/src/main/res/drawable-night-hdpi/splash.png": {
+    "mtime": 1769545483.7759123,
+    "ast_hash": "3d503a3b0eef73651ede7066a9a6afb9",
+    "semantic_hash": "3d503a3b0eef73651ede7066a9a6afb9"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/android/app/src/main/res/drawable-night-mdpi/android12splash.png": {
+    "mtime": 1769545489.4199634,
+    "ast_hash": "f20a56075010e5bdb388c1fb3d4f2c90",
+    "semantic_hash": "f20a56075010e5bdb388c1fb3d4f2c90"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/android/app/src/main/res/drawable-night-mdpi/splash.png": {
+    "mtime": 1769545483.5139098,
+    "ast_hash": "8e43f4878a37f39f0b6836da47c1300d",
+    "semantic_hash": "8e43f4878a37f39f0b6836da47c1300d"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/android/app/src/main/res/drawable-night-v21/background.png": {
+    "mtime": 1769545487.8829496,
+    "ast_hash": "620acf267fc755de33ac5791bbe8eb31",
+    "semantic_hash": "620acf267fc755de33ac5791bbe8eb31"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/android/app/src/main/res/drawable-night-xhdpi/android12splash.png": {
+    "mtime": 1769545490.4369726,
+    "ast_hash": "4249678b697e9ab6bde5287b9b12912d",
+    "semantic_hash": "4249678b697e9ab6bde5287b9b12912d"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/android/app/src/main/res/drawable-night-xhdpi/splash.png": {
+    "mtime": 1769545483.9999144,
+    "ast_hash": "e7a05b109f2d695c27c4d918e248d512",
+    "semantic_hash": "e7a05b109f2d695c27c4d918e248d512"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/android/app/src/main/res/drawable-night-xxhdpi/android12splash.png": {
+    "mtime": 1769545491.929986,
+    "ast_hash": "dc1851f2b55374ed86d2f4789ea43d51",
+    "semantic_hash": "dc1851f2b55374ed86d2f4789ea43d51"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/android/app/src/main/res/drawable-night-xxhdpi/splash.png": {
+    "mtime": 1769545484.4459183,
+    "ast_hash": "5b658d7af052705be04ac4212a01a8e0",
+    "semantic_hash": "5b658d7af052705be04ac4212a01a8e0"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/android/app/src/main/res/drawable-night-xxxhdpi/android12splash.png": {
+    "mtime": 1769545491.917986,
+    "ast_hash": "cc3d68a13efd18a4dc352fdbfbbaba1f",
+    "semantic_hash": "cc3d68a13efd18a4dc352fdbfbbaba1f"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/android/app/src/main/res/drawable-night-xxxhdpi/splash.png": {
+    "mtime": 1769545484.496919,
+    "ast_hash": "ed9fcb17fc827d3ea05ddbdd33e26b23",
+    "semantic_hash": "ed9fcb17fc827d3ea05ddbdd33e26b23"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/android/app/src/main/res/drawable-night/background.png": {
+    "mtime": 1769545487.8809495,
+    "ast_hash": "620acf267fc755de33ac5791bbe8eb31",
+    "semantic_hash": "620acf267fc755de33ac5791bbe8eb31"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/android/app/src/main/res/drawable-v21/background.png": {
+    "mtime": 1769545487.8809495,
+    "ast_hash": "e8e200104ce2e12ec3cedd9ec5136dce",
+    "semantic_hash": "e8e200104ce2e12ec3cedd9ec5136dce"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/android/app/src/main/res/drawable-xhdpi/android12splash.png": {
+    "mtime": 1769545487.1089425,
+    "ast_hash": "15312c5c322812e8fd8db70a6a058d09",
+    "semantic_hash": "15312c5c322812e8fd8db70a6a058d09"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/android/app/src/main/res/drawable-xhdpi/splash.png": {
+    "mtime": 1769545482.6229017,
+    "ast_hash": "48a251acdf6a9914407e678bc2248cf6",
+    "semantic_hash": "48a251acdf6a9914407e678bc2248cf6"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/android/app/src/main/res/drawable-xxhdpi/android12splash.png": {
+    "mtime": 1769545488.5759559,
+    "ast_hash": "8b8bf4a51d584ece4bc4b9a4f37b7809",
+    "semantic_hash": "8b8bf4a51d584ece4bc4b9a4f37b7809"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/android/app/src/main/res/drawable-xxhdpi/splash.png": {
+    "mtime": 1769545483.53191,
+    "ast_hash": "ae31da46435e294891b5f28ab3e54cc1",
+    "semantic_hash": "ae31da46435e294891b5f28ab3e54cc1"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/android/app/src/main/res/drawable-xxxhdpi/android12splash.png": {
+    "mtime": 1769545488.5409555,
+    "ast_hash": "03f8b92004275e993886b9b26b7aaacd",
+    "semantic_hash": "03f8b92004275e993886b9b26b7aaacd"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/android/app/src/main/res/drawable-xxxhdpi/splash.png": {
+    "mtime": 1769545483.6179109,
+    "ast_hash": "2f4fac6adc2860aaf5af9b9d0f846c4a",
+    "semantic_hash": "2f4fac6adc2860aaf5af9b9d0f846c4a"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/android/app/src/main/res/drawable/background.png": {
+    "mtime": 1769545487.8789494,
+    "ast_hash": "e8e200104ce2e12ec3cedd9ec5136dce",
+    "semantic_hash": "e8e200104ce2e12ec3cedd9ec5136dce"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/android/app/src/main/res/mipmap-hdpi/ic_launcher.png": {
+    "mtime": 1769445487.5187683,
+    "ast_hash": "13e9c72ec37fac220397aa819fa1ef2d",
+    "semantic_hash": "13e9c72ec37fac220397aa819fa1ef2d"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/android/app/src/main/res/mipmap-hdpi/launcher_icon.png": {
+    "mtime": 1769516025.5500674,
+    "ast_hash": "de769f31102dfa4492bbfe5cd2965ac1",
+    "semantic_hash": "de769f31102dfa4492bbfe5cd2965ac1"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/android/app/src/main/res/mipmap-mdpi/ic_launcher.png": {
+    "mtime": 1769445487.5188842,
+    "ast_hash": "6270344430679711b81476e29878caa7",
+    "semantic_hash": "6270344430679711b81476e29878caa7"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/android/app/src/main/res/mipmap-mdpi/launcher_icon.png": {
+    "mtime": 1769516025.5490673,
+    "ast_hash": "8c29d4c8d5a8d61073d518eac70ee066",
+    "semantic_hash": "8c29d4c8d5a8d61073d518eac70ee066"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/android/app/src/main/res/mipmap-xhdpi/ic_launcher.png": {
+    "mtime": 1769445487.5190003,
+    "ast_hash": "a0a8db5985280b3679d99a820ae2db79",
+    "semantic_hash": "a0a8db5985280b3679d99a820ae2db79"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/android/app/src/main/res/mipmap-xhdpi/launcher_icon.png": {
+    "mtime": 1769516025.5500674,
+    "ast_hash": "6a8ce7f380018861ac64fb7bce855333",
+    "semantic_hash": "6a8ce7f380018861ac64fb7bce855333"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png": {
+    "mtime": 1769445487.5191023,
+    "ast_hash": "afe1b655b9f32da22f9a4301bb8e6ba8",
+    "semantic_hash": "afe1b655b9f32da22f9a4301bb8e6ba8"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/android/app/src/main/res/mipmap-xxhdpi/launcher_icon.png": {
+    "mtime": 1769516025.5500674,
+    "ast_hash": "cda2e5326c833fb9f663b2f27561fe69",
+    "semantic_hash": "cda2e5326c833fb9f663b2f27561fe69"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png": {
+    "mtime": 1769445487.5192356,
+    "ast_hash": "57838d52c318faff743130c3fcfae0c6",
+    "semantic_hash": "57838d52c318faff743130c3fcfae0c6"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/android/app/src/main/res/mipmap-xxxhdpi/launcher_icon.png": {
+    "mtime": 1769516025.5500674,
+    "ast_hash": "70b9d89285375a99f9dec4e72e32244a",
+    "semantic_hash": "70b9d89285375a99f9dec4e72e32244a"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/assets/images/showcase.png": {
+    "mtime": 1770443167.5522861,
+    "ast_hash": "48226cba0fc476b0439d2f30c25d87e9",
+    "semantic_hash": "48226cba0fc476b0439d2f30c25d87e9"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/assets/logo-dark-padded.png": {
+    "mtime": 1769545450.6466017,
+    "ast_hash": "ab0a85ce878ea1f87c3898b2315c7161",
+    "semantic_hash": "ab0a85ce878ea1f87c3898b2315c7161"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/assets/logo-dark.png": {
+    "mtime": 1769513220.2902536,
+    "ast_hash": "5ff57b745758747cbd3afd8cb0075ba0",
+    "semantic_hash": "5ff57b745758747cbd3afd8cb0075ba0"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/assets/logo-light-padded.png": {
+    "mtime": 1769545450.0255957,
+    "ast_hash": "8b9e77eb66c96a14e29b6ab0f2b06c6e",
+    "semantic_hash": "8b9e77eb66c96a14e29b6ab0f2b06c6e"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/assets/logo-light.png": {
+    "mtime": 1769513816.5357697,
+    "ast_hash": "1020eb8b322be12c4c9468e159ffac5e",
+    "semantic_hash": "1020eb8b322be12c4c9468e159ffac5e"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-1024x1024@1x.png": {
+    "mtime": 1769516028.0400662,
+    "ast_hash": "48a251acdf6a9914407e678bc2248cf6",
+    "semantic_hash": "48a251acdf6a9914407e678bc2248cf6"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-20x20@1x.png": {
+    "mtime": 1769516028.0370662,
+    "ast_hash": "358436775fbc431e519dd0a5088cb4f0",
+    "semantic_hash": "358436775fbc431e519dd0a5088cb4f0"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-20x20@2x.png": {
+    "mtime": 1769516028.0370662,
+    "ast_hash": "65c08de34b81e735db2c1f195892479f",
+    "semantic_hash": "65c08de34b81e735db2c1f195892479f"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-20x20@3x.png": {
+    "mtime": 1769516028.0370662,
+    "ast_hash": "fb2c0b55f02230d68b521a07fa790a73",
+    "semantic_hash": "fb2c0b55f02230d68b521a07fa790a73"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-29x29@1x.png": {
+    "mtime": 1769516028.0370662,
+    "ast_hash": "32f1f48c35b30d8c2e8e56b09ca44514",
+    "semantic_hash": "32f1f48c35b30d8c2e8e56b09ca44514"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-29x29@2x.png": {
+    "mtime": 1769516028.0370662,
+    "ast_hash": "731ff6da5c50fbb24ee9cdd82c176657",
+    "semantic_hash": "731ff6da5c50fbb24ee9cdd82c176657"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-29x29@3x.png": {
+    "mtime": 1769516028.0370662,
+    "ast_hash": "a519d656b7f90996564c86785beb088c",
+    "semantic_hash": "a519d656b7f90996564c86785beb088c"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-40x40@1x.png": {
+    "mtime": 1769516028.0380661,
+    "ast_hash": "65c08de34b81e735db2c1f195892479f",
+    "semantic_hash": "65c08de34b81e735db2c1f195892479f"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-40x40@2x.png": {
+    "mtime": 1769516028.0380661,
+    "ast_hash": "9fe7f4ed020407aa1edf2f4c2405946d",
+    "semantic_hash": "9fe7f4ed020407aa1edf2f4c2405946d"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-40x40@3x.png": {
+    "mtime": 1769516028.0380661,
+    "ast_hash": "42f9ebb40df9fc89bd76c5376998755b",
+    "semantic_hash": "42f9ebb40df9fc89bd76c5376998755b"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-50x50@1x.png": {
+    "mtime": 1769516028.0380661,
+    "ast_hash": "f04313aec8bd2dc359e37a80fea852d7",
+    "semantic_hash": "f04313aec8bd2dc359e37a80fea852d7"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-50x50@2x.png": {
+    "mtime": 1769516028.0380661,
+    "ast_hash": "031f4ed42afc4462461c9847991e1f6e",
+    "semantic_hash": "031f4ed42afc4462461c9847991e1f6e"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-57x57@1x.png": {
+    "mtime": 1769516028.0380661,
+    "ast_hash": "2bcb9cb00e13639e2705c45eb228103e",
+    "semantic_hash": "2bcb9cb00e13639e2705c45eb228103e"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-57x57@2x.png": {
+    "mtime": 1769516028.0380661,
+    "ast_hash": "89e0b055d645bd12b9c98624279d0ede",
+    "semantic_hash": "89e0b055d645bd12b9c98624279d0ede"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-60x60@2x.png": {
+    "mtime": 1769516028.0380661,
+    "ast_hash": "42f9ebb40df9fc89bd76c5376998755b",
+    "semantic_hash": "42f9ebb40df9fc89bd76c5376998755b"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-60x60@3x.png": {
+    "mtime": 1769516028.039066,
+    "ast_hash": "8294c0fbac7ccf03d808de0379ed146e",
+    "semantic_hash": "8294c0fbac7ccf03d808de0379ed146e"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-72x72@1x.png": {
+    "mtime": 1769516028.039066,
+    "ast_hash": "de769f31102dfa4492bbfe5cd2965ac1",
+    "semantic_hash": "de769f31102dfa4492bbfe5cd2965ac1"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-72x72@2x.png": {
+    "mtime": 1769516028.039066,
+    "ast_hash": "cda2e5326c833fb9f663b2f27561fe69",
+    "semantic_hash": "cda2e5326c833fb9f663b2f27561fe69"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-76x76@1x.png": {
+    "mtime": 1769516028.039066,
+    "ast_hash": "353a060b10fd17a0c01e82e49ec4d455",
+    "semantic_hash": "353a060b10fd17a0c01e82e49ec4d455"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-76x76@2x.png": {
+    "mtime": 1769516028.0400662,
+    "ast_hash": "fe0abde2f80771d4460ac5c563b72830",
+    "semantic_hash": "fe0abde2f80771d4460ac5c563b72830"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-83.5x83.5@2x.png": {
+    "mtime": 1769516028.0400662,
+    "ast_hash": "da6a66f0641069251a2a1e3b5eef84c8",
+    "semantic_hash": "da6a66f0641069251a2a1e3b5eef84c8"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/ios/Runner/Assets.xcassets/LaunchBackground.imageset/background.png": {
+    "mtime": 1769545492.0579872,
+    "ast_hash": "e8e200104ce2e12ec3cedd9ec5136dce",
+    "semantic_hash": "e8e200104ce2e12ec3cedd9ec5136dce"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/ios/Runner/Assets.xcassets/LaunchBackground.imageset/darkbackground.png": {
+    "mtime": 1769545492.0579872,
+    "ast_hash": "620acf267fc755de33ac5791bbe8eb31",
+    "semantic_hash": "620acf267fc755de33ac5791bbe8eb31"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/ios/Runner/Assets.xcassets/LaunchImage.imageset/LaunchImage.png": {
+    "mtime": 1769545490.3499718,
+    "ast_hash": "37a2f1d0936144626f42df7cd8dc2da6",
+    "semantic_hash": "37a2f1d0936144626f42df7cd8dc2da6"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/ios/Runner/Assets.xcassets/LaunchImage.imageset/LaunchImage@2x.png": {
+    "mtime": 1769545490.7589755,
+    "ast_hash": "48a251acdf6a9914407e678bc2248cf6",
+    "semantic_hash": "48a251acdf6a9914407e678bc2248cf6"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/ios/Runner/Assets.xcassets/LaunchImage.imageset/LaunchImage@3x.png": {
+    "mtime": 1769545491.5409825,
+    "ast_hash": "ae31da46435e294891b5f28ab3e54cc1",
+    "semantic_hash": "ae31da46435e294891b5f28ab3e54cc1"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/ios/Runner/Assets.xcassets/LaunchImage.imageset/LaunchImageDark.png": {
+    "mtime": 1769545491.614983,
+    "ast_hash": "8e43f4878a37f39f0b6836da47c1300d",
+    "semantic_hash": "8e43f4878a37f39f0b6836da47c1300d"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/ios/Runner/Assets.xcassets/LaunchImage.imageset/LaunchImageDark@2x.png": {
+    "mtime": 1769545491.9979866,
+    "ast_hash": "e7a05b109f2d695c27c4d918e248d512",
+    "semantic_hash": "e7a05b109f2d695c27c4d918e248d512"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/ios/Runner/Assets.xcassets/LaunchImage.imageset/LaunchImageDark@3x.png": {
+    "mtime": 1769545492.403279,
+    "ast_hash": "5b658d7af052705be04ac4212a01a8e0",
+    "semantic_hash": "5b658d7af052705be04ac4212a01a8e0"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_1024.png": {
+    "mtime": 1769445487.536362,
+    "ast_hash": "c9becc9105f8cabce934d20c7bfb6aac",
+    "semantic_hash": "c9becc9105f8cabce934d20c7bfb6aac"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_128.png": {
+    "mtime": 1769445487.536362,
+    "ast_hash": "3ded30823804caaa5ccc944067c54a36",
+    "semantic_hash": "3ded30823804caaa5ccc944067c54a36"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_16.png": {
+    "mtime": 1769445487.536362,
+    "ast_hash": "8bf511604bc6ed0a6aeb380c5113fdcf",
+    "semantic_hash": "8bf511604bc6ed0a6aeb380c5113fdcf"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_256.png": {
+    "mtime": 1769445487.536362,
+    "ast_hash": "dfe2c93d1536ae02f085cc63faa3430e",
+    "semantic_hash": "dfe2c93d1536ae02f085cc63faa3430e"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_32.png": {
+    "mtime": 1769445487.536362,
+    "ast_hash": "8e0ae58e362a6636bdfccbc04da2c58c",
+    "semantic_hash": "8e0ae58e362a6636bdfccbc04da2c58c"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_512.png": {
+    "mtime": 1769445487.536362,
+    "ast_hash": "0ad44039155424738917502c69667699",
+    "semantic_hash": "0ad44039155424738917502c69667699"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_64.png": {
+    "mtime": 1769445487.536362,
+    "ast_hash": "04e7b6ef05346c70b663ca1d97de3ad5",
+    "semantic_hash": "04e7b6ef05346c70b663ca1d97de3ad5"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/web/favicon.png": {
+    "mtime": 1769445487.5377903,
+    "ast_hash": "5dcef449791fa27946b3d35ad8803796",
+    "semantic_hash": "5dcef449791fa27946b3d35ad8803796"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/web/icons/Icon-192.png": {
+    "mtime": 1769445487.5381348,
+    "ast_hash": "ac9a721a12bbc803b44f645561ecb1e1",
+    "semantic_hash": "ac9a721a12bbc803b44f645561ecb1e1"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/web/icons/Icon-512.png": {
+    "mtime": 1769445487.5381978,
+    "ast_hash": "96e752610906ba2a93c65f8abe1645f1",
+    "semantic_hash": "96e752610906ba2a93c65f8abe1645f1"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/web/icons/Icon-maskable-192.png": {
+    "mtime": 1769445487.5381978,
+    "ast_hash": "c457ef57daa1d16f64b27b786ec2ea3c",
+    "semantic_hash": "c457ef57daa1d16f64b27b786ec2ea3c"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/web/icons/Icon-maskable-512.png": {
+    "mtime": 1769445487.5381978,
+    "ast_hash": "301a7604d45b3e739efc881eb04896ea",
+    "semantic_hash": "301a7604d45b3e739efc881eb04896ea"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/web/splash/img/dark-1x.png": {
+    "mtime": 1769545496.8000295,
+    "ast_hash": "8e43f4878a37f39f0b6836da47c1300d",
+    "semantic_hash": "8e43f4878a37f39f0b6836da47c1300d"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/web/splash/img/dark-2x.png": {
+    "mtime": 1769545497.254293,
+    "ast_hash": "e7a05b109f2d695c27c4d918e248d512",
+    "semantic_hash": "e7a05b109f2d695c27c4d918e248d512"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/web/splash/img/dark-3x.png": {
+    "mtime": 1769545498.2580152,
+    "ast_hash": "5b658d7af052705be04ac4212a01a8e0",
+    "semantic_hash": "5b658d7af052705be04ac4212a01a8e0"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/web/splash/img/dark-4x.png": {
+    "mtime": 1769545498.935169,
+    "ast_hash": "ed9fcb17fc827d3ea05ddbdd33e26b23",
+    "semantic_hash": "ed9fcb17fc827d3ea05ddbdd33e26b23"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/web/splash/img/light-1x.png": {
+    "mtime": 1769545493.267998,
+    "ast_hash": "37a2f1d0936144626f42df7cd8dc2da6",
+    "semantic_hash": "37a2f1d0936144626f42df7cd8dc2da6"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/web/splash/img/light-2x.png": {
+    "mtime": 1769545493.945004,
+    "ast_hash": "48a251acdf6a9914407e678bc2248cf6",
+    "semantic_hash": "48a251acdf6a9914407e678bc2248cf6"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/web/splash/img/light-3x.png": {
+    "mtime": 1769545494.9327939,
+    "ast_hash": "ae31da46435e294891b5f28ab3e54cc1",
+    "semantic_hash": "ae31da46435e294891b5f28ab3e54cc1"
+  },
+  "/home/saatvik333/Codes/projects/chain-reaction-reborn/web/splash/img/light-4x.png": {
+    "mtime": 1769545495.9241412,
+    "ast_hash": "2f4fac6adc2860aaf5af9b9d0f846c4a",
+    "semantic_hash": "2f4fac6adc2860aaf5af9b9d0f846c4a"
+  }
+}
