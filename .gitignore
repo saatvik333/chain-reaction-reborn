@@ -43,3 +43,24 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Keystore files
+*.jks
+*.keystore
+
+# Graphify / Knowledge graph
+graphify-out/
+.graphify/
+
+# Opencode / Agent configs
+.opencode/
+.agents/
+.claude/
+CLAUDE.md
+AGENTS.md
+skills-lock.json
+
+# OS / Editor
+*.swp
+*.swo
+*~
