@@ -69,13 +69,13 @@ jobs:
 
       - name: Setup keystore
         env:
-          KEYSTORE_PATH: ${{ secrets.KEYSTORE_PATH }}
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          # Copy keystore to android/app where gradle expects it
-          cp "$KEYSTORE_PATH" android/app/release-keystore.jks
+          # Decode base64 keystore to android/app where gradle expects it
+          echo "$KEYSTORE_BASE64" | base64 -d > android/app/release-keystore.jks
           echo "KEYSTORE_PATH=release-keystore.jks" >> $GITHUB_ENV
           echo "KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD" >> $GITHUB_ENV
           echo "KEY_ALIAS=$KEY_ALIAS" >> $GITHUB_ENV
