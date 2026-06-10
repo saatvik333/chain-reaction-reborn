@@ -217,17 +217,19 @@ class _GameScreenState extends ConsumerState<GameScreen> {
                 ? next.players.firstWhere((p) => p.isAI)
                 : null;
 
-            context.pushReplacementNamed(
-              AppRouteNames.winner,
-              extra: WinnerRouteArgs(
-                winnerPlayerIndex: winnerIndex,
-                winnerName: next.winner!.name,
-                totalMoves: next.totalMoves,
-                gameDuration: next.formattedDuration,
-                territoryPercentage: next.territoryPercentage,
-                playerCount: next.players.length,
-                gridSize: widget.gridSize ?? l10n?.unknownGrid ?? 'Unknown',
-                aiDifficulty: widget.aiDifficulty ?? aiPlayer?.difficulty,
+            unawaited(
+              context.pushNamed(
+                AppRouteNames.winner,
+                extra: WinnerRouteArgs(
+                  winnerPlayerIndex: winnerIndex,
+                  winnerName: next.winner!.name,
+                  totalMoves: next.totalMoves,
+                  gameDuration: next.formattedDuration,
+                  territoryPercentage: next.territoryPercentage,
+                  playerCount: next.players.length,
+                  gridSize: widget.gridSize ?? l10n?.unknownGrid ?? 'Unknown',
+                  aiDifficulty: widget.aiDifficulty ?? aiPlayer?.difficulty,
+                ),
               ),
             );
           }
@@ -246,10 +248,18 @@ class _GameScreenState extends ConsumerState<GameScreen> {
       showFluidDialog<void>(
         context: context,
         barrierColor: Colors.black.withValues(alpha: 0.8),
-        builder: (context) => GameMenuDialog(
-          playerCount: gameState.players.length,
-          gridSize: widget.gridSize ?? 'medium',
-          aiDifficulty: widget.aiDifficulty ?? aiPlayer?.difficulty,
+        barrierDismissible: false,
+        builder: (context) => PopScope(
+          canPop: false,
+          onPopInvokedWithResult: (didPop, result) {
+            if (didPop) return;
+            Navigator.of(context).pop();
+          },
+          child: GameMenuDialog(
+            playerCount: gameState.players.length,
+            gridSize: widget.gridSize ?? 'medium',
+            aiDifficulty: widget.aiDifficulty ?? aiPlayer?.difficulty,
+          ),
         ),
       ),
     );

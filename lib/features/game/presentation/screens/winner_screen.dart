@@ -39,9 +39,15 @@ class WinnerScreen extends ConsumerWidget {
         winnerName ?? ref.read(playerNamesProvider).getName(winnerPlayerIndex);
     final l10n = AppLocalizations.of(context)!;
 
-    return Scaffold(
-      backgroundColor: theme.bg,
-      body: SafeArea(
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, result) {
+        if (didPop) return;
+        context.goNamed(AppRouteNames.home);
+      },
+      child: Scaffold(
+        backgroundColor: theme.bg,
+        body: SafeArea(
         child: ResponsiveContainer(
           child: LayoutBuilder(
             builder: (context, constraints) {
@@ -161,6 +167,7 @@ class WinnerScreen extends ConsumerWidget {
           ),
         ),
       ),
+    ),
     );
   }
 

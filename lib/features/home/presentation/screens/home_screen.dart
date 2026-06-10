@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:chain_reaction/core/constants/app_dimensions.dart';
@@ -9,8 +10,11 @@ import 'package:chain_reaction/features/home/presentation/widgets/home_configura
 import 'package:chain_reaction/features/home/presentation/widgets/home_mode_selection.dart';
 import 'package:chain_reaction/features/home/presentation/widgets/home_orb.dart';
 import 'package:chain_reaction/l10n/generated/app_localizations.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:window_manager/window_manager.dart';
 
 export '../providers/home_provider.dart' show GameMode, HomeStep;
 
@@ -30,10 +34,24 @@ class HomeScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context)!;
 
     return PopScope(
-      canPop: currentStep == HomeStep.modeSelection,
+      canPop: false,
       onPopInvokedWithResult: (didPop, dynamic result) {
         if (didPop) return;
-        notifier.setStep(HomeStep.modeSelection);
+        if (currentStep == HomeStep.modeSelection) {
+          // Minimize app instead of exiting
+           if (!kIsWeb &&
+               (defaultTargetPlatform == TargetPlatform.android ||
+                   defaultTargetPlatform == TargetPlatform.iOS)) {
+             unawaited(SystemNavigator.pop()); // Minimizes on mobile
+          } else if (!kIsWeb &&
+              (defaultTargetPlatform == TargetPlatform.windows ||
+                  defaultTargetPlatform == TargetPlatform.linux ||
+                  defaultTargetPlatform == TargetPlatform.macOS)) {
+            unawaited(windowManager.minimize());
+          }
+        } else {
+          notifier.setStep(HomeStep.modeSelection);
+        }
       },
       child: Scaffold(
         backgroundColor: theme.bg,
