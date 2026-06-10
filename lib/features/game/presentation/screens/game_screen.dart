@@ -10,6 +10,7 @@ import 'package:chain_reaction/features/game/domain/entities/player.dart';
 import 'package:chain_reaction/features/game/presentation/providers/providers.dart';
 import 'package:chain_reaction/features/game/presentation/widgets/widgets.dart';
 import 'package:chain_reaction/l10n/generated/app_localizations.dart';
+import 'package:chain_reaction/routing/route_args.dart';
 import 'package:chain_reaction/routing/routes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -50,9 +51,9 @@ class _GameScreenState extends ConsumerState<GameScreen> {
     final didLoad = await ref.read(gameProvider.notifier).loadSavedGame();
     if (!mounted || didLoad) return;
 
-    final l10n = AppLocalizations.of(context)!;
+    final l10n = AppLocalizations.of(context);
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(l10n.noSavedGameFound)),
+      SnackBar(content: Text(l10n?.noSavedGameFound ?? 'No saved game found.')),
     );
     context.goNamed(AppRouteNames.home);
   }
@@ -63,6 +64,7 @@ class _GameScreenState extends ConsumerState<GameScreen> {
     final playerNames = ref.read(playerNamesProvider);
     final themeState = ref.read(themeProvider);
     final playerColors = themeState.playerColors;
+    final l10n = AppLocalizations.of(context);
 
     final players = List.generate(widget.playerCount!, (index) {
       final playerIndex = index + 1;
@@ -71,7 +73,9 @@ class _GameScreenState extends ConsumerState<GameScreen> {
 
       return Player(
         id: 'player_$playerIndex',
-        name: isAI ? 'Computer' : playerNames.getName(playerIndex),
+        name: isAI
+            ? (l10n?.computerPlayer ?? 'Computer')
+            : playerNames.getName(playerIndex),
         color: playerColors[index % playerColors.length].toARGB32(),
         type: isAI ? PlayerType.ai : PlayerType.human,
         difficulty: isAI ? widget.aiDifficulty : null,
@@ -147,7 +151,8 @@ class _GameScreenState extends ConsumerState<GameScreen> {
                   const SizedBox(width: AppDimensions.paddingS),
                   Text(
                     currentPlayer.isAI
-                        ? AppLocalizations.of(context)!.computerThinking
+                        ? (AppLocalizations.of(context)?.computerThinking ??
+                              'Computer Thinking...')
                         : currentPlayer.name,
                     style: TextStyle(
                       color: Color(currentPlayer.color),
@@ -202,6 +207,7 @@ class _GameScreenState extends ConsumerState<GameScreen> {
     ref.listen(gameProvider, (previous, next) {
       if (next != null && next.isGameOver && next.winner != null) {
         final winnerIndex = next.players.indexOf(next.winner!) + 1;
+        final l10n = AppLocalizations.of(context);
 
         // Use addPostFrameCallback to avoid navigation during build
         WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -213,18 +219,16 @@ class _GameScreenState extends ConsumerState<GameScreen> {
 
             context.pushReplacementNamed(
               AppRouteNames.winner,
-              extra: {
-                'winnerPlayerIndex': winnerIndex,
-                'winnerName': next.winner!.name,
-                'totalMoves': next.totalMoves,
-                'gameDuration': next.formattedDuration,
-                'territoryPercentage': next.territoryPercentage,
-                'playerCount': next.players.length,
-                'gridSize':
-                    widget.gridSize ??
-                    AppLocalizations.of(context)!.unknownGrid,
-                'aiDifficulty': widget.aiDifficulty ?? aiPlayer?.difficulty,
-              },
+              extra: WinnerRouteArgs(
+                winnerPlayerIndex: winnerIndex,
+                winnerName: next.winner!.name,
+                totalMoves: next.totalMoves,
+                gameDuration: next.formattedDuration,
+                territoryPercentage: next.territoryPercentage,
+                playerCount: next.players.length,
+                gridSize: widget.gridSize ?? l10n?.unknownGrid ?? 'Unknown',
+                aiDifficulty: widget.aiDifficulty ?? aiPlayer?.difficulty,
+              ),
             );
           }
         });

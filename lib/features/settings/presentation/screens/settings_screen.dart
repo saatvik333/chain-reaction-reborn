@@ -64,7 +64,6 @@ class SettingsScreen extends ConsumerWidget {
                       value: themeState.isDarkMode,
                       onChanged: themeNotifier.setDarkMode,
                       theme: themeState,
-                      l10n: l10n,
                     ),
 
                     const SizedBox(height: AppDimensions.paddingL),
@@ -74,7 +73,6 @@ class SettingsScreen extends ConsumerWidget {
                       value: themeState.isHapticOn,
                       onChanged: themeNotifier.setHapticOn,
                       theme: themeState,
-                      l10n: l10n,
                     ),
 
                     const SizedBox(height: AppDimensions.paddingXL),
@@ -89,7 +87,6 @@ class SettingsScreen extends ConsumerWidget {
                       value: themeState.isAtomRotationOn,
                       onChanged: themeNotifier.setAtomRotationOn,
                       theme: themeState,
-                      l10n: l10n,
                     ),
                     const SizedBox(height: AppDimensions.paddingL),
                     _buildToggleRow(
@@ -98,7 +95,6 @@ class SettingsScreen extends ConsumerWidget {
                       value: themeState.isAtomVibrationOn,
                       onChanged: themeNotifier.setAtomVibrationOn,
                       theme: themeState,
-                      l10n: l10n,
                     ),
                     const SizedBox(height: AppDimensions.paddingL),
                     _buildToggleRow(
@@ -107,7 +103,6 @@ class SettingsScreen extends ConsumerWidget {
                       value: themeState.isAtomBreathingOn,
                       onChanged: themeNotifier.setAtomBreathingOn,
                       theme: themeState,
-                      l10n: l10n,
                     ),
                     const SizedBox(height: AppDimensions.paddingL),
                     _buildToggleRow(
@@ -116,7 +111,6 @@ class SettingsScreen extends ConsumerWidget {
                       value: themeState.isCellHighlightOn,
                       onChanged: themeNotifier.setCellHighlightOn,
                       theme: themeState,
-                      l10n: l10n,
                     ),
 
                     const SizedBox(height: AppDimensions.paddingXL),
@@ -126,25 +120,37 @@ class SettingsScreen extends ConsumerWidget {
                     _buildSectionHeader(l10n.playerSettingsHeader, themeState),
                     const SizedBox(height: AppDimensions.paddingL),
 
-                    GridView.builder(
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      gridDelegate:
-                          const SliverGridDelegateWithFixedCrossAxisCount(
-                            crossAxisCount: 2,
-                            crossAxisSpacing: AppDimensions.paddingM,
-                            mainAxisSpacing: AppDimensions.paddingM,
-                            childAspectRatio: 2.5,
-                          ),
-                      itemCount: themeState.playerColors.length,
-                      itemBuilder: (context, index) {
-                        final playerIndex = index + 1;
-                        return _buildPlayerSettingItem(
-                          playerIndex,
-                          themeState.playerColors[index],
-                          themeState,
-                          playerNamesState.getName(playerIndex),
-                          context,
+                    LayoutBuilder(
+                      builder: (context, constraints) {
+                        final crossAxisCount = constraints.maxWidth < 480
+                            ? 1
+                            : 2;
+                        final childAspectRatio = crossAxisCount == 1
+                            ? 4.0
+                            : 2.5;
+
+                        return GridView.builder(
+                          shrinkWrap: true,
+                          physics: const NeverScrollableScrollPhysics(),
+                          gridDelegate:
+                              SliverGridDelegateWithFixedCrossAxisCount(
+                                crossAxisCount: crossAxisCount,
+                                crossAxisSpacing: AppDimensions.paddingM,
+                                mainAxisSpacing: AppDimensions.paddingM,
+                                childAspectRatio: childAspectRatio,
+                              ),
+                          itemCount: themeState.playerColors.length,
+                          itemBuilder: (context, index) {
+                            final playerIndex = index + 1;
+                            return _buildPlayerSettingItem(
+                              playerIndex,
+                              themeState.playerColors[index],
+                              themeState,
+                              playerNamesState.getName(playerIndex),
+                              context,
+                              l10n,
+                            );
+                          },
                         );
                       },
                     ),
@@ -190,7 +196,6 @@ class SettingsScreen extends ConsumerWidget {
     required bool value,
     required void Function({required bool value}) onChanged,
     required ThemeState theme,
-    required AppLocalizations l10n,
   }) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -218,25 +223,10 @@ class SettingsScreen extends ConsumerWidget {
             ],
           ),
         ),
-        TextButton(
-          onPressed: () => onChanged(value: !value),
-          style: TextButton.styleFrom(
-            foregroundColor: theme.fg,
-          ),
-          child: AnimatedSwitcher(
-            duration: const Duration(milliseconds: 120),
-            transitionBuilder: (child, animation) {
-              return FadeTransition(opacity: animation, child: child);
-            },
-            child: Text(
-              value ? l10n.on : l10n.off,
-              key: ValueKey<bool>(value),
-              style: const TextStyle(
-                fontSize: AppDimensions.fontM,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          ),
+        Switch(
+          value: value,
+          onChanged: (newValue) => onChanged(value: newValue),
+          activeColor: theme.fg,
         ),
       ],
     );
@@ -248,45 +238,50 @@ class SettingsScreen extends ConsumerWidget {
     ThemeState theme,
     String playerName,
     BuildContext context,
+    AppLocalizations l10n,
   ) {
-    return GestureDetector(
-      onTap: () {
-        unawaited(
-          showFluidDialog<void>(
-            context: context,
-            barrierColor: Colors.black.withValues(alpha: 0.8),
-            builder: (context) => EditPlayerDialog(playerIndex: playerIndex),
+    return Semantics(
+      button: true,
+      label: l10n.editPlayerName(playerName),
+      child: GestureDetector(
+        onTap: () {
+          unawaited(
+            showFluidDialog<void>(
+              context: context,
+              barrierColor: Colors.black.withValues(alpha: 0.8),
+              builder: (context) => EditPlayerDialog(playerIndex: playerIndex),
+            ),
+          );
+        },
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          decoration: BoxDecoration(
+            color: theme.surface,
+            borderRadius: BorderRadius.circular(AppDimensions.radiusS),
+            border: Border.all(color: theme.border),
           ),
-        );
-      },
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12),
-        decoration: BoxDecoration(
-          color: theme.surface,
-          borderRadius: BorderRadius.circular(AppDimensions.radiusS),
-          border: Border.all(color: theme.border),
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: AppDimensions.colorCircleSize,
-              height: AppDimensions.colorCircleSize,
-              decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                playerName,
-                style: TextStyle(
-                  color: theme.fg,
-                  fontSize: AppDimensions.fontM,
-                  fontWeight: FontWeight.w500,
-                ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+          child: Row(
+            children: [
+              Container(
+                width: AppDimensions.colorCircleSize,
+                height: AppDimensions.colorCircleSize,
+                decoration: BoxDecoration(color: color, shape: BoxShape.circle),
               ),
-            ),
-          ],
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  playerName,
+                  style: TextStyle(
+                    color: theme.fg,
+                    fontSize: AppDimensions.fontM,
+                    fontWeight: FontWeight.w500,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

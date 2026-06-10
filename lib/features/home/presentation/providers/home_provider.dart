@@ -81,7 +81,9 @@ class HomeNotifier extends _$HomeNotifier {
   }
 
   void checkPlayerCountForMode() {
-    // Ensure player count is valid for mode if needed, e.g. vsComputer implies specific setup
+    if (state.selectedMode == GameMode.vsComputer && state.playerCount != 2) {
+      state = state.copyWith(playerCount: 2);
+    }
   }
 
   void cycleDifficulty({required bool forward}) {

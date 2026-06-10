@@ -5,4 +5,6 @@ library;
 
 export 'atom_widget.dart';
 export 'cell_widget.dart';
+export 'flying_atom_widget.dart';
 export 'game_grid.dart';
+export 'scoped_cell_widget.dart';

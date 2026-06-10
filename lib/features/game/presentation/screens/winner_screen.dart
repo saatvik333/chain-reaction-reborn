@@ -5,6 +5,7 @@ import 'package:chain_reaction/core/theme/providers/theme_provider.dart';
 import 'package:chain_reaction/features/game/domain/entities/player.dart';
 import 'package:chain_reaction/features/game/presentation/providers/providers.dart';
 import 'package:chain_reaction/l10n/generated/app_localizations.dart';
+import 'package:chain_reaction/routing/route_args.dart';
 import 'package:chain_reaction/routing/routes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -132,11 +133,11 @@ class WinnerScreen extends ConsumerWidget {
                             // Restart the game with the same configuration
                             context.pushReplacementNamed(
                               AppRouteNames.game,
-                              extra: {
-                                'playerCount': playerCount,
-                                'gridSize': gridSize,
-                                'aiDifficulty': aiDifficulty,
-                              },
+                              extra: GameRouteArgs(
+                                playerCount: playerCount,
+                                gridSize: gridSize,
+                                aiDifficulty: aiDifficulty,
+                              ),
                             );
                           },
                           width: double.infinity,

@@ -1,6 +1,7 @@
 import 'package:chain_reaction/core/theme/providers/theme_provider.dart';
 import 'package:chain_reaction/features/game/presentation/providers/providers.dart';
 import 'package:chain_reaction/features/game/presentation/widgets/cell_widget.dart';
+import 'package:chain_reaction/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -41,10 +42,11 @@ class ScopedCellWidget extends ConsumerWidget {
     ); // Read is safe for config flags if they don't change often, or watch if they do.
     // Watching themeState might trigger full grid rebuild on theme change, which is acceptable.
     // But for cell updates (atoms), we want isolation.
+    final l10n = AppLocalizations.of(context);
 
     // We need owner color.
     var cellColor = Colors.transparent;
-    var ownerName = 'Empty';
+    var ownerName = l10n?.emptyCellOwner ?? 'Empty';
     if (cell.ownerId != null) {
       final players = ref.read(
         playersProvider,
@@ -60,9 +62,18 @@ class ScopedCellWidget extends ConsumerWidget {
       }
     }
 
-    final orbLabel = cell.atomCount == 1 ? 'orb' : 'orbs';
+    final orbLabel = cell.atomCount == 1
+        ? (l10n?.orb ?? 'orb')
+        : (l10n?.orbs ?? 'orbs');
     final semanticLabel =
-        'Row ${row + 1}, Column ${col + 1}. $ownerName. ${cell.atomCount} $orbLabel.';
+        l10n?.cellSemanticLabel(
+          row + 1,
+          col + 1,
+          ownerName,
+          cell.atomCount,
+          orbLabel,
+        ) ??
+        'Row ${row + 1}, column ${col + 1}, owned by $ownerName, ${cell.atomCount} ${cell.atomCount == 1 ? 'orb' : 'orbs'}';
 
     return CellWidget(
       cell: cell,
@@ -77,7 +88,7 @@ class ScopedCellWidget extends ConsumerWidget {
       angleOffset: angleOffset,
       isKeyboardSelected: isKeyboardSelected,
       semanticLabel: semanticLabel,
-      semanticHint: 'Double tap to place an orb.',
+      semanticHint: l10n?.cellHint ?? 'Tap to place an orb',
     );
   }
 }

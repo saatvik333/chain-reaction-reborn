@@ -3,8 +3,8 @@ import 'dart:async';
 import 'package:chain_reaction/core/constants/app_dimensions.dart';
 import 'package:chain_reaction/core/theme/providers/theme_provider.dart';
 import 'package:chain_reaction/features/game/presentation/providers/providers.dart';
-import 'package:chain_reaction/features/game/presentation/widgets/flying_atom_widget.dart';
-import 'package:chain_reaction/features/game/presentation/widgets/scoped_cell_widget.dart';
+import 'package:chain_reaction/features/game/presentation/widgets/widgets.dart';
+import 'package:chain_reaction/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -132,6 +132,7 @@ class _GameGridState extends ConsumerState<GameGrid>
     final themeState = ref.watch(themeProvider);
     final theme = themeState.currentTheme;
     final isDark = ref.watch(isDarkModeProvider);
+    final l10n = AppLocalizations.of(context);
     final borderColor = theme.border(isDark: isDark);
     final players = ref.watch(playersProvider);
     final flyingAtoms = ref.watch(flyingAtomsProvider);
@@ -148,9 +149,8 @@ class _GameGridState extends ConsumerState<GameGrid>
       onFocusChange: (_) => setState(() {}),
       onKeyEvent: (_, event) => _handleKeyEvent(event, rows, cols),
       child: Semantics(
-        label: 'Game board',
-        hint:
-            'Use arrow keys to select cells and press Enter or Space to place an orb.',
+        label: l10n?.gameBoardLabel ?? 'Game board',
+        hint: l10n?.gameBoardHint ?? 'Select a cell to place an orb',
         child: ColoredBox(
           color: theme.bg(isDark: isDark),
           child: Center(

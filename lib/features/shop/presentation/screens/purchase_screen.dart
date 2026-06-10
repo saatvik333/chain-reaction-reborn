@@ -59,7 +59,7 @@ class PurchaseScreen extends ConsumerWidget {
                 child: Padding(
                   padding: const EdgeInsets.all(AppDimensions.paddingL),
                   child: Text(
-                    'Error: $e',
+                    l10n.shopError(e.toString()),
                     style: TextStyle(color: theme.fg),
                     textAlign: TextAlign.center,
                   ),
@@ -81,16 +81,16 @@ class PurchaseScreen extends ConsumerWidget {
                       final isOwned = state.isOwned(targetTheme.name);
                       final product = state.getProduct(targetTheme.name);
                       final price = isOwned
-                          ? 'OWNED'
+                          ? l10n.ownedLabel
                           : (product?.price ?? (targetTheme.price ?? 'N/A'));
 
                       final canBuy = !isOwned && product != null;
 
                       return _buildShopItem(
-                        title: '${targetTheme.name} Theme',
+                        title: l10n.themePackTitle(targetTheme.name),
                         subtitle: isOwned
-                            ? 'Currently owned'
-                            : 'Unlock this theme',
+                            ? l10n.currentlyOwned
+                            : l10n.unlockTheme(targetTheme.name),
                         price: price,
                         onTap: canBuy
                             ? () {
@@ -126,11 +126,11 @@ class PurchaseScreen extends ConsumerWidget {
                       builder: (context) {
                         final coffeeProduct = state.getProduct(kCoffeeId);
                         return _buildShopItem(
-                          title: 'Buy me a coffee',
+                          title: l10n.buyCoffee,
                           subtitle: coffeeProduct == null
-                              ? 'Support the developer (external checkout)'
-                              : 'Support the developer',
-                          price: coffeeProduct?.price ?? 'OPEN',
+                              ? l10n.supportDeveloperExternal
+                              : l10n.supportDeveloper,
+                          price: coffeeProduct?.price ?? l10n.openLabel,
                           theme: theme,
                           onTap: () async {
                             if (coffeeProduct != null) {
@@ -180,8 +180,10 @@ class PurchaseScreen extends ConsumerWidget {
                               SnackBar(
                                 content: Text(
                                   copiedToClipboard
-                                      ? 'Could not open browser. Support link copied to clipboard.'
-                                      : 'Could not open browser. Visit $_supportCoffeeUrl',
+                                      ? l10n.supportLinkCopied
+                                      : l10n.visitSupportLink(
+                                          _supportCoffeeUrl,
+                                        ),
                                   style: TextStyle(color: theme.bg),
                                 ),
                                 backgroundColor: theme.fg,
@@ -228,7 +230,7 @@ class PurchaseScreen extends ConsumerWidget {
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(
                                   content: Text(
-                                    'Restoring purchases...',
+                                    l10n.restoringPurchases,
                                     style: TextStyle(color: theme.bg),
                                   ),
                                   backgroundColor: theme.fg,
@@ -278,66 +280,75 @@ class PurchaseScreen extends ConsumerWidget {
       padding: const EdgeInsets.symmetric(
         horizontal: AppDimensions.paddingS,
       ), // Add horizontal padding for touch target spacing
-      child: Material(
-        color: Colors.transparent,
-        borderRadius: BorderRadius.circular(AppDimensions.radiusM),
-        child: InkWell(
-          onTap: onTap,
+      child: Semantics(
+        button: true,
+        enabled: interactive,
+        label: '$title, $subtitle, $price',
+        child: Material(
+          color: Colors.transparent,
           borderRadius: BorderRadius.circular(AppDimensions.radiusM),
-          splashColor: theme.fg.withValues(alpha: interactive ? 0.12 : 0.0),
-          highlightColor: theme.fg.withValues(alpha: interactive ? 0.06 : 0.0),
-          hoverColor: theme.fg.withValues(alpha: interactive ? 0.04 : 0.0),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal:
-                  AppDimensions.paddingL -
-                  AppDimensions
-                      .paddingS, // Adjust padding to align with core layout
-              vertical: AppDimensions.paddingM,
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(AppDimensions.radiusM),
+            splashColor: theme.fg.withValues(alpha: interactive ? 0.12 : 0.0),
+            highlightColor: theme.fg.withValues(
+              alpha: interactive ? 0.06 : 0.0,
             ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: TextStyle(
-                        color: isUnavailable ? theme.subtitle : theme.fg,
-                        fontSize: AppDimensions.fontM,
-                        fontWeight: FontWeight.w600,
+            hoverColor: theme.fg.withValues(alpha: interactive ? 0.04 : 0.0),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal:
+                    AppDimensions.paddingL -
+                    AppDimensions
+                        .paddingS, // Adjust padding to align with core layout
+                vertical: AppDimensions.paddingM,
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        style: TextStyle(
+                          color: isUnavailable ? theme.subtitle : theme.fg,
+                          fontSize: AppDimensions.fontM,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        subtitle,
+                        style: TextStyle(
+                          color: theme.subtitle,
+                          fontSize: AppDimensions.fontS,
+                        ),
+                      ),
+                    ],
+                  ),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 8,
+                    ),
+                    decoration: BoxDecoration(
+                      color: onTap == null ? theme.surface : theme.fg,
+                      borderRadius: BorderRadius.circular(
+                        AppDimensions.radiusM,
                       ),
                     ),
-                    const SizedBox(height: 4),
-                    Text(
-                      subtitle,
+                    child: Text(
+                      price,
                       style: TextStyle(
-                        color: theme.subtitle,
+                        color: onTap == null ? theme.subtitle : theme.bg,
                         fontSize: AppDimensions.fontS,
+                        fontWeight: FontWeight.bold,
                       ),
                     ),
-                  ],
-                ),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 8,
                   ),
-                  decoration: BoxDecoration(
-                    color: onTap == null ? theme.surface : theme.fg,
-                    borderRadius: BorderRadius.circular(AppDimensions.radiusM),
-                  ),
-                  child: Text(
-                    price,
-                    style: TextStyle(
-                      color: onTap == null ? theme.subtitle : theme.bg,
-                      fontSize: AppDimensions.fontS,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

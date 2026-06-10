@@ -1,4 +1,3 @@
-import 'package:chain_reaction/features/game/domain/entities/player.dart';
 import 'package:chain_reaction/features/game/presentation/screens/game_screen.dart';
 import 'package:chain_reaction/features/game/presentation/screens/winner_screen.dart';
 // Screen imports
@@ -7,7 +6,10 @@ import 'package:chain_reaction/features/home/presentation/screens/info_screen.da
 import 'package:chain_reaction/features/settings/presentation/screens/settings_screen.dart';
 import 'package:chain_reaction/features/shop/presentation/screens/palette_screen.dart';
 import 'package:chain_reaction/features/shop/presentation/screens/purchase_screen.dart';
+import 'package:chain_reaction/l10n/generated/app_localizations.dart';
+import 'package:chain_reaction/routing/route_args.dart';
 import 'package:chain_reaction/routing/routes.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -18,7 +20,7 @@ final goRouterProvider = Provider<GoRouter>((ref) {
 
   return GoRouter(
     initialLocation: AppRoutes.home,
-    debugLogDiagnostics: true, // Helpful for debugging
+    debugLogDiagnostics: kDebugMode,
     routes: [
       GoRoute(
         path: AppRoutes.home,
@@ -30,20 +32,16 @@ final goRouterProvider = Provider<GoRouter>((ref) {
         path: '/${AppRoutes.game}',
         name: AppRouteNames.game,
         pageBuilder: (context, state) {
-          final extras = state.extra as Map<String, dynamic>?;
-          final playerCount = extras?['playerCount'] as int?;
-          final gridSize = extras?['gridSize'] as String?;
-          final aiDifficulty = extras?['aiDifficulty'] as AIDifficulty?;
-          final isResuming = extras?['isResuming'] as bool? ?? false;
+          final args = state.extra as GameRouteArgs?;
 
           return _fadeTransition(
             context,
             state,
             GameScreen(
-              playerCount: playerCount,
-              gridSize: gridSize,
-              aiDifficulty: aiDifficulty,
-              isResuming: isResuming,
+              playerCount: args?.playerCount,
+              gridSize: args?.gridSize,
+              aiDifficulty: args?.aiDifficulty,
+              isResuming: args?.isResuming ?? false,
             ),
           );
         },
@@ -52,29 +50,20 @@ final goRouterProvider = Provider<GoRouter>((ref) {
         path: '/${AppRoutes.winner}',
         name: AppRouteNames.winner,
         pageBuilder: (context, state) {
-          final extras = state.extra as Map<String, dynamic>?;
-          final winnerPlayerIndex = extras?['winnerPlayerIndex'] as int? ?? 1;
-          final winnerName = extras?['winnerName'] as String?;
-          final totalMoves = extras?['totalMoves'] as int? ?? 0;
-          final gameDuration = extras?['gameDuration'] as String? ?? '00:00';
-          final territoryPercentage =
-              extras?['territoryPercentage'] as int? ?? 100;
-          final playerCount = extras?['playerCount'] as int? ?? 2;
-          final gridSize = extras?['gridSize'] as String? ?? 'medium';
-          final aiDifficulty = extras?['aiDifficulty'] as AIDifficulty?;
+          final args = state.extra as WinnerRouteArgs?;
 
           return _fadeTransition(
             context,
             state,
             WinnerScreen(
-              winnerPlayerIndex: winnerPlayerIndex,
-              winnerName: winnerName,
-              totalMoves: totalMoves,
-              gameDuration: gameDuration,
-              territoryPercentage: territoryPercentage,
-              playerCount: playerCount,
-              gridSize: gridSize,
-              aiDifficulty: aiDifficulty,
+              winnerPlayerIndex: args?.winnerPlayerIndex ?? 1,
+              winnerName: args?.winnerName,
+              totalMoves: args?.totalMoves ?? 0,
+              gameDuration: args?.gameDuration ?? '00:00',
+              territoryPercentage: args?.territoryPercentage ?? 100,
+              playerCount: args?.playerCount ?? 2,
+              gridSize: args?.gridSize ?? 'medium',
+              aiDifficulty: args?.aiDifficulty,
             ),
           );
         },
@@ -104,8 +93,12 @@ final goRouterProvider = Provider<GoRouter>((ref) {
             _fadeTransition(context, state, const InfoScreen()),
       ),
     ],
-    errorBuilder: (context, state) =>
-        Scaffold(body: Center(child: Text('Error: ${state.error}'))),
+    errorBuilder: (context, state) {
+      final l10n = AppLocalizations.of(context)!;
+      final message = l10n.routeError(state.error.toString());
+
+      return Scaffold(body: Center(child: Text(message)));
+    },
   );
 });
 

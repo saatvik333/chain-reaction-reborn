@@ -96,39 +96,44 @@ class _PillButtonState extends ConsumerState<PillButton> {
         );
     }
 
-    return AnimatedScale(
-      scale: _isPressed ? AppDimensions.buttonPressScale : 1.0,
-      duration: const Duration(
-        milliseconds: AppDimensions.buttonPressDurationMs,
-      ),
-      curve: Curves.easeOutQuad,
-      child: SizedBox(
-        width: widget.width ?? double.infinity,
-        height: widget.height,
-        child: Material(
-          color: Colors.transparent,
-          child: InkWell(
-            onTap: widget.onTap,
-            onTapDown: _handleTapDown,
-            onTapUp: _handleTapUp,
-            onTapCancel: _handleTapCancel,
-            borderRadius: BorderRadius.circular(widget.height / 2),
-            splashColor: textColor.withValues(alpha: 0.1),
-            highlightColor: textColor.withValues(alpha: 0.05),
-            child: Container(
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(widget.height / 2),
-                border: border,
-                color: backgroundColor,
-              ),
-              alignment: Alignment.center,
-              child: Text(
-                widget.text,
-                style: TextStyle(
-                  color: textColor,
-                  fontSize: AppDimensions.fontL,
-                  fontWeight: FontWeight.w600,
-                  letterSpacing: AppDimensions.letterSpacingButton,
+    return Semantics(
+      button: true,
+      enabled: !isDisabled,
+      label: widget.text,
+      child: AnimatedScale(
+        scale: _isPressed ? AppDimensions.buttonPressScale : 1.0,
+        duration: const Duration(
+          milliseconds: AppDimensions.buttonPressDurationMs,
+        ),
+        curve: Curves.easeOutQuad,
+        child: SizedBox(
+          width: widget.width ?? double.infinity,
+          height: widget.height,
+          child: Material(
+            color: Colors.transparent,
+            child: InkWell(
+              onTap: widget.onTap,
+              onTapDown: _handleTapDown,
+              onTapUp: _handleTapUp,
+              onTapCancel: _handleTapCancel,
+              borderRadius: BorderRadius.circular(widget.height / 2),
+              splashColor: textColor.withValues(alpha: 0.1),
+              highlightColor: textColor.withValues(alpha: 0.05),
+              child: Container(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(widget.height / 2),
+                  border: border,
+                  color: backgroundColor,
+                ),
+                alignment: Alignment.center,
+                child: Text(
+                  widget.text,
+                  style: TextStyle(
+                    color: textColor,
+                    fontSize: AppDimensions.fontL,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: AppDimensions.letterSpacingButton,
+                  ),
                 ),
               ),
             ),

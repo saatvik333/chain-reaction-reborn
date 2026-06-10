@@ -4,6 +4,7 @@ import 'package:chain_reaction/core/constants/app_dimensions.dart';
 import 'package:chain_reaction/core/presentation/widgets/pill_button.dart';
 import 'package:chain_reaction/core/theme/app_theme.dart';
 import 'package:chain_reaction/features/shop/presentation/providers/shop_provider.dart';
+import 'package:chain_reaction/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -48,6 +49,7 @@ class _ThemePreviewDialogState extends ConsumerState<ThemePreviewDialog>
     final theme = widget.themeToPreview;
     final shopAsync = ref.watch(shopProvider);
     final product = shopAsync.asData?.value.getProduct(theme.name);
+    final l10n = AppLocalizations.of(context)!;
 
     // Determine price to show: Product price, or theme placeholder, or error
     final price = product?.price ?? theme.price ?? 'N/A';
@@ -72,7 +74,7 @@ class _ThemePreviewDialogState extends ConsumerState<ThemePreviewDialog>
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  '${theme.name} Theme',
+                  l10n.themePackTitle(theme.name),
                   style: TextStyle(
                     color: theme.fg(isDark: isDark),
                     fontSize: AppDimensions.fontL,
@@ -118,7 +120,7 @@ class _ThemePreviewDialogState extends ConsumerState<ThemePreviewDialog>
                 const SizedBox(height: AppDimensions.paddingL),
 
                 Text(
-                  'Unlock this theme for $price',
+                  l10n.unlockThemeForPrice(price),
                   style: TextStyle(
                     color: theme.subtitle(isDark: isDark),
                     fontSize: AppDimensions.fontS,
@@ -138,14 +140,14 @@ class _ThemePreviewDialogState extends ConsumerState<ThemePreviewDialog>
                   children: [
                     Expanded(
                       child: PillButton(
-                        text: 'Cancel',
+                        text: l10n.cancel,
                         onTap: () => Navigator.of(context).pop(),
                       ),
                     ),
                     const SizedBox(width: AppDimensions.paddingM),
                     Expanded(
                       child: PillButton(
-                        text: 'Buy',
+                        text: l10n.buy,
                         // Disable if loading or product not found
                         onTap: (isLoading || !canBuy)
                             ? null

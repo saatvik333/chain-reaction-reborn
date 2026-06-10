@@ -8,11 +8,12 @@ import 'package:chain_reaction/core/theme/app_theme.dart';
 import 'package:chain_reaction/core/theme/providers/theme_provider.dart';
 import 'package:chain_reaction/core/utils/fluid_dialog.dart';
 import 'package:chain_reaction/features/shop/presentation/providers/shop_provider.dart';
-import 'package:chain_reaction/features/shop/presentation/screens/purchase_screen.dart';
 import 'package:chain_reaction/features/shop/presentation/widgets/theme_preview_dialog.dart';
 import 'package:chain_reaction/l10n/generated/app_localizations.dart';
+import 'package:chain_reaction/routing/routes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 class PaletteScreen extends ConsumerWidget {
   const PaletteScreen({super.key});
@@ -125,6 +126,7 @@ class PaletteScreen extends ConsumerWidget {
                                   );
                                 }
                               },
+                              l10n: l10n,
                               textColor: themeState.fg,
                               backgroundColor: themeState.bg,
                             ),
@@ -140,13 +142,7 @@ class PaletteScreen extends ConsumerWidget {
                       child: PillButton(
                         text: l10n.getMoreThemes,
                         onTap: () {
-                          unawaited(
-                            Navigator.of(context).push(
-                              MaterialPageRoute<void>(
-                                builder: (context) => const PurchaseScreen(),
-                              ),
-                            ),
-                          );
+                          context.goNamed(AppRouteNames.shop);
                         },
                         width: double.infinity,
                         type: PillButtonType.primary,
@@ -173,6 +169,7 @@ class _ThemeRow extends StatelessWidget {
     required this.onTap,
     required this.textColor,
     required this.backgroundColor,
+    required this.l10n,
   });
   final AppTheme theme;
   final bool isSelected;
@@ -181,6 +178,7 @@ class _ThemeRow extends StatelessWidget {
   final VoidCallback onTap;
   final Color textColor;
   final Color backgroundColor;
+  final AppLocalizations l10n;
 
   @override
   Widget build(BuildContext context) {
@@ -190,7 +188,9 @@ class _ThemeRow extends StatelessWidget {
     return Semantics(
       button: true,
       selected: isSelected,
-      label: isLocked ? '${theme.name}, locked theme' : '${theme.name} theme',
+      label: isLocked
+          ? l10n.lockedThemeLabel(theme.name)
+          : l10n.themeLabel(theme.name),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: AppDimensions.paddingS),
         child: Material(

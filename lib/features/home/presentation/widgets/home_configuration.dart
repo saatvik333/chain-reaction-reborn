@@ -5,6 +5,7 @@ import 'package:chain_reaction/core/presentation/widgets/game_selector.dart';
 import 'package:chain_reaction/core/presentation/widgets/pill_button.dart';
 import 'package:chain_reaction/features/home/presentation/providers/home_provider.dart';
 import 'package:chain_reaction/l10n/generated/app_localizations.dart';
+import 'package:chain_reaction/routing/route_args.dart';
 import 'package:chain_reaction/routing/routes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -27,7 +28,7 @@ class HomeConfiguration extends ConsumerWidget {
       children: [
         if (isVsComputer)
           GameSelector(
-            label: 'DIFFICULTY',
+            label: l10n.difficultyLabel,
             value: state.difficultyLabel,
             onPrevious: () => notifier.cycleDifficulty(forward: false),
             onNext: () => notifier.cycleDifficulty(forward: true),
@@ -54,11 +55,11 @@ class HomeConfiguration extends ConsumerWidget {
             unawaited(
               context.pushNamed(
                 AppRouteNames.game,
-                extra: {
-                  'playerCount': players,
-                  'gridSize': state.currentGridSize,
-                  'aiDifficulty': isVsComputer ? state.aiDifficulty : null,
-                },
+                extra: GameRouteArgs(
+                  playerCount: players,
+                  gridSize: state.currentGridSize,
+                  aiDifficulty: isVsComputer ? state.aiDifficulty : null,
+                ),
               ),
             );
           },

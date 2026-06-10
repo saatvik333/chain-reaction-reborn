@@ -11,7 +11,9 @@ Future<T?> showFluidDialog<T>({
   return showGeneralDialog<T>(
     context: context,
     barrierDismissible: barrierDismissible,
-    barrierLabel: barrierLabel,
+    barrierLabel: barrierLabel.isEmpty
+        ? MaterialLocalizations.of(context).modalBarrierDismissLabel
+        : barrierLabel,
     barrierColor: barrierColor,
     transitionDuration: transitionDuration,
     pageBuilder: (context, animation, secondaryAnimation) {

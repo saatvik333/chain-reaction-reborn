@@ -279,4 +279,114 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noSavedGameFound => 'No saved game found.';
+
+  @override
+  String get difficultyLabel => 'DIFFICULTY';
+
+  @override
+  String get computerPlayer => 'Computer';
+
+  @override
+  String get backToModeSelection => 'Back to mode selection';
+
+  @override
+  String get gameBoardLabel => 'Game board';
+
+  @override
+  String get gameBoardHint => 'Select a cell to place an orb';
+
+  @override
+  String get emptyCellOwner => 'Empty';
+
+  @override
+  String get orb => 'orb';
+
+  @override
+  String get orbs => 'orbs';
+
+  @override
+  String get cellHint => 'Tap to place an orb';
+
+  @override
+  String cellSemanticLabel(
+    int row,
+    int column,
+    Object owner,
+    int atomCount,
+    Object orbOrOrbs,
+  ) {
+    return 'Row $row, column $column, owned by $owner, $atomCount $orbOrOrbs';
+  }
+
+  @override
+  String editPlayerName(Object index) {
+    return 'Edit player $index name';
+  }
+
+  @override
+  String get ownedLabel => 'Owned';
+
+  @override
+  String get currentlyOwned => 'Currently owned';
+
+  @override
+  String unlockTheme(Object themeName) {
+    return 'Unlock $themeName';
+  }
+
+  @override
+  String get buyCoffee => 'Buy Coffee';
+
+  @override
+  String get supportDeveloperExternal => 'Open support link';
+
+  @override
+  String get supportDeveloper => 'Support developer';
+
+  @override
+  String get openLabel => 'Open';
+
+  @override
+  String get supportLinkCopied => 'Support link copied';
+
+  @override
+  String visitSupportLink(Object link) {
+    return 'Visit support link: $link';
+  }
+
+  @override
+  String get restoringPurchases => 'Restoring purchases...';
+
+  @override
+  String lockedThemeLabel(Object themeName) {
+    return '$themeName, locked theme';
+  }
+
+  @override
+  String themeLabel(Object themeName) {
+    return '$themeName theme';
+  }
+
+  @override
+  String shopError(Object error) {
+    return 'Shop error: $error';
+  }
+
+  @override
+  String themePackTitle(Object themeName) {
+    return '$themeName Theme';
+  }
+
+  @override
+  String unlockThemeForPrice(Object price) {
+    return 'Unlock this theme for $price';
+  }
+
+  @override
+  String get buy => 'Buy';
+
+  @override
+  String routeError(Object error) {
+    return 'Route error: $error';
+  }
 }

@@ -88,5 +88,49 @@
   "next": "Next",
   "supportDevelopmentHeader": "SUPPORT DEVELOPMENT",
   "continueGame": "Continue Game",
-  "noSavedGameFound": "No saved game found."
+  "noSavedGameFound": "No saved game found.",
+  "difficultyLabel": "DIFFICULTY",
+  "computerPlayer": "Computer",
+  "backToModeSelection": "Back to mode selection",
+  "gameBoardLabel": "Game board",
+  "gameBoardHint": "Select a cell to place an orb",
+  "emptyCellOwner": "Empty",
+  "orb": "orb",
+  "orbs": "orbs",
+  "cellHint": "Tap to place an orb",
+  "cellSemanticLabel": "Row {row}, column {column}, owned by {owner}, {atomCount} {orbOrOrbs}",
+  "@cellSemanticLabel": {
+    "description": "Accessibility label for a game board cell.",
+    "placeholders": {
+      "row": {
+        "type": "int"
+      },
+      "column": {
+        "type": "int"
+      },
+      "owner": {},
+      "atomCount": {
+        "type": "int"
+      },
+      "orbOrOrbs": {}
+    }
+  },
+  "editPlayerName": "Edit player {index} name",
+  "ownedLabel": "Owned",
+  "currentlyOwned": "Currently owned",
+  "unlockTheme": "Unlock {themeName}",
+  "buyCoffee": "Buy Coffee",
+  "supportDeveloperExternal": "Open support link",
+  "supportDeveloper": "Support developer",
+  "openLabel": "Open",
+  "supportLinkCopied": "Support link copied",
+  "visitSupportLink": "Visit support link: {link}",
+  "restoringPurchases": "Restoring purchases...",
+  "lockedThemeLabel": "{themeName}, locked theme",
+  "themeLabel": "{themeName} theme",
+  "shopError": "Shop error: {error}",
+  "themePackTitle": "{themeName} Theme",
+  "unlockThemeForPrice": "Unlock this theme for {price}",
+  "buy": "Buy",
+  "routeError": "Route error: {error}"
 }

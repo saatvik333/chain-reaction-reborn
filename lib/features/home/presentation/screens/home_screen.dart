@@ -1,12 +1,14 @@
+import 'dart:math' as math;
+
 import 'package:chain_reaction/core/constants/app_dimensions.dart';
 import 'package:chain_reaction/core/constants/breakpoints.dart';
-import 'package:chain_reaction/core/presentation/widgets/responsive_container.dart';
 import 'package:chain_reaction/core/theme/providers/theme_provider.dart';
 import 'package:chain_reaction/features/home/presentation/providers/home_provider.dart';
 import 'package:chain_reaction/features/home/presentation/widgets/home_bottom_bar.dart';
 import 'package:chain_reaction/features/home/presentation/widgets/home_configuration.dart';
 import 'package:chain_reaction/features/home/presentation/widgets/home_mode_selection.dart';
 import 'package:chain_reaction/features/home/presentation/widgets/home_orb.dart';
+import 'package:chain_reaction/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -25,6 +27,7 @@ class HomeScreen extends ConsumerWidget {
     final theme = ref.watch(themeProvider);
     final currentStep = ref.watch(homeProvider.select((s) => s.currentStep));
     final notifier = ref.read(homeProvider.notifier);
+    final l10n = AppLocalizations.of(context)!;
 
     return PopScope(
       canPop: currentStep == HomeStep.modeSelection,
@@ -35,24 +38,28 @@ class HomeScreen extends ConsumerWidget {
       child: Scaffold(
         backgroundColor: theme.bg,
         body: SafeArea(
-          child: ResponsiveContainer(
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                final breakpoint = breakpointForWidth(constraints.maxWidth);
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final breakpoint = breakpointForWidth(constraints.maxWidth);
+              final contentMaxWidth =
+                  breakpoint.contentMaxWidth ?? constraints.maxWidth;
 
-                if (breakpoint.supportsTwoPaneLayout) {
-                  return _TwoPaneLayout(
-                    currentStep: currentStep,
-                    onBack: () => notifier.setStep(HomeStep.modeSelection),
-                  );
-                } else {
-                  return _SingleColumnLayout(
-                    currentStep: currentStep,
-                    onBack: () => notifier.setStep(HomeStep.modeSelection),
-                  );
-                }
-              },
-            ),
+              if (breakpoint.supportsTwoPaneLayout) {
+                return _TwoPaneLayout(
+                  currentStep: currentStep,
+                  contentMaxWidth: contentMaxWidth,
+                  onBack: () => notifier.setStep(HomeStep.modeSelection),
+                  backTooltip: l10n.backToModeSelection,
+                );
+              } else {
+                return _SingleColumnLayout(
+                  currentStep: currentStep,
+                  contentMaxWidth: contentMaxWidth,
+                  onBack: () => notifier.setStep(HomeStep.modeSelection),
+                  backTooltip: l10n.backToModeSelection,
+                );
+              }
+            },
           ),
         ),
       ),
@@ -64,88 +71,95 @@ class HomeScreen extends ConsumerWidget {
 class _SingleColumnLayout extends StatelessWidget {
   const _SingleColumnLayout({
     required this.currentStep,
+    required this.contentMaxWidth,
     required this.onBack,
+    required this.backTooltip,
   });
 
   final HomeStep currentStep;
+  final double contentMaxWidth;
   final VoidCallback onBack;
+  final String backTooltip;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    return Stack(
-      children: [
-        LayoutBuilder(
-          builder: (context, constraints) {
-            return SingleChildScrollView(
-              child: ConstrainedBox(
-                constraints: BoxConstraints(
-                  minHeight: constraints.maxHeight,
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppDimensions.paddingL,
-                    vertical: AppDimensions.paddingXL,
-                  ),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      const SizedBox.shrink(),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = math.min(contentMaxWidth, constraints.maxWidth);
 
-                      // Main content centered
-                      Column(
-                        mainAxisSize: MainAxisSize.min,
+        return Center(
+          child: SizedBox(
+            width: width,
+            height: constraints.maxHeight,
+            child: Stack(
+              children: [
+                SingleChildScrollView(
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      minHeight: constraints.maxHeight,
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppDimensions.paddingL,
+                        vertical: AppDimensions.paddingXL,
+                      ),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          // Central Orb Graphic
-                          const HomeOrb(),
-
-                          const SizedBox(height: AppDimensions.paddingXXL),
-
-                          // Dynamic Content Area with Animation
-                          AnimatedSwitcher(
-                            duration: const Duration(milliseconds: 300),
-                            transitionBuilder: (child, animation) {
-                              return FadeTransition(
-                                opacity: animation,
-                                child: child,
-                              );
-                            },
-                            child: currentStep == HomeStep.modeSelection
-                                ? const HomeModeSelection()
-                                : const HomeConfiguration(),
+                          const SizedBox.shrink(),
+                          Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const HomeOrb(),
+                              const SizedBox(
+                                height: AppDimensions.paddingXXL,
+                              ),
+                              AnimatedSwitcher(
+                                duration: const Duration(milliseconds: 300),
+                                transitionBuilder: (child, animation) {
+                                  return FadeTransition(
+                                    opacity: animation,
+                                    child: child,
+                                  );
+                                },
+                                child: currentStep == HomeStep.modeSelection
+                                    ? const HomeModeSelection()
+                                    : const HomeConfiguration(),
+                              ),
+                            ],
+                          ),
+                          const Padding(
+                            padding: EdgeInsets.only(
+                              top: AppDimensions.paddingXXL,
+                            ),
+                            child: HomeBottomBar(),
                           ),
                         ],
                       ),
-
-                      // Bottom bar
-                      const Padding(
-                        padding: EdgeInsets.only(top: AppDimensions.paddingXXL),
-                        child: HomeBottomBar(),
-                      ),
-                    ],
+                    ),
                   ),
                 ),
-              ),
-            );
-          },
-        ),
-        // Back Button Overlay
-        if (currentStep == HomeStep.configuration)
-          Positioned(
-            top: 4,
-            left: 4,
-            child: IconButton(
-              icon: Icon(
-                Icons.arrow_back,
-                color: theme.colorScheme.onSurface,
-                size: AppDimensions.iconM,
-              ),
-              onPressed: onBack,
-              tooltip: 'Back to Mode Selection',
+                if (currentStep == HomeStep.configuration)
+                  Positioned(
+                    top: 4,
+                    left: 4,
+                    child: IconButton(
+                      icon: Icon(
+                        Icons.arrow_back,
+                        color: theme.colorScheme.onSurface,
+                        size: AppDimensions.iconM,
+                      ),
+                      onPressed: onBack,
+                      tooltip: backTooltip,
+                    ),
+                  ),
+              ],
             ),
           ),
-      ],
+        );
+      },
     );
   }
 }
@@ -154,11 +168,15 @@ class _SingleColumnLayout extends StatelessWidget {
 class _TwoPaneLayout extends StatelessWidget {
   const _TwoPaneLayout({
     required this.currentStep,
+    required this.contentMaxWidth,
     required this.onBack,
+    required this.backTooltip,
   });
 
   final HomeStep currentStep;
+  final double contentMaxWidth;
   final VoidCallback onBack;
+  final String backTooltip;
 
   @override
   Widget build(BuildContext context) {
@@ -168,20 +186,23 @@ class _TwoPaneLayout extends StatelessWidget {
       children: [
         Row(
           children: [
-            // Left pane: Orb
             const Expanded(
               flex: 5,
               child: Center(child: HomeOrb()),
             ),
-
-            // Right pane: Content (scrollable)
             Expanded(
               flex: 5,
               child: LayoutBuilder(
                 builder: (context, constraints) {
+                  final maxWidth = math.min(
+                    contentMaxWidth,
+                    constraints.maxWidth,
+                  );
+
                   return SingleChildScrollView(
                     child: ConstrainedBox(
                       constraints: BoxConstraints(
+                        maxWidth: maxWidth,
                         minHeight: constraints.maxHeight,
                       ),
                       child: Padding(
@@ -193,8 +214,6 @@ class _TwoPaneLayout extends StatelessWidget {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             const SizedBox.shrink(),
-
-                            // Dynamic Content Area
                             AnimatedSwitcher(
                               duration: const Duration(milliseconds: 300),
                               transitionBuilder: (child, animation) {
@@ -207,8 +226,6 @@ class _TwoPaneLayout extends StatelessWidget {
                                   ? const HomeModeSelection()
                                   : const HomeConfiguration(),
                             ),
-
-                            // Bottom navigation as horizontal row
                             const Padding(
                               padding: EdgeInsets.only(
                                 top: AppDimensions.paddingXL,
@@ -225,7 +242,6 @@ class _TwoPaneLayout extends StatelessWidget {
             ),
           ],
         ),
-        // Back Button Overlay
         if (currentStep == HomeStep.configuration)
           Positioned(
             top: 4,
@@ -237,7 +253,7 @@ class _TwoPaneLayout extends StatelessWidget {
                 size: AppDimensions.iconM,
               ),
               onPressed: onBack,
-              tooltip: 'Back to Mode Selection',
+              tooltip: backTooltip,
             ),
           ),
       ],

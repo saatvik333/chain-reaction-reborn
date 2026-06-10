@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:chain_reaction/core/constants/app_dimensions.dart';
 import 'package:chain_reaction/core/theme/providers/theme_provider.dart';
 import 'package:chain_reaction/l10n/generated/app_localizations.dart';
@@ -25,28 +23,28 @@ class HomeBottomBar extends ConsumerWidget {
             icon: Icon(Icons.settings, color: theme.fg),
             tooltip: l10n.settingsTitle,
             onPressed: () {
-              unawaited(context.pushNamed(AppRouteNames.settings));
+              context.goNamed(AppRouteNames.settings);
             },
           ),
           IconButton(
             icon: Icon(Icons.shopping_cart, color: theme.fg),
             tooltip: l10n.shopTitle,
             onPressed: () {
-              unawaited(context.pushNamed(AppRouteNames.shop));
+              context.goNamed(AppRouteNames.shop);
             },
           ),
           IconButton(
             icon: Icon(Icons.palette, color: theme.fg),
             tooltip: l10n.themesTitle,
             onPressed: () {
-              unawaited(context.pushNamed(AppRouteNames.palette));
+              context.goNamed(AppRouteNames.palette);
             },
           ),
           IconButton(
             icon: Icon(Icons.info, color: theme.fg),
             tooltip: l10n.infoTitle,
             onPressed: () {
-              unawaited(context.pushNamed(AppRouteNames.info));
+              context.goNamed(AppRouteNames.info);
             },
           ),
         ],

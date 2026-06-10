@@ -34,7 +34,7 @@ class HomeModeSelection extends ConsumerWidget {
             opacity: 0,
             child: GameSelector(
               label: l10n.gridSizeLabel,
-              value: 'Medium',
+              value: l10n.gridSizeMedium,
               onPrevious: () {},
               onNext: () {},
             ),

@@ -627,6 +627,180 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No saved game found.'**
   String get noSavedGameFound;
+
+  /// No description provided for @difficultyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'DIFFICULTY'**
+  String get difficultyLabel;
+
+  /// No description provided for @computerPlayer.
+  ///
+  /// In en, this message translates to:
+  /// **'Computer'**
+  String get computerPlayer;
+
+  /// No description provided for @backToModeSelection.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to mode selection'**
+  String get backToModeSelection;
+
+  /// No description provided for @gameBoardLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Game board'**
+  String get gameBoardLabel;
+
+  /// No description provided for @gameBoardHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a cell to place an orb'**
+  String get gameBoardHint;
+
+  /// No description provided for @emptyCellOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty'**
+  String get emptyCellOwner;
+
+  /// No description provided for @orb.
+  ///
+  /// In en, this message translates to:
+  /// **'orb'**
+  String get orb;
+
+  /// No description provided for @orbs.
+  ///
+  /// In en, this message translates to:
+  /// **'orbs'**
+  String get orbs;
+
+  /// No description provided for @cellHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to place an orb'**
+  String get cellHint;
+
+  /// Accessibility label for a game board cell.
+  ///
+  /// In en, this message translates to:
+  /// **'Row {row}, column {column}, owned by {owner}, {atomCount} {orbOrOrbs}'**
+  String cellSemanticLabel(
+    int row,
+    int column,
+    Object owner,
+    int atomCount,
+    Object orbOrOrbs,
+  );
+
+  /// No description provided for @editPlayerName.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit player {index} name'**
+  String editPlayerName(Object index);
+
+  /// No description provided for @ownedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Owned'**
+  String get ownedLabel;
+
+  /// No description provided for @currentlyOwned.
+  ///
+  /// In en, this message translates to:
+  /// **'Currently owned'**
+  String get currentlyOwned;
+
+  /// No description provided for @unlockTheme.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock {themeName}'**
+  String unlockTheme(Object themeName);
+
+  /// No description provided for @buyCoffee.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy Coffee'**
+  String get buyCoffee;
+
+  /// No description provided for @supportDeveloperExternal.
+  ///
+  /// In en, this message translates to:
+  /// **'Open support link'**
+  String get supportDeveloperExternal;
+
+  /// No description provided for @supportDeveloper.
+  ///
+  /// In en, this message translates to:
+  /// **'Support developer'**
+  String get supportDeveloper;
+
+  /// No description provided for @openLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get openLabel;
+
+  /// No description provided for @supportLinkCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Support link copied'**
+  String get supportLinkCopied;
+
+  /// No description provided for @visitSupportLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Visit support link: {link}'**
+  String visitSupportLink(Object link);
+
+  /// No description provided for @restoringPurchases.
+  ///
+  /// In en, this message translates to:
+  /// **'Restoring purchases...'**
+  String get restoringPurchases;
+
+  /// No description provided for @lockedThemeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{themeName}, locked theme'**
+  String lockedThemeLabel(Object themeName);
+
+  /// No description provided for @themeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{themeName} theme'**
+  String themeLabel(Object themeName);
+
+  /// No description provided for @shopError.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop error: {error}'**
+  String shopError(Object error);
+
+  /// No description provided for @themePackTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{themeName} Theme'**
+  String themePackTitle(Object themeName);
+
+  /// No description provided for @unlockThemeForPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock this theme for {price}'**
+  String unlockThemeForPrice(Object price);
+
+  /// No description provided for @buy.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy'**
+  String get buy;
+
+  /// No description provided for @routeError.
+  ///
+  /// In en, this message translates to:
+  /// **'Route error: {error}'**
+  String routeError(Object error);
 }
 
 class _AppLocalizationsDelegate
