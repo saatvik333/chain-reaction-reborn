@@ -107,6 +107,15 @@ void main() {
 
     expect(find.byType(ScopedCellWidget), findsNWidgets(24));
     expect(find.text('Player 1'), findsOneWidget);
+    expect(find.text('—'), findsNothing);
+    final pause = tester.getRect(find.bySemanticsLabel('Pause game'));
+    final undo = tester.getRect(find.bySemanticsLabel('Undo move'));
+    expect(pause.height, greaterThanOrEqualTo(HairlineTokens.touch));
+    expect(undo.height, greaterThanOrEqualTo(HairlineTokens.touch));
+    expect(
+      pause.top,
+      greaterThan(tester.getRect(find.text('Player 1')).bottom),
+    );
   });
 
   testWidgets('tapping a cell places an orb for the current player', (
@@ -279,6 +288,8 @@ void main() {
     expect(tester.takeException(), isNull);
 
     await openMenu(tester);
+    expect(find.text('—'), findsNothing);
+    expect(find.text('Paused'), findsOneWidget);
     expect(tester.takeException(), isNull);
     await tester.tap(find.text('New game'));
     await tester.pump();

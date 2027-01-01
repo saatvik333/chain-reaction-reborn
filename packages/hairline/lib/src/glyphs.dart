@@ -108,8 +108,16 @@ class _SettingsIconPainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = HairlineTokens.iconStroke
       ..strokeCap = StrokeCap.round;
-    canvas.drawLine(c + const Offset(-10, -4.5), c + const Offset(10, -4.5), stroke);
-    canvas.drawLine(c + const Offset(-10, 4.5), c + const Offset(10, 4.5), stroke);
+    canvas.drawLine(
+      c + const Offset(-10, -4.5),
+      c + const Offset(10, -4.5),
+      stroke,
+    );
+    canvas.drawLine(
+      c + const Offset(-10, 4.5),
+      c + const Offset(10, 4.5),
+      stroke,
+    );
     final fill = Paint()..color = hole;
     canvas.drawCircle(c + const Offset(-3.5, -4.5), 3, fill);
     canvas.drawCircle(c + const Offset(4, 4.5), 3, fill);
@@ -120,6 +128,99 @@ class _SettingsIconPainter extends CustomPainter {
   @override
   bool shouldRepaint(_SettingsIconPainter old) =>
       old.color != color || old.hole != hole;
+}
+
+/// Pause glyph: two hairline bars, same stroke as the other bar icons.
+class HairlinePauseIcon extends StatelessWidget {
+  const HairlinePauseIcon({this.color, super.key});
+
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.hairline;
+    final themed = IconTheme.of(context).color;
+    return CustomPaint(
+      size: const Size(24, 24),
+      painter: _PauseIconPainter(color: color ?? themed ?? p.dim),
+    );
+  }
+}
+
+class _PauseIconPainter extends CustomPainter {
+  _PauseIconPainter({required this.color});
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final stroke = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = HairlineTokens.iconStroke
+      ..strokeCap = StrokeCap.round;
+    final c = size.center(Offset.zero);
+    canvas.drawLine(c + const Offset(-4, -7), c + const Offset(-4, 7), stroke);
+    canvas.drawLine(c + const Offset(4, -7), c + const Offset(4, 7), stroke);
+  }
+
+  @override
+  bool shouldRepaint(_PauseIconPainter old) => old.color != color;
+}
+
+/// Undo glyph: a hairline arc with a chevron head.
+class HairlineUndoIcon extends StatelessWidget {
+  const HairlineUndoIcon({this.color, super.key});
+
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.hairline;
+    final themed = IconTheme.of(context).color;
+    return CustomPaint(
+      size: const Size(24, 24),
+      painter: _UndoIconPainter(color: color ?? themed ?? p.dim),
+    );
+  }
+}
+
+class _UndoIconPainter extends CustomPainter {
+  _UndoIconPainter({required this.color});
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final stroke = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = HairlineTokens.iconStroke
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+    final c = size.center(Offset.zero);
+    final path = Path()
+      ..moveTo(c.dx + 6, c.dy - 5)
+      ..arcToPoint(
+        Offset(c.dx - 6, c.dy + 1),
+        radius: const Radius.circular(7),
+        clockwise: false,
+      );
+    canvas.drawPath(path, stroke);
+    canvas.drawLine(
+      Offset(c.dx - 6, c.dy + 1),
+      Offset(c.dx - 2, c.dy - 3),
+      stroke,
+    );
+    canvas.drawLine(
+      Offset(c.dx - 6, c.dy + 1),
+      Offset(c.dx - 1, c.dy + 4),
+      stroke,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_UndoIconPainter old) => old.color != color;
 }
 
 /// While [on], a 16 dp accent disc behind the glyph (`Kit.iconDisc`).
@@ -145,7 +246,10 @@ class HairlineIconDisc extends StatelessWidget {
             Container(
               width: HairlineTokens.iconDisc * 2,
               height: HairlineTokens.iconDisc * 2,
-              decoration: BoxDecoration(color: p.accent, shape: BoxShape.circle),
+              decoration: BoxDecoration(
+                color: p.accent,
+                shape: BoxShape.circle,
+              ),
             ),
           IconTheme(
             data: IconThemeData(color: on ? p.onAccentText : p.dim),

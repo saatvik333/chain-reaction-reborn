@@ -28,7 +28,7 @@ class HairlineHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.hairline;
-    final titleSize = MediaQuery.textScalerOf(context).scale(HairlineTokens.title);
+    final titleSize = context.hairlineSp(HairlineTokens.title);
     return SizedBox(
       height: HairlineTokens.settingsListBelowInset,
       width: double.infinity,
@@ -36,7 +36,9 @@ class HairlineHeader extends StatelessWidget {
         alignment: Alignment.center,
         children: [
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 60),
+            padding: const EdgeInsets.symmetric(
+              horizontal: HairlineTokens.touch + HairlineTokens.gap,
+            ),
             child: HairlineFitText(
               title,
               style: HairlineType.title.copyWith(
@@ -46,10 +48,10 @@ class HairlineHeader extends StatelessWidget {
             ),
           ),
           Positioned(
-            left: 8,
+            left: HairlineTokens.gap,
             child: SizedBox(
-              width: 60,
-              height: 56,
+              width: HairlineTokens.touch + HairlineTokens.gap,
+              height: HairlineTokens.touch,
               child: HairlinePressable(
                 shape: HairlineHitShape.circle,
                 onTap: onBack,
@@ -128,7 +130,7 @@ class HairlinePill extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 12),
               child: HairlineFitText(
                 label,
-                maxWidth: width > 24 ? width - 24 : 0,
+                maxWidth: width > 24 ? width - 24 : width,
                 style: style.copyWith(
                   color: filled
                       ? (enabled ? p.onAccentText : p.dim)
@@ -167,21 +169,72 @@ class HairlineSegmented extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (options.isEmpty) {
-      return SizedBox(height: context.hairlineControlH < HairlineTokens.touch
-          ? HairlineTokens.touch
-          : context.hairlineControlH);
+      return SizedBox(
+        height: context.hairlineControlH < HairlineTokens.touch
+            ? HairlineTokens.touch
+            : context.hairlineControlH,
+      );
     }
     final p = context.hairline;
     final h = context.hairlineControlH;
     final t = pos ?? selected.toDouble();
-    return SizedBox(
-      height: h < HairlineTokens.touch ? HairlineTokens.touch : h,
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final w = constraints.maxWidth;
-          final n = options.length;
-          final sw = w / n;
-          return Stack(
+    final touchH = h < HairlineTokens.touch ? HairlineTokens.touch : h;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final w = constraints.maxWidth;
+        if (!w.isFinite || w <= 0) return SizedBox(height: touchH);
+        final n = options.length;
+        final scaler = MediaQuery.textScalerOf(context);
+        final size = context.hairlineSp(HairlineTokens.control);
+        final measureStyle = HairlineType.control.copyWith(fontSize: size);
+        final room = (w / n - 12) / HairlineTokens.minSegmentFit;
+        final stacked =
+            HairlineScope.of(context).fullText &&
+            options.any(
+              (o) => hairlineMeasure(o, measureStyle, scaler) > room,
+            );
+        if (stacked) {
+          final optionH = () {
+            final raw =
+                size * HairlineTokens.stackedOptionLine +
+                HairlineTokens.stackedOptionExtra;
+            return raw > HairlineTokens.touch ? raw : HairlineTokens.touch;
+          }();
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (var i = 0; i < n; i++)
+                HairlinePressable(
+                  shape: HairlineHitShape.area,
+                  onTap: () => onSelected(i),
+                  label: options[i],
+                  role: HairlineRole.radio,
+                  inGroup: true,
+                  checked: i == selected,
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(minHeight: optionH),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: HairlineFitText(
+                            options[i],
+                            align: TextAlign.left,
+                            maxWidth: w - 40,
+                            style: measureStyle.copyWith(color: p.fg),
+                          ),
+                        ),
+                        HairlineRadio(t: i == selected ? 1 : 0),
+                      ],
+                    ),
+                  ),
+                ),
+            ],
+          );
+        }
+        final sw = w / n;
+        return SizedBox(
+          height: touchH,
+          child: Stack(
             alignment: Alignment.center,
             children: [
               Positioned.fill(
@@ -190,7 +243,8 @@ class HairlineSegmented extends StatelessWidget {
                 ),
               ),
               Positioned(
-                left: HairlineMotion.clamp(t, 0, n - 1) * sw +
+                left:
+                    HairlineMotion.clamp(t, 0, n - 1) * sw +
                     HairlineTokens.segmentInset,
                 width: sw - 2 * HairlineTokens.segmentInset,
                 height: h - 2 * HairlineTokens.segmentInset,
@@ -208,7 +262,7 @@ class HairlineSegmented extends StatelessWidget {
                   for (var i = 0; i < n; i++)
                     SizedBox(
                       width: sw,
-                      height: h < HairlineTokens.touch ? HairlineTokens.touch : h,
+                      height: touchH,
                       child: HairlinePressable(
                         onTap: () => onSelected(i),
                         label: options[i],
@@ -218,9 +272,9 @@ class HairlineSegmented extends StatelessWidget {
                         child: Center(
                           child: HairlineFitText(
                             options[i],
-                            maxWidth: sw - 12,
+                            maxWidth: sw > 12 ? sw - 12 : 0,
                             style: HairlineType.control.copyWith(
-                              fontSize: context.hairlineSp(HairlineTokens.control),
+                              fontSize: size,
                               color: mix(
                                 p.fg,
                                 p.onAccentText,
@@ -234,9 +288,9 @@ class HairlineSegmented extends StatelessWidget {
                 ],
               ),
             ],
-          );
-        },
-      ),
+          ),
+        );
+      },
     );
   }
 }
@@ -332,7 +386,13 @@ class _HairlineStepperState extends State<HairlineStepper> {
     final style = HairlineType.control.copyWith(fontSize: size, color: p.fg);
     final scaler = MediaQuery.textScalerOf(context);
     final tw = hairlineMeasure(widget.value, style, scaler);
-    final end = 22 + h / 2 - 3 + HairlineTokens.focusGap + HairlineTokens.focusW / 2 + 4;
+    final end =
+        22 +
+        h / 2 -
+        3 +
+        HairlineTokens.focusGap +
+        HairlineTokens.focusW / 2 +
+        4;
     var w = tw + 2 * end;
     if (w < 152) w = 152;
 
@@ -352,11 +412,17 @@ class _HairlineStepperState extends State<HairlineStepper> {
           child: SizedBox(
             width: w / 2,
             height: h < HairlineTokens.touch ? HairlineTokens.touch : h,
-            child: Center(
-              child: HairlineChevron(
-                dir: dir,
-                size: HairlineTokens.stepperChevron,
-                stroke: HairlineTokens.stepperChevronStroke,
+            child: Align(
+              alignment: dir < 0 ? Alignment.centerLeft : Alignment.centerRight,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: HairlineTokens.pad,
+                ),
+                child: HairlineChevron(
+                  dir: dir,
+                  size: HairlineTokens.stepperChevron,
+                  stroke: HairlineTokens.stepperChevronStroke,
+                ),
               ),
             ),
           ),
@@ -367,10 +433,13 @@ class _HairlineStepperState extends State<HairlineStepper> {
     return LayoutBuilder(
       builder: (context, constraints) {
         final maxW = constraints.maxWidth;
-        if (maxW.isFinite && w > maxW) w = maxW;
+        final touchH = h < HairlineTokens.touch ? HairlineTokens.touch : h;
+        if (!maxW.isFinite || maxW <= 0) return SizedBox(height: touchH);
+        if (w > maxW) w = maxW;
+        final valueMax = w > 2 * end ? w - 2 * end : 0.0;
         return SizedBox(
           width: w,
-          height: h < HairlineTokens.touch ? HairlineTokens.touch : h,
+          height: touchH,
           child: Stack(
             alignment: Alignment.center,
             children: [
@@ -381,7 +450,7 @@ class _HairlineStepperState extends State<HairlineStepper> {
               ),
               HairlineFitText(
                 widget.value,
-                maxWidth: w > 2 * end ? w - 2 * end : 0,
+                maxWidth: valueMax,
                 style: style,
               ),
               Row(
@@ -458,7 +527,8 @@ class _TogglePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_TogglePainter old) => old.t != t || old.palette != palette;
+  bool shouldRepaint(_TogglePainter old) =>
+      old.t != t || old.palette != palette;
 }
 
 /// Stacked-choice radio (`Kit.radio`).

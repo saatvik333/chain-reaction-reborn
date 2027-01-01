@@ -115,8 +115,9 @@ class HomeControls extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: HairlineTokens.subGap),
-          HairlineFitText(
+          Text(
             summary,
+            textAlign: TextAlign.center,
             style: HairlineType.sub.copyWith(
               fontSize: context.hairlineSp(HairlineTokens.sub),
               color: context.hairline.dim,

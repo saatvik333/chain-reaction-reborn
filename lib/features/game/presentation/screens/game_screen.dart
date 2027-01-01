@@ -143,18 +143,22 @@ class _GameScreenState extends ConsumerState<GameScreen> {
               unawaited(_openMenu()),
         },
         child: HairlineSurface(
-          child: HairlineColumn(
-            child: Column(
-              children: [
-                _GameHud(onPause: () => unawaited(_openMenu())),
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.all(HairlineTokens.pad),
-                    child: GameGrid(isPaused: _isMenuOpen),
-                  ),
+          child: Column(
+            children: [
+              const HairlineColumn(child: _GameHud()),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.all(HairlineTokens.pad),
+                  child: GameGrid(isPaused: _isMenuOpen),
                 ),
-              ],
-            ),
+              ),
+              Padding(
+                padding: const EdgeInsets.only(
+                  bottom: HairlineTokens.bottomBarAboveInset,
+                ),
+                child: _GameBar(onPause: () => unawaited(_openMenu())),
+              ),
+            ],
           ),
         ),
       ),
@@ -165,21 +169,13 @@ class _GameScreenState extends ConsumerState<GameScreen> {
 }
 
 class _GameHud extends ConsumerWidget {
-  const _GameHud({required this.onPause});
-
-  final VoidCallback onPause;
+  const _GameHud();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final game = ref.watch(gameProvider);
     final l10n = AppLocalizations.of(context)!;
     final player = game?.currentPlayer;
-    final notifier = ref.read(gameProvider.notifier);
-    final canUndo =
-        game != null &&
-        !game.isProcessing &&
-        !game.isGameOver &&
-        notifier.canUndo;
 
     final hudState = game == null
         ? HairlineUiState.loading
@@ -195,62 +191,53 @@ class _GameHud extends ConsumerWidget {
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: HairlineTokens.gap),
-      child: Row(
-        children: [
-          HairlinePressable(
-            shape: HairlineHitShape.circle,
-            onTap: onPause,
-            label: l10n.pauseGame,
-            child: SizedBox.square(
-              dimension: HairlineTokens.touch,
-              child: Center(
-                child: HairlineFitText(
-                  l10n.pauseGame,
-                  maxWidth: HairlineTokens.touch - HairlineTokens.gap,
-                  style: HairlineType.caption.copyWith(
-                    fontSize: context.hairlineSp(HairlineTokens.caption),
-                    color: context.hairline.dim,
-                  ),
-                ),
-              ),
-            ),
-          ),
-          Expanded(
-            child: Semantics(
-              liveRegion: true,
-              label: turnLabel,
-              excludeSemantics: true,
-              child: HairlineHud(
-                caption: l10n.playerTurn(player?.name ?? '—'),
-                value: player?.name ?? '—',
-                status: player?.isAI ?? false ? l10n.computerThinking : '',
-                state: hudState,
-                valueSize: HairlineTokens.valueHud,
-              ),
-            ),
-          ),
-          HairlinePressable(
-            shape: HairlineHitShape.circle,
-            onTap: canUndo ? notifier.undo : null,
-            label: l10n.undoMove,
-            child: SizedBox.square(
-              dimension: HairlineTokens.touch,
-              child: Center(
-                child: HairlineFitText(
-                  l10n.undoMove,
-                  maxWidth: HairlineTokens.touch - HairlineTokens.gap,
-                  style: HairlineType.caption.copyWith(
-                    fontSize: context.hairlineSp(HairlineTokens.caption),
-                    color: canUndo
-                        ? context.hairline.dim
-                        : context.hairline.line,
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ],
+      child: Semantics(
+        liveRegion: true,
+        label: turnLabel,
+        excludeSemantics: true,
+        child: HairlineHud(
+          caption: '',
+          value: player?.name ?? '—',
+          status: player?.isAI ?? false ? l10n.computerThinking : '',
+          state: hudState,
+          valueSize: HairlineTokens.valueHud,
+        ),
       ),
+    );
+  }
+}
+
+/// Pause and undo as Hairline bar icons, 40 dp above the inset.
+class _GameBar extends ConsumerWidget {
+  const _GameBar({required this.onPause});
+
+  final VoidCallback onPause;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final game = ref.watch(gameProvider);
+    final l10n = AppLocalizations.of(context)!;
+    final notifier = ref.read(gameProvider.notifier);
+    final canUndo =
+        game != null &&
+        !game.isProcessing &&
+        !game.isGameOver &&
+        notifier.canUndo;
+
+    return HairlineBottomBar(
+      items: [
+        HairlineBottomBarItem(
+          label: l10n.pauseGame,
+          icon: const HairlinePauseIcon(),
+          onTap: onPause,
+        ),
+        HairlineBottomBarItem(
+          label: l10n.undoMove,
+          icon: const HairlineUndoIcon(),
+          onTap: canUndo ? notifier.undo : null,
+          state: canUndo ? HairlineUiState.idle : HairlineUiState.disabled,
+        ),
+      ],
     );
   }
 }

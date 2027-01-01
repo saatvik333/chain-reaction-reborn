@@ -26,6 +26,7 @@ TextStyle hairlineFitStyle(
   TextScaler scaler,
 ) {
   final size = style.fontSize ?? HairlineTokens.control;
+  if (maxW <= 0) return style;
   final w = hairlineMeasure(s, style, scaler);
   if (w > maxW && w > 0) {
     return style.copyWith(fontSize: size * maxW / w);
@@ -119,6 +120,9 @@ class HairlineFitText extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final maxW = maxWidth ?? constraints.maxWidth;
+        // A zero or unbounded width is a first frame or a collapsed parent.
+        // Laying text out at width 0 throws and leaves the control blank.
+        if (!maxW.isFinite || maxW <= 0) return const SizedBox.shrink();
         final scaler = MediaQuery.textScalerOf(context);
         return Text(
           text,

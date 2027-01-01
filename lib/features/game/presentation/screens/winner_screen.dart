@@ -29,78 +29,75 @@ class WinnerScreen extends ConsumerWidget {
 
     return HairlineSurface(
       scrolls: true,
-      child: Align(
-        alignment: Alignment.topCenter,
-        child: SingleChildScrollView(
-          child: HairlineColumn(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                HairlineHud(
-                  caption: l10n.winner,
-                  value: args.winnerName,
-                  status: '',
-                  valueSize: HairlineTokens.valuePage,
-                ),
-                const SizedBox(height: HairlineTokens.pad),
-                Center(
-                  child: ExcludeSemantics(
-                    child: SizedBox.square(
-                      dimension: HairlineTokens.mark,
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          color: winnerColor,
-                          shape: BoxShape.circle,
-                          border: Border.all(color: orbOutlineColor(p)),
-                        ),
+      child: HairlineCenteredScroll(
+        child: HairlineColumn(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              HairlineHud(
+                caption: l10n.winner,
+                value: args.winnerName,
+                status: '',
+                valueSize: HairlineTokens.valuePage,
+              ),
+              const SizedBox(height: HairlineTokens.pad),
+              Center(
+                child: ExcludeSemantics(
+                  child: SizedBox.square(
+                    dimension: HairlineTokens.mark,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: winnerColor,
+                        shape: BoxShape.circle,
+                        border: Border.all(color: orbOutlineColor(p)),
                       ),
                     ),
                   ),
                 ),
-                const SizedBox(height: HairlineTokens.pad),
-                HairlineList(
-                  children: [
-                    Semantics(
-                      label: '${l10n.totalMoves}, ${args.totalMoves}',
-                      excludeSemantics: true,
-                      child: stat(l10n.totalMoves, '${args.totalMoves}'),
-                    ),
-                    Semantics(
-                      label: '${l10n.duration}, ${args.gameDuration}',
-                      excludeSemantics: true,
-                      child: stat(l10n.duration, args.gameDuration),
-                    ),
-                    Semantics(
-                      label: '${l10n.territory}, ${args.territoryPercentage}%',
-                      excludeSemantics: true,
-                      child: stat(
-                        l10n.territory,
-                        '${args.territoryPercentage}%',
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: HairlineTokens.pad),
-                Align(
-                  child: HairlinePill(
-                    label: l10n.playAgain,
-                    filled: true,
-                    onTap: () => context.pushReplacementNamed(
-                      AppRouteNames.game,
-                      extra: args.playAgain,
+              ),
+              const SizedBox(height: HairlineTokens.pad),
+              HairlineList(
+                children: [
+                  Semantics(
+                    label: '${l10n.totalMoves}, ${args.totalMoves}',
+                    excludeSemantics: true,
+                    child: stat(l10n.totalMoves, '${args.totalMoves}'),
+                  ),
+                  Semantics(
+                    label: '${l10n.duration}, ${args.gameDuration}',
+                    excludeSemantics: true,
+                    child: stat(l10n.duration, args.gameDuration),
+                  ),
+                  Semantics(
+                    label: '${l10n.territory}, ${args.territoryPercentage}%',
+                    excludeSemantics: true,
+                    child: stat(
+                      l10n.territory,
+                      '${args.territoryPercentage}%',
                     ),
                   ),
-                ),
-                const SizedBox(height: HairlineTokens.pad),
-                Align(
-                  child: HairlinePill(
-                    label: l10n.mainMenu,
-                    onTap: () => context.goNamed(AppRouteNames.home),
+                ],
+              ),
+              const SizedBox(height: HairlineTokens.pad),
+              Align(
+                child: HairlinePill(
+                  label: l10n.playAgain,
+                  filled: true,
+                  onTap: () => context.pushReplacementNamed(
+                    AppRouteNames.game,
+                    extra: args.playAgain,
                   ),
                 ),
-              ],
-            ),
+              ),
+              const SizedBox(height: HairlineTokens.pad),
+              Align(
+                child: HairlinePill(
+                  label: l10n.mainMenu,
+                  onTap: () => context.goNamed(AppRouteNames.home),
+                ),
+              ),
+            ],
           ),
         ),
       ),

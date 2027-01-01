@@ -13,24 +13,17 @@ class HomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return HairlineInstrumentPage(
-      instrument: LayoutBuilder(
-        builder: (context, constraints) {
-          return SingleChildScrollView(
-            child: ConstrainedBox(
-              constraints: BoxConstraints(minHeight: constraints.maxHeight),
-              child: const HairlineColumn(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    HomeOrb(),
-                    SizedBox(height: HairlineTokens.pad),
-                    HomeControls(),
-                  ],
-                ),
-              ),
-            ),
-          );
-        },
+      instrument: const HairlineCenteredScroll(
+        child: HairlineColumn(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              HomeOrb(),
+              SizedBox(height: HairlineTokens.pad),
+              HomeControls(),
+            ],
+          ),
+        ),
       ),
       bottomBar: const HomeBottomBar(),
     );

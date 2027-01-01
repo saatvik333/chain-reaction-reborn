@@ -86,4 +86,38 @@ void main() {
     await tester.pump();
     expect(launched, contains('https://buymeacoffee.com/saatvik333'));
   });
+
+  testWidgets('320×640 at 200% text keeps every link reachable', (
+    tester,
+  ) async {
+    final router = GoRouter(
+      routes: [
+        GoRoute(path: '/', builder: (_, _) => const InfoScreen()),
+      ],
+    );
+    addTearDown(router.dispose);
+    await pumpTestApp(
+      tester,
+      router: router,
+      textScale: 2,
+      size: const Size(320, 640),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    for (final text in ['How', 'Buy Me a Coffee']) {
+      final finder = find.textContaining(text);
+      expect(finder, findsWidgets, reason: text);
+      await tester.ensureVisible(finder.first);
+      await tester.pump();
+      final rect = tester.getRect(finder.first);
+      expect(rect.left, greaterThanOrEqualTo(0), reason: text);
+      expect(rect.right, lessThanOrEqualTo(320), reason: text);
+    }
+    await tester.ensureVisible(find.text('Open').last);
+    await tester.pump();
+    final open = tester.getRect(find.text('Open').last);
+    expect(open.left, greaterThanOrEqualTo(0));
+    expect(open.right, lessThanOrEqualTo(320));
+    expect(tester.takeException(), isNull);
+  });
 }

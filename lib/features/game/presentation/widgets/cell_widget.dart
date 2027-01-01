@@ -84,7 +84,7 @@ class CellWidget extends StatelessWidget {
                 color: focusColor,
                 width: HairlineTokens.focusW,
               ),
-              borderRadius: BorderRadius.circular(AppDimensions.radiusS),
+              borderRadius: BorderRadius.circular(HairlineTokens.touch),
             )
           : null,
       child: Center(

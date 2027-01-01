@@ -58,11 +58,11 @@ class InfoScreen extends ConsumerWidget {
                       children: [
                         HairlineRowText(label: l10n.howToPlayHeader),
                         const SizedBox(height: HairlineTokens.labelControlGap),
-                        HairlineRowText(label: l10n.htpBullet1),
+                        _HowToPlayText(l10n.htpBullet1),
                         const SizedBox(height: HairlineTokens.gap),
-                        HairlineRowText(label: l10n.htpBullet2),
+                        _HowToPlayText(l10n.htpBullet2),
                         const SizedBox(height: HairlineTokens.gap),
-                        HairlineRowText(label: l10n.htpBullet3),
+                        _HowToPlayText(l10n.htpBullet3),
                       ],
                     ),
                   ),
@@ -93,6 +93,25 @@ class InfoScreen extends ConsumerWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Reading text for how to play. Scrolling pages wrap; they do not shrink.
+class _HowToPlayText extends StatelessWidget {
+  const _HowToPlayText(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      text,
+      style: HairlineType.sub.copyWith(
+        fontSize: context.hairlineSp(HairlineTokens.sub),
+        color: context.hairline.dim,
+        height: HairlineTokens.subLineHeight,
       ),
     );
   }
@@ -133,46 +152,64 @@ class _CoffeeRowState extends State<_CoffeeRow> {
 
   @override
   Widget build(BuildContext context) {
-    final p = context.hairline;
     final failed = _failed;
+    final p = context.hairline;
+    final label = Text(
+      widget.l10n.buyCoffee,
+      style: HairlineType.label.copyWith(
+        fontSize: context.hairlineSp(HairlineTokens.label),
+        color: p.fg,
+        height: HairlineTokens.labelLineHeight,
+      ),
+    );
+    final message = Text(
+      failed ? widget.l10n.linkOpenFailed : widget.l10n.coffeeSupport,
+      style: HairlineType.sub.copyWith(
+        fontSize: context.hairlineSp(HairlineTokens.sub),
+        color: failed ? p.accentText : p.dim,
+        height: HairlineTokens.subLineHeight,
+      ),
+    );
+    final open = HairlinePill(
+      label: widget.l10n.openLabel,
+      onTap: () => unawaited(_open()),
+    );
     return HairlineSlot(
       minHeight: HairlineTokens.touch,
       state: failed ? HairlineUiState.error : HairlineUiState.idle,
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: HairlineTokens.gap),
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final text = Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                label,
+                const SizedBox(height: HairlineTokens.subGap),
+                message,
+              ],
+            );
+            final stacked =
+                constraints.maxWidth <
+                HairlineTokens.pillMinWidth + HairlineTokens.columnMargin * 4;
+            if (stacked) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  HairlineFitText(
-                    widget.l10n.buyCoffee,
-                    align: TextAlign.left,
-                    style: HairlineType.label.copyWith(
-                      fontSize: context.hairlineSp(HairlineTokens.label),
-                      color: p.fg,
-                    ),
-                  ),
-                  const SizedBox(height: HairlineTokens.subGap),
-                  HairlineFitText(
-                    failed
-                        ? widget.l10n.linkOpenFailed
-                        : widget.l10n.coffeeSupport,
-                    align: TextAlign.left,
-                    style: HairlineType.sub.copyWith(
-                      fontSize: context.hairlineSp(HairlineTokens.sub),
-                      color: failed ? p.accentText : p.dim,
-                    ),
-                  ),
+                  text,
+                  const SizedBox(height: HairlineTokens.labelControlGap),
+                  Align(alignment: Alignment.centerRight, child: open),
                 ],
-              ),
-            ),
-            HairlinePill(
-              label: widget.l10n.openLabel,
-              onTap: () => unawaited(_open()),
-            ),
-          ],
+              );
+            }
+            return Row(
+              children: [
+                Expanded(child: text),
+                const SizedBox(width: HairlineTokens.gap),
+                Flexible(child: open),
+              ],
+            );
+          },
         ),
       ),
     );

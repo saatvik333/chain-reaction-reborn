@@ -6,6 +6,7 @@ import 'rules.dart';
 import 'scope.dart';
 import 'state_widgets.dart';
 import 'tokens.dart';
+import 'type.dart';
 
 /// A full-screen Hairline surface. Every page uses the same canvas, insets
 /// and (when scrolling) the same centred column. No game mode is consulted.
@@ -27,14 +28,31 @@ class HairlineSurface extends StatelessWidget {
     assert(HairlineRules.fullyFree);
     final parent = HairlineScope.of(context);
     final p = parent.palette;
+    final incoming = parent.textScaler ?? MediaQuery.textScalerOf(context);
+    final scaler = scrolls
+        ? incoming
+        : incoming.clamp(maxScaleFactor: HairlineTokens.maxFontScale);
     return HairlineScope(
       palette: p,
       motion: parent.motion,
       fullText: scrolls,
+      textScaler: scaler,
       onHaptic: parent.onHaptic,
-      child: ColoredBox(
-        color: p.bg,
-        child: SafeArea(child: child),
+      child: MediaQuery(
+        data: MediaQuery.of(context).copyWith(textScaler: TextScaler.noScaling),
+        child: Material(
+          type: MaterialType.transparency,
+          child: DefaultTextStyle(
+            style: HairlineType.label.copyWith(
+              color: p.fg,
+              decoration: TextDecoration.none,
+            ),
+            child: ColoredBox(
+              color: p.bg,
+              child: SafeArea(child: child),
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -86,7 +104,8 @@ class HairlineInstrumentPage extends StatelessWidget {
         children: [
           Expanded(child: Center(child: instrument)),
           HairlineSlot(
-            minHeight: HairlineTokens.bottomBarAboveInset + HairlineTokens.touch,
+            minHeight:
+                HairlineTokens.bottomBarAboveInset + HairlineTokens.touch,
             child: bottomBar == null
                 ? const SizedBox.shrink()
                 : Padding(
@@ -102,6 +121,33 @@ class HairlineInstrumentPage extends StatelessWidget {
   }
 }
 
+/// Scrolls [child] and, when it is shorter than the viewport, centres it.
+///
+/// Hairline controls use [LayoutBuilder], so this cannot ask for intrinsic
+/// height. It measures the child during layout and grows only when needed.
+class HairlineCenteredScroll extends StatelessWidget {
+  const HairlineCenteredScroll({required this.child, super.key});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        return SingleChildScrollView(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: constraints.maxHeight),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [child],
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
 /// Hairline between rows of a column (`ruled`).
 List<Widget> hairlineRuled(List<Widget> rows) => [
   for (final (i, row) in rows.indexed) ...[
@@ -111,15 +157,23 @@ List<Widget> hairlineRuled(List<Widget> rows) => [
 ];
 
 /// Centred column at most [HairlineTokens.column] wide, 24 dp side margins.
+///
+/// [alignment] is [Alignment.topCenter] for scrolling lists and
+/// [Alignment.center] when the column should sit on the instrument centre.
 class HairlineColumn extends StatelessWidget {
-  const HairlineColumn({required this.child, super.key});
+  const HairlineColumn({
+    required this.child,
+    this.alignment = Alignment.topCenter,
+    super.key,
+  });
 
   final Widget child;
+  final Alignment alignment;
 
   @override
   Widget build(BuildContext context) {
     return Align(
-      alignment: Alignment.topCenter,
+      alignment: alignment,
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: HairlineTokens.column),
         child: Padding(

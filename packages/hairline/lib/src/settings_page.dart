@@ -150,6 +150,7 @@ class HairlineSettingsList extends StatelessWidget {
       palette: p,
       motion: HairlineScope.of(context).motion,
       fullText: true,
+      textScaler: HairlineScope.of(context).textScaler,
       onHaptic: HairlineScope.of(context).onHaptic,
       child: LayoutBuilder(
         builder: (context, constraints) {
@@ -171,7 +172,8 @@ class HairlineSettingsList extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: hairlineRuled([
-                      for (final row in rows) _SettingsRowView(row: row, width: w),
+                      for (final row in rows)
+                        _SettingsRowView(row: row, width: w),
                     ]),
                   ),
                 ),
@@ -221,7 +223,8 @@ class _SettingsRowView extends StatelessWidget {
     final size = context.hairlineSp(HairlineTokens.control);
     final style = HairlineType.control.copyWith(fontSize: size);
     final stacked = r.options.any((o) {
-      final room = (width / r.options.length - 12) / HairlineTokens.minSegmentFit;
+      final room =
+          (width / r.options.length - 12) / HairlineTokens.minSegmentFit;
       return hairlineMeasure(o, style, scaler) > room;
     });
     return _pad(
@@ -440,9 +443,7 @@ class _SettingsRowView extends StatelessWidget {
   ) {
     assert(HairlineRules.themesUngated);
     final n = r.themes.length;
-    var d = n == 0
-        ? 0.0
-        : (width - (n - 1) * HairlineTokens.swatchGapMin) / n;
+    var d = n == 0 ? 0.0 : (width - (n - 1) * HairlineTokens.swatchGapMin) / n;
     if (d > HairlineTokens.swatchMax) d = HairlineTokens.swatchMax;
     final gap = n > 1
         ? ((width - n * d) / (n - 1)).clamp(

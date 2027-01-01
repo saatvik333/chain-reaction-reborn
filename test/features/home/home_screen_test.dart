@@ -182,6 +182,19 @@ void main() {
     });
   }
 
+  testWidgets('the setup column sits on the instrument centre', (tester) async {
+    await pumpHome(tester);
+    final orb = tester.getRect(find.byType(HomeOrb));
+    final start = tester.getRect(pill('Start game'));
+    final page = tester.getRect(find.byType(HairlineInstrumentPage));
+    final groupMid = (orb.top + start.bottom) / 2;
+    expect(groupMid, closeTo(page.center.dy, 48));
+    expect(
+      tester.getSize(find.byType(HairlineStepper).first).width,
+      greaterThanOrEqualTo(152),
+    );
+  });
+
   testWidgets('320 x 640 at text scale 2 does not overflow', (tester) async {
     await pumpHome(
       tester,

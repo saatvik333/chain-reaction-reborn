@@ -188,6 +188,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               style: HairlineType.sub.copyWith(
                 fontSize: context.hairlineSp(HairlineTokens.sub),
                 color: context.hairline.accentText,
+                height: HairlineTokens.subLineHeight,
               ),
             ),
             const SizedBox(height: HairlineTokens.labelControlGap),
@@ -337,7 +338,12 @@ class _PlayerNameRowState extends ConsumerState<_PlayerNameRow> {
         ),
       );
     } else {
-      name = Text(widget.name, style: style);
+      name = Text(
+        widget.name,
+        style: style,
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
+      );
     }
 
     final row = HairlineSlot(

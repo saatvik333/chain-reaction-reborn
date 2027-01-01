@@ -45,6 +45,7 @@ void main() {
 
     expect(find.bySemanticsLabel('Winner'), findsOneWidget);
     expect(find.text('Computer'), findsOneWidget);
+    expect(find.text('—'), findsNothing);
     expect(find.bySemanticsLabel('Total moves, 17'), findsOneWidget);
     expect(find.bySemanticsLabel('Duration, 01:05'), findsOneWidget);
     expect(find.bySemanticsLabel('Territory, 63%'), findsOneWidget);

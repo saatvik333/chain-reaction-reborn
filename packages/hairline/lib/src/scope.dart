@@ -11,6 +11,7 @@ class HairlineScope extends InheritedWidget {
     required super.child,
     this.motion = 1,
     this.fullText = false,
+    this.textScaler,
     this.onHaptic,
     super.key,
   });
@@ -23,6 +24,12 @@ class HairlineScope extends InheritedWidget {
   /// When true, type follows the system font scale fully (scrolling pages).
   /// When false, scale is capped at [HairlineTokens.maxFontScale].
   final bool fullText;
+
+  /// Scale already chosen for this page. Null means read [MediaQuery].
+  ///
+  /// The page surface stores the scale here and turns MediaQuery scaling
+  /// off, so a size from [HairlineContext.hairlineSp] is applied once.
+  final TextScaler? textScaler;
 
   final VoidCallback? onHaptic;
 
@@ -41,21 +48,23 @@ class HairlineScope extends InheritedWidget {
       palette != oldWidget.palette ||
       motion != oldWidget.motion ||
       fullText != oldWidget.fullText ||
+      textScaler != oldWidget.textScaler ||
       onHaptic != oldWidget.onHaptic;
 }
 
 extension HairlineContext on BuildContext {
   HairlinePalette get hairline => HairlineScope.of(this).palette;
 
-  /// Font scale applied to [size] sp for the current page kind.
-  double hairlineSp(double size) {
+  /// The text scale this page uses, after the instrument-page cap.
+  TextScaler get hairlineTextScaler {
     final scope = HairlineScope.of(this);
-    final scaler = MediaQuery.textScalerOf(this);
-    if (scope.fullText) return scaler.scale(size);
-    final scaled = scaler.scale(size);
-    final cap = size * HairlineTokens.maxFontScale;
-    return scaled > cap ? cap : scaled;
+    final scaler = scope.textScaler ?? MediaQuery.textScalerOf(this);
+    if (scope.fullText) return scaler;
+    return scaler.clamp(maxScaleFactor: HairlineTokens.maxFontScale);
   }
+
+  /// Font scale applied to [size] sp for the current page kind.
+  double hairlineSp(double size) => hairlineTextScaler.scale(size);
 
   /// Control height in a list: 40, or more when large text needs it.
   double get hairlineControlH {
@@ -110,6 +119,7 @@ class HairlineAnimatedScope extends StatelessWidget {
       builder: (context, value, child) => HairlineScope(
         palette: value,
         motion: motion,
+        textScaler: MediaQuery.textScalerOf(context),
         onHaptic: onHaptic,
         child: child!,
       ),
