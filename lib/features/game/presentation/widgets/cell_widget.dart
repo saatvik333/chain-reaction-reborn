@@ -5,6 +5,7 @@ import 'package:chain_reaction/features/game/domain/entities/cell.dart';
 import 'package:chain_reaction/features/game/presentation/widgets/atom_widget.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:hairline/hairline.dart';
 
 /// Renders a single cell in the game grid. The grid draws the lines between
 /// cells; a cell draws its ownership tint, its orbs and the keyboard
@@ -81,7 +82,7 @@ class CellWidget extends StatelessWidget {
           ? BoxDecoration(
               border: Border.all(
                 color: focusColor,
-                width: AppDimensions.focusRingWidth,
+                width: HairlineTokens.focusW,
               ),
               borderRadius: BorderRadius.circular(AppDimensions.radiusS),
             )

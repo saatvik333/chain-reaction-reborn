@@ -41,13 +41,13 @@ class WinnerScreen extends ConsumerWidget {
                   caption: l10n.winner,
                   value: args.winnerName,
                   status: '',
-                  valueSize: 40,
+                  valueSize: HairlineTokens.valuePage,
                 ),
                 const SizedBox(height: HairlineTokens.pad),
                 Center(
                   child: ExcludeSemantics(
                     child: SizedBox.square(
-                      dimension: 72,
+                      dimension: HairlineTokens.mark,
                       child: DecoratedBox(
                         decoration: BoxDecoration(
                           color: winnerColor,
@@ -59,23 +59,28 @@ class WinnerScreen extends ConsumerWidget {
                   ),
                 ),
                 const SizedBox(height: HairlineTokens.pad),
-                ...hairlineRuled([
-                  Semantics(
-                    label: '${l10n.totalMoves}, ${args.totalMoves}',
-                    excludeSemantics: true,
-                    child: stat(l10n.totalMoves, '${args.totalMoves}'),
-                  ),
-                  Semantics(
-                    label: '${l10n.duration}, ${args.gameDuration}',
-                    excludeSemantics: true,
-                    child: stat(l10n.duration, args.gameDuration),
-                  ),
-                  Semantics(
-                    label: '${l10n.territory}, ${args.territoryPercentage}%',
-                    excludeSemantics: true,
-                    child: stat(l10n.territory, '${args.territoryPercentage}%'),
-                  ),
-                ]),
+                HairlineList(
+                  children: [
+                    Semantics(
+                      label: '${l10n.totalMoves}, ${args.totalMoves}',
+                      excludeSemantics: true,
+                      child: stat(l10n.totalMoves, '${args.totalMoves}'),
+                    ),
+                    Semantics(
+                      label: '${l10n.duration}, ${args.gameDuration}',
+                      excludeSemantics: true,
+                      child: stat(l10n.duration, args.gameDuration),
+                    ),
+                    Semantics(
+                      label: '${l10n.territory}, ${args.territoryPercentage}%',
+                      excludeSemantics: true,
+                      child: stat(
+                        l10n.territory,
+                        '${args.territoryPercentage}%',
+                      ),
+                    ),
+                  ],
+                ),
                 const SizedBox(height: HairlineTokens.pad),
                 Align(
                   child: HairlinePill(

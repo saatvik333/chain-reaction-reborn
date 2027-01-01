@@ -47,82 +47,86 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         child: HairlineColumn(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: hairlineRuled([
-              _labeled(
-                l10n.themeModeTitle,
-                HairlineSegmented(
-                  options: [
-                    l10n.themeModeSystem,
-                    l10n.themeModeLight,
-                    l10n.themeModeDark,
-                  ],
-                  selected: theme.themeMode.index,
-                  onSelected: (i) =>
-                      notifier.setThemeMode(ThemeMode.values[i]),
-                ),
-              ),
-              if (HapticService.isSupported)
-                _toggle(
-                  l10n.hapticFeedback,
-                  l10n.hapticFeedbackSubtitle,
-                  theme.isHapticOn,
-                  (v) => notifier.setHapticOn(value: v),
-                ),
-              _toggle(
-                l10n.orbSpin,
-                l10n.orbSpinSubtitle,
-                theme.isAtomRotationOn,
-                (v) => notifier.setAtomRotationOn(value: v),
-              ),
-              _toggle(
-                l10n.orbShake,
-                l10n.orbShakeSubtitle,
-                theme.isAtomVibrationOn,
-                (v) => notifier.setAtomVibrationOn(value: v),
-              ),
-              _toggle(
-                l10n.orbPulse,
-                l10n.orbPulseSubtitle,
-                theme.isAtomBreathingOn,
-                (v) => notifier.setAtomBreathingOn(value: v),
-              ),
-              _toggle(
-                l10n.cellHighlight,
-                l10n.cellHighlightSubtitle,
-                theme.isCellHighlightOn,
-                (v) => notifier.setCellHighlightOn(value: v),
-              ),
-              for (final (i, color) in theme.playerColors.indexed)
-                _PlayerNameRow(
-                  index: i + 1,
-                  name: names.displayName(i + 1, l10n),
-                  color: color,
-                ),
-              _resetRow(l10n, notifier),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              HairlineList(
                 children: [
-                  HairlineRowText(
-                    label: l10n.themeSettingLabel,
-                    sub: theme.currentTheme.name,
+                  _labeled(
+                    l10n.themeModeTitle,
+                    HairlineTabs(
+                      options: [
+                        l10n.themeModeSystem,
+                        l10n.themeModeLight,
+                        l10n.themeModeDark,
+                      ],
+                      selected: theme.themeMode.index,
+                      onSelected: (i) =>
+                          notifier.setThemeMode(ThemeMode.values[i]),
+                    ),
                   ),
-                  const SizedBox(height: HairlineTokens.swatchAbove),
-                  Wrap(
-                    spacing: HairlineTokens.swatchGapMin,
-                    runSpacing: HairlineTokens.swatchGapMin,
+                  if (HapticService.isSupported)
+                    _toggle(
+                      l10n.hapticFeedback,
+                      l10n.hapticFeedbackSubtitle,
+                      theme.isHapticOn,
+                      (v) => notifier.setHapticOn(value: v),
+                    ),
+                  _toggle(
+                    l10n.orbSpin,
+                    l10n.orbSpinSubtitle,
+                    theme.isAtomRotationOn,
+                    (v) => notifier.setAtomRotationOn(value: v),
+                  ),
+                  _toggle(
+                    l10n.orbShake,
+                    l10n.orbShakeSubtitle,
+                    theme.isAtomVibrationOn,
+                    (v) => notifier.setAtomVibrationOn(value: v),
+                  ),
+                  _toggle(
+                    l10n.orbPulse,
+                    l10n.orbPulseSubtitle,
+                    theme.isAtomBreathingOn,
+                    (v) => notifier.setAtomBreathingOn(value: v),
+                  ),
+                  _toggle(
+                    l10n.cellHighlight,
+                    l10n.cellHighlightSubtitle,
+                    theme.isCellHighlightOn,
+                    (v) => notifier.setCellHighlightOn(value: v),
+                  ),
+                  for (final (i, color) in theme.playerColors.indexed)
+                    _PlayerNameRow(
+                      index: i + 1,
+                      name: names.displayName(i + 1, l10n),
+                      color: color,
+                    ),
+                  _resetRow(l10n, notifier),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      for (var i = 0; i < palettes.length; i++)
-                        HairlineSwatch(
-                          theme: palettes[i],
-                          selected: i == selected,
-                          label: l10n.themeLabel(AppThemes.all[i].name),
-                          onTap: () => notifier.setTheme(AppThemes.all[i]),
-                        ),
+                      HairlineRowText(
+                        label: l10n.themeSettingLabel,
+                        sub: theme.currentTheme.name,
+                      ),
+                      const SizedBox(height: HairlineTokens.swatchAbove),
+                      Wrap(
+                        spacing: HairlineTokens.swatchGapMin,
+                        runSpacing: HairlineTokens.swatchGapMin,
+                        children: [
+                          for (var i = 0; i < palettes.length; i++)
+                            HairlineSwatch(
+                              theme: palettes[i],
+                              selected: i == selected,
+                              label: l10n.themeLabel(AppThemes.all[i].name),
+                              onTap: () => notifier.setTheme(AppThemes.all[i]),
+                            ),
+                        ],
+                      ),
                     ],
                   ),
                 ],
               ),
-            ]),
+            ],
           ),
         ),
       ),
@@ -159,7 +163,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         padding: const EdgeInsets.symmetric(vertical: HairlineTokens.pad),
         child: Row(
           children: [
-            Expanded(child: HairlineRowText(label: label, sub: sub)),
+            Expanded(
+              child: HairlineRowText(label: label, sub: sub),
+            ),
             const SizedBox(width: HairlineTokens.pad),
             HairlineToggle(t: value ? 1 : 0),
           ],
@@ -186,8 +192,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ),
             const SizedBox(height: HairlineTokens.labelControlGap),
             Wrap(
-              spacing: 8,
-              runSpacing: 8,
+              spacing: HairlineTokens.gap,
+              runSpacing: HairlineTokens.gap,
               children: [
                 HairlinePill(
                   label: l10n.keepSettings,
@@ -315,28 +321,18 @@ class _PlayerNameRowState extends ConsumerState<_PlayerNameRow> {
         },
         child: Semantics(
           label: l10n.editPlayerTitle(widget.index),
-          child: Material(
-            type: MaterialType.transparency,
-            child: TextField(
-              controller: _controller,
-              focusNode: _fieldFocus,
-              autofocus: true,
-              maxLength: kMaxPlayerNameLength,
-              buildCounter: _noCounter,
-              textCapitalization: TextCapitalization.sentences,
-              textInputAction: TextInputAction.done,
-              style: style,
-              cursorColor: p.accentStroke,
-              onEditingComplete: () {},
-              onSubmitted: (_) => _finish(save: true, refocus: true),
-              onTapOutside: (_) => _fieldFocus.unfocus(),
-              decoration: InputDecoration(
-                isCollapsed: true,
-                hintText: l10n.defaultPlayerName(widget.index),
-                hintStyle: style.copyWith(color: p.dim),
-                border: InputBorder.none,
-              ),
-            ),
+          child: HairlineField(
+            inline: true,
+            controller: _controller,
+            focusNode: _fieldFocus,
+            autofocus: true,
+            maxLength: kMaxPlayerNameLength,
+            hint: l10n.defaultPlayerName(widget.index),
+            textCapitalization: TextCapitalization.sentences,
+            textInputAction: TextInputAction.done,
+            onEditingComplete: () {},
+            onSubmitted: (_) => _finish(save: true, refocus: true),
+            onTapOutside: (_) => _fieldFocus.unfocus(),
           ),
         ),
       );
@@ -346,11 +342,11 @@ class _PlayerNameRowState extends ConsumerState<_PlayerNameRow> {
 
     final row = HairlineSlot(
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: HairlineTokens.pad / 2),
+        padding: const EdgeInsets.symmetric(vertical: HairlineTokens.gap),
         child: Row(
           children: [
             SizedBox.square(
-              dimension: 16,
+              dimension: HairlineTokens.iconDisc,
               child: DecoratedBox(
                 decoration: BoxDecoration(
                   color: widget.color,
@@ -359,7 +355,7 @@ class _PlayerNameRowState extends ConsumerState<_PlayerNameRow> {
                 ),
               ),
             ),
-            const SizedBox(width: HairlineTokens.pad / 2),
+            const SizedBox(width: HairlineTokens.gap),
             Expanded(child: name),
           ],
         ),
@@ -375,11 +371,4 @@ class _PlayerNameRowState extends ConsumerState<_PlayerNameRow> {
       child: row,
     );
   }
-
-  static Widget? _noCounter(
-    BuildContext context, {
-    required int currentLength,
-    required int? maxLength,
-    required bool isFocused,
-  }) => null;
 }

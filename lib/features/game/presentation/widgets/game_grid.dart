@@ -127,7 +127,7 @@ class _GameGridState extends ConsumerState<GameGrid>
     if (rows == 0 || cols == 0) {
       return const HairlineSlot(
         state: HairlineUiState.loading,
-        minHeight: 240,
+        minHeight: HairlineTokens.boardSlot,
         child: SizedBox.expand(),
       );
     }

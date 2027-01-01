@@ -14,9 +14,10 @@ enum PauseMenuAction {
 
 /// Cross-fades a canvas page; no dialog chrome.
 class HairlinePageRoute<T> extends PageRoute<T> {
-  HairlinePageRoute({required this.builder});
+  HairlinePageRoute({required this.builder, required this.duration});
 
   final WidgetBuilder builder;
+  final Duration duration;
 
   @override
   Color? get barrierColor => null;
@@ -31,7 +32,7 @@ class HairlinePageRoute<T> extends PageRoute<T> {
   bool get maintainState => true;
 
   @override
-  Duration get transitionDuration => const Duration(milliseconds: 280);
+  Duration get transitionDuration => duration;
 
   @override
   Widget buildPage(
@@ -59,7 +60,10 @@ class PauseMenu extends StatefulWidget {
 
   static Future<PauseMenuAction?> open(BuildContext context) =>
       Navigator.of(context).push(
-        HairlinePageRoute<PauseMenuAction>(builder: (_) => const PauseMenu()),
+        HairlinePageRoute<PauseMenuAction>(
+          builder: (_) => const PauseMenu(),
+          duration: context.hairlineMotion(HairlineMotion.overlay),
+        ),
       );
 
   @override
@@ -108,7 +112,9 @@ class _PauseMenuState extends State<PauseMenu> {
       l10n.exitGame,
       l10n.startOver,
     ]) {
-      final w = hairlineMeasure(label, style, scaler) + 48;
+      final w =
+          hairlineMeasure(label, style, scaler) +
+          HairlineTokens.pillHorizontalPad * 2;
       if (w > widest) widest = w;
     }
     if (widest < HairlineTokens.pillMinWidth) {
@@ -141,7 +147,7 @@ class _PauseMenuState extends State<PauseMenu> {
                     state: _asking
                         ? HairlineUiState.active
                         : HairlineUiState.idle,
-                    valueSize: 40,
+                    valueSize: HairlineTokens.valuePage,
                   ),
                   const SizedBox(height: HairlineTokens.pad),
                   HairlineSlot(

@@ -41,7 +41,7 @@ class HomeControls extends ConsumerWidget {
       children: [
         HairlineRowText(label: l10n.gameModeLabel),
         const SizedBox(height: HairlineTokens.labelControlGap),
-        HairlineSegmented(
+        HairlineTabs(
           options: [l10n.localMultiplayer, l10n.vsComputer],
           selected: modeIndex,
           onSelected: (i) => notifier.setMode(

@@ -194,7 +194,7 @@ class _GameHud extends ConsumerWidget {
     };
 
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: HairlineTokens.pad / 2),
+      padding: const EdgeInsets.symmetric(vertical: HairlineTokens.gap),
       child: Row(
         children: [
           HairlinePressable(
@@ -206,7 +206,7 @@ class _GameHud extends ConsumerWidget {
               child: Center(
                 child: HairlineFitText(
                   l10n.pauseGame,
-                  maxWidth: HairlineTokens.touch - 8,
+                  maxWidth: HairlineTokens.touch - HairlineTokens.gap,
                   style: HairlineType.caption.copyWith(
                     fontSize: context.hairlineSp(HairlineTokens.caption),
                     color: context.hairline.dim,
@@ -225,7 +225,7 @@ class _GameHud extends ConsumerWidget {
                 value: player?.name ?? '—',
                 status: player?.isAI ?? false ? l10n.computerThinking : '',
                 state: hudState,
-                valueSize: 28,
+                valueSize: HairlineTokens.valueHud,
               ),
             ),
           ),
@@ -238,10 +238,12 @@ class _GameHud extends ConsumerWidget {
               child: Center(
                 child: HairlineFitText(
                   l10n.undoMove,
-                  maxWidth: HairlineTokens.touch - 8,
+                  maxWidth: HairlineTokens.touch - HairlineTokens.gap,
                   style: HairlineType.caption.copyWith(
                     fontSize: context.hairlineSp(HairlineTokens.caption),
-                    color: canUndo ? context.hairline.dim : context.hairline.line,
+                    color: canUndo
+                        ? context.hairline.dim
+                        : context.hairline.line,
                   ),
                 ),
               ),

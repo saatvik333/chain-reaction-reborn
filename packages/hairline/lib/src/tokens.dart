@@ -5,13 +5,30 @@ abstract final class HairlineTokens {
   static const double label = 16;
   static const double sub = 13;
   static const double control = 14;
+
   /// Caption above a value (`DESIGN.md`). 12 sp. Java `Kit` never named this.
   static const double caption = 12;
   static const double CAPTION = caption;
   static const double captionFloor = 10;
   static const double captionLineHeight = 1.3;
 
+  /// In-game HUD value. Smaller than the page instrument so the board stays
+  /// the main surface.
+  static const double valueHud = 28;
+
+  /// Page instrument value: pause and the winner name.
+  static const double valuePage = 40;
+
+  /// Winner colour mark under the name.
+  static const double mark = 72;
+
+  /// Reserved board height while the grid has no cells yet.
+  static const double boardSlot = 240;
+
   static const double pad = 16;
+
+  /// Half of [pad]. Tight gaps between related controls.
+  static const double gap = 8;
   static const double controlH = 40;
   static const double touch = 48;
   static const double column = 480;

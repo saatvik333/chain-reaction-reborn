@@ -8,6 +8,10 @@ abstract final class HairlineMotion {
   /// Page cross-fade (settings over the main page).
   static const double page = 0.085;
 
+  /// Overlay cross-fade, such as pause over the board. Same time constant
+  /// as [page]; the case is named so surfaces do not invent a duration.
+  static const double overlay = page;
+
   /// Theme cross-fade duration, eased with [ease].
   static const double theme = 0.45;
 

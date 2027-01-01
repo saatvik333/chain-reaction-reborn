@@ -46,47 +46,51 @@ class InfoScreen extends ConsumerWidget {
         child: HairlineColumn(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: hairlineRuled([
-              Padding(
-                padding: const EdgeInsets.symmetric(
-                  vertical: HairlineTokens.pad,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    HairlineRowText(label: l10n.howToPlayHeader),
-                    const SizedBox(height: HairlineTokens.labelControlGap),
-                    HairlineRowText(label: l10n.htpBullet1),
-                    const SizedBox(height: HairlineTokens.pad / 2),
-                    HairlineRowText(label: l10n.htpBullet2),
-                    const SizedBox(height: HairlineTokens.pad / 2),
-                    HairlineRowText(label: l10n.htpBullet3),
-                  ],
-                ),
+            children: [
+              HairlineList(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      vertical: HairlineTokens.pad,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        HairlineRowText(label: l10n.howToPlayHeader),
+                        const SizedBox(height: HairlineTokens.labelControlGap),
+                        HairlineRowText(label: l10n.htpBullet1),
+                        const SizedBox(height: HairlineTokens.gap),
+                        HairlineRowText(label: l10n.htpBullet2),
+                        const SizedBox(height: HairlineTokens.gap),
+                        HairlineRowText(label: l10n.htpBullet3),
+                      ],
+                    ),
+                  ),
+                  HairlineStatus(
+                    label: l10n.versionLabel,
+                    state: versionState,
+                    message: version,
+                  ),
+                  _LinkRow(
+                    label: l10n.developerLabel,
+                    value: l10n.developerName,
+                    uri: Uri.parse(AppConstants.developerUrl),
+                    copyText: AppConstants.developerUrl,
+                  ),
+                  _LinkRow(
+                    label: l10n.privacyPolicy,
+                    uri: Uri.parse(AppConstants.privacyPolicyUrl),
+                    copyText: AppConstants.privacyPolicyUrl,
+                  ),
+                  _LinkRow(
+                    label: l10n.contactLabel,
+                    uri: Uri(scheme: 'mailto', path: l10n.supportEmail),
+                    copyText: l10n.supportEmail,
+                  ),
+                  _CoffeeRow(l10n: l10n),
+                ],
               ),
-              HairlineStatus(
-                label: l10n.versionLabel,
-                state: versionState,
-                message: version,
-              ),
-              _LinkRow(
-                label: l10n.developerLabel,
-                value: l10n.developerName,
-                uri: Uri.parse(AppConstants.developerUrl),
-                copyText: AppConstants.developerUrl,
-              ),
-              _LinkRow(
-                label: l10n.privacyPolicy,
-                uri: Uri.parse(AppConstants.privacyPolicyUrl),
-                copyText: AppConstants.privacyPolicyUrl,
-              ),
-              _LinkRow(
-                label: l10n.contactLabel,
-                uri: Uri(scheme: 'mailto', path: l10n.supportEmail),
-                copyText: l10n.supportEmail,
-              ),
-              _CoffeeRow(l10n: l10n),
-            ]),
+            ],
           ),
         ),
       ),
@@ -135,7 +139,7 @@ class _CoffeeRowState extends State<_CoffeeRow> {
       minHeight: HairlineTokens.touch,
       state: failed ? HairlineUiState.error : HairlineUiState.idle,
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: HairlineTokens.pad / 2),
+        padding: const EdgeInsets.symmetric(vertical: HairlineTokens.gap),
         child: Row(
           children: [
             Expanded(
