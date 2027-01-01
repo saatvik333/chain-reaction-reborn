@@ -1,12 +1,8 @@
-import 'package:chain_reaction/core/constants/app_dimensions.dart';
-import 'package:chain_reaction/core/design/design.dart';
-import 'package:chain_reaction/core/presentation/widgets/pill_button.dart';
 import 'package:chain_reaction/features/game/presentation/screens/game_screen.dart';
 import 'package:chain_reaction/features/game/presentation/screens/winner_screen.dart';
 import 'package:chain_reaction/features/home/presentation/screens/home_screen.dart';
 import 'package:chain_reaction/features/home/presentation/screens/info_screen.dart';
 import 'package:chain_reaction/features/settings/presentation/screens/settings_screen.dart';
-import 'package:chain_reaction/features/shop/presentation/screens/purchase_screen.dart';
 import 'package:chain_reaction/l10n/generated/app_localizations.dart';
 import 'package:chain_reaction/routing/route_args.dart';
 import 'package:chain_reaction/routing/routes.dart';
@@ -14,6 +10,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:hairline/hairline.dart';
 
 /// Provider for the GoRouter instance.
 ///
@@ -61,12 +58,6 @@ final goRouterProvider = Provider<GoRouter>((ref) {
                 _page(context, state, const SettingsScreen()),
           ),
           GoRoute(
-            path: AppRoutes.shop,
-            name: AppRouteNames.shop,
-            pageBuilder: (context, state) =>
-                _page(context, state, const PurchaseScreen()),
-          ),
-          GoRoute(
             path: AppRoutes.info,
             name: AppRouteNames.info,
             pageBuilder: (context, state) =>
@@ -89,7 +80,7 @@ CustomTransitionPage<void> _page(
   GoRouterState state,
   Widget child,
 ) {
-  final duration = context.motion(AppDimensions.pageMotionMs);
+  final duration = context.hairlineMotion(HairlineMotion.page);
 
   return CustomTransitionPage(
     key: state.pageKey,
@@ -113,44 +104,26 @@ class RouteErrorScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final p = context.palette;
     final l10n = AppLocalizations.of(context)!;
 
-    return Material(
-      color: p.bg,
-      child: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(AppDimensions.paddingL),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(
-                maxWidth: AppDimensions.column,
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Semantics(
-                    header: true,
-                    child: Text(
-                      l10n.routeErrorTitle,
-                      textAlign: TextAlign.center,
-                      style: AppType.title.copyWith(color: p.fg),
-                    ),
-                  ),
-                  const SizedBox(height: AppDimensions.paddingS),
-                  Text(
-                    l10n.routeErrorMessage,
-                    textAlign: TextAlign.center,
-                    style: AppType.sub.copyWith(color: p.dim),
-                  ),
-                  const SizedBox(height: AppDimensions.paddingXL),
-                  PillButton(
-                    text: l10n.mainMenu,
-                    type: PillButtonType.primary,
-                    onTap: () => context.goNamed(AppRouteNames.home),
-                  ),
-                ],
-              ),
+    return HairlineSurface(
+      child: Center(
+        child: SingleChildScrollView(
+          child: HairlineColumn(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                HairlineRowText(
+                  label: l10n.routeErrorTitle,
+                  sub: l10n.routeErrorMessage,
+                ),
+                const SizedBox(height: HairlineTokens.pad),
+                HairlinePill(
+                  label: l10n.mainMenu,
+                  filled: true,
+                  onTap: () => context.goNamed(AppRouteNames.home),
+                ),
+              ],
             ),
           ),
         ),

@@ -1,12 +1,12 @@
 import 'dart:async';
 import 'dart:ui';
 
-import 'package:chain_reaction/core/design/palette.dart';
 import 'package:chain_reaction/core/theme/app_theme.dart';
 import 'package:chain_reaction/features/settings/domain/repositories/settings_repository.dart';
 import 'package:chain_reaction/features/settings/presentation/providers/settings_providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:hairline/hairline.dart';
 
 /// Immutable state for theme settings.
 @immutable
@@ -35,8 +35,8 @@ class ThemeState {
   final bool isAtomBreathingOn;
   final bool isCellHighlightOn;
 
-  /// The interface colour tokens (see `lib/core/design/palette.dart`).
-  Palette get palette => currentTheme.palette(isDark: isDarkMode);
+  /// The Hairline colour tokens for the current theme and mode.
+  HairlinePalette get palette => currentTheme.palette(isDark: isDarkMode);
 
   Color get bg => currentTheme.bg(isDark: isDarkMode);
   Color get fg => currentTheme.fg(isDark: isDarkMode);
@@ -49,6 +49,11 @@ class ThemeState {
     if (playerIndex <= 0 || playerColors.isEmpty) return Colors.transparent;
     return playerColors[(playerIndex - 1) % playerColors.length];
   }
+
+  /// Palettes for every theme in the current mode, for Hairline swatches.
+  List<HairlinePalette> get swatchPalettes => [
+    for (final theme in AppThemes.all) theme.palette(isDark: isDarkMode),
+  ];
 
   ThemeState copyWith({
     AppTheme? currentTheme,
@@ -94,12 +99,8 @@ class ThemeNotifier extends Notifier<ThemeState> {
   ThemeState _load() {
     final repository = _repository;
     final themeMode = repository.getThemeMode() ?? ThemeMode.system;
-    final themeName = repository.getThemeName();
     return ThemeState(
-      currentTheme: AppThemes.all.firstWhere(
-        (t) => t.name == themeName,
-        orElse: () => AppThemes.defaultTheme,
-      ),
+      currentTheme: AppThemes.byName(repository.getThemeName()),
       themeMode: themeMode,
       isDarkMode: _resolveDark(themeMode),
       isHapticOn: repository.getHapticOn() ?? true,
@@ -120,7 +121,7 @@ class ThemeNotifier extends Notifier<ThemeState> {
     }
   }
 
-  /// Sets the current theme.
+  /// Sets the current theme. Every pack is free; there is no ownership check.
   void setTheme(AppTheme theme) {
     if (state.currentTheme.name != theme.name) {
       state = state.copyWith(currentTheme: theme);
@@ -191,8 +192,6 @@ class ThemeNotifier extends Notifier<ThemeState> {
 final themeProvider = NotifierProvider<ThemeNotifier, ThemeState>(
   ThemeNotifier.new,
 );
-
-// Derived providers for selective rebuilds
 
 /// Dark mode state.
 final isDarkModeProvider = Provider<bool>((ref) {

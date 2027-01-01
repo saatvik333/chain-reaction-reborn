@@ -30,7 +30,7 @@ Place orbs, trigger chain reactions, capture enemy cells, and eliminate all oppo
   - A game ends the moment one player owns every orb on the board (never during the opening round)
 - **Continue game**
   - The game in progress is saved after every turn; leaving a game keeps the save
-  - Home offers **Continue game** when a save exists (it is deleted when the game ends or cannot be read)
+  - Home always shows **Continue game**: enabled with a summary when a save exists, disabled with “No saved game” when there is none. The save is deleted when the game ends or cannot be read
 - **Real pause**
   - The in-game menu freezes the computer player and any running explosion until you resume
   - **New game** from the menu asks for confirmation, because it discards the current game
@@ -46,8 +46,8 @@ Place orbs, trigger chain reactions, capture enemy cells, and eliminate all oppo
   - 2 to 8 players on one device, or one human against the computer
   - Five board sizes, from extra small (6 × 4 cells) to extra large (14 × 8 cells)
 - **Responsive UI**
-  - one centred column on phones, two-pane home (orb beside the controls) on tablets and desktop; settings, shop and info are single ruled columns
-  - a calm, flat design: hairlines instead of cards, one accent colour, no dialogs or snackbars (questions and results appear in place), nothing shifts as data loads
+  - one centred Hairline column on every screen; settings and info are single ruled columns
+  - a calm, flat Hairline design: hairlines instead of cards, one accent colour, no dialogs or snackbars (questions and results appear in place), nothing shifts as data loads
 - **Accessibility**
   - screen-reader labels for every control, cell and turn change
   - 48 dp tap targets, text that scales to 200%, visible keyboard focus
@@ -61,11 +61,9 @@ Place orbs, trigger chain reactions, capture enemy cells, and eliminate all oppo
   - appearance: System (default, follows the OS live), Light or Dark
   - orb spin, shake and pulse, cell highlight and haptic feedback (haptics only where the device has a vibrator) toggles
   - editable player names (press a name in Settings to edit it in place), saved across restarts
-  - colour themes chosen with swatches in Settings; locked premium themes open the shop
-- **Shop / Support** (Android only)
-  - in-app purchases for the premium theme packs (Earthy, Pastel, Amoled) and a "buy me a coffee" tip
-  - restore purchases from the store; owned themes work offline
-  - if the coffee product is unavailable, the app opens the support page or copies its link
+  - colour themes chosen with swatches in Settings; every theme is free
+- **Support**
+  - one optional Buy Me a Coffee link on the Info page
 - **Desktop Integration**
   - menu bar, fullscreen toggle (`F11`), quit (`Ctrl+Q`), back (`Esc` or the mouse back button)
 
@@ -73,14 +71,12 @@ Place orbs, trigger chain reactions, capture enemy cells, and eliminate all oppo
 
 | Platform | Distribution | Notes |
 | --- | --- | --- |
-| Android | APKs on the [releases page](https://github.com/saatvik333/chain-reaction-reborn/releases) (`chain_reaction_android_arm.apk`, `_arm64.apk`, `_x64.apk`) | The only platform with in-app purchases |
+| Android | APKs on the [releases page](https://github.com/saatvik333/chain-reaction-reborn/releases) (`chain_reaction_android_arm.apk`, `_arm64.apk`, `_x64.apk`) | |
 | Linux | `chain_reaction_linux.tar.gz` | Built on Ubuntu 22.04: needs glibc 2.35 or newer. Debian/Ubuntu runtime packages: `libgtk-3-0`, `libsecret-1-0`, `libjsoncpp25`, `liblzma5`, plus a Secret Service provider such as `gnome-keyring`. The bundle includes a `.desktop` file under `share/applications`; edit its `Exec` and `Icon` lines if you move the bundle |
 | Windows | `chain_reaction_windows.zip` | The Visual C++ runtime DLLs (`msvcp140.dll`, `vcruntime140.dll`, `vcruntime140_1.dll`) are bundled; no redistributable install is needed |
 | macOS | `chain_reaction_macos.zip` | Unsigned and not notarized, so Gatekeeper blocks the first launch: right-click the app and choose **Open**, or run `xattr -dr com.apple.quarantine "Chain Reaction Reborn.app"` |
 | Web | `chain_reaction_web.zip` | Static files: serve the unzipped folder from a web server |
-| iOS | Build from source | No store setup, no CI build and no in-app purchases |
-
-Purchases are validated on the device only (no server-side receipt check) and only work on Android; on every other platform the shop shows that purchases are unavailable, and nothing is ever reported as owned. Android backups exclude the secure-storage purchase record, so after restoring a backup or moving to a new device open the shop and use **Restore purchases**.
+| iOS | Build from source | No store setup and no CI build |
 
 All platforms use the identity `xyz.saatvik.chain_reaction_reborn` and the name "Chain Reaction Reborn".
 
@@ -90,8 +86,8 @@ All platforms use the identity `xyz.saatvik.chain_reaction_reborn` and the name 
 - Riverpod (`flutter_riverpod`, `riverpod_annotation`)
 - GoRouter
 - Freezed + JSON Serializable
-- SharedPreferences + Flutter Secure Storage
-- In-App Purchase (`in_app_purchase`, `in_app_purchase_android`)
+- SharedPreferences
+- Hairline (`packages/hairline`)
 - Package Info (`package_info_plus`)
 - Window Manager (`window_manager`)
 
@@ -105,12 +101,11 @@ Read the full technical reference here: [architecture.md](architecture.md)
 
 ```text
 lib/
-├── core/            # Design system (core/design), shared constants, theme, reusable widgets, utilities
+├── core/            # Shared constants, theme, utilities
 ├── features/
 │   ├── game/        # Game engine, AI, gameplay providers/screens/widgets (game, pause page, winner)
 │   ├── home/        # Single-step home (mode, players or difficulty, grid size), info screen
-│   ├── settings/    # Settings repository, providers, screen
-│   └── shop/        # Shop providers, IAP service, purchase ledger, shop screen
+│   └── settings/    # Settings repository, providers, screen
 ├── l10n/            # Localization resources (ARB + generated)
 ├── routing/         # Route constants, route arguments and GoRouter setup
 └── main.dart        # App bootstrap and provider container wiring
@@ -183,8 +178,7 @@ A tag is released once. The workflow refuses a tag whose release already exists,
 
 ## Notes
 
-- In debug mode, premium themes can be selected without owning them for development/testing. Purchases still go through the store, and release builds keep a theme only if it is owned.
-- Purchases are validated on-device only (no server-side receipt check), and a refunded purchase is not revoked, so entitlements can be forged on a rooted device.
+- Every colour theme is free. The only optional support link is Buy Me a Coffee on Info.
 
 ## License
 

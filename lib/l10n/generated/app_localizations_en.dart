@@ -144,16 +144,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get shopTitle => 'Shop';
-
-  @override
-  String get restorePurchasesText =>
-      'Bought theme packs before, or on another device? Restore them here.';
-
-  @override
-  String get restorePurchasesButton => 'Restore purchases';
-
-  @override
   String get infoTitle => 'Info';
 
   @override
@@ -248,6 +238,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get continueGame => 'Continue game';
 
   @override
+  String get noSavedGame => 'No saved game';
+
+  @override
+  String get coffeeSupport => 'Optional support for Saatvik';
+
+  @override
   String get difficultyLabel => 'Difficulty';
 
   @override
@@ -339,137 +335,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get editPlayerNameHint => 'Edit name';
 
   @override
-  String get ownedLabel => 'Owned';
-
-  @override
-  String get buyCoffee => 'Buy me a coffee';
-
-  @override
-  String get supportDeveloper => 'A one-off tip to support development';
+  String get buyCoffee => 'Buy Me a Coffee';
 
   @override
   String get openLabel => 'Open';
 
   @override
-  String get restoringPurchases => 'Restoring…';
-
-  @override
-  String lockedThemeLabel(Object themeName) {
-    return '$themeName, locked theme';
-  }
-
-  @override
   String themeLabel(Object themeName) {
     return '$themeName theme';
   }
-
-  @override
-  String themePackTitle(Object themeName) {
-    return '$themeName theme pack';
-  }
-
-  @override
-  String get buy => 'Buy';
-
-  @override
-  String get purchasesUnsupported =>
-      'Purchases are available in the Android app.';
-
-  @override
-  String get shopLoading => 'Loading…';
-
-  @override
-  String get shopLoadFailed =>
-      'Couldn\'t load the shop. Check your connection and try again.';
-
-  @override
-  String get shopRetry => 'Retry';
-
-  @override
-  String get shopItemLoadFailed => 'Couldn\'t load';
-
-  @override
-  String get themePackLocked => 'Locked';
-
-  @override
-  String get themeInUse => 'In use';
-
-  @override
-  String get useTheme => 'Use';
-
-  @override
-  String get restoreButton => 'Restore';
-
-  @override
-  String get productUnavailableLabel => 'Unavailable';
-
-  @override
-  String get purchasingLabel => 'Purchasing…';
-
-  @override
-  String get purchasePendingLabel => 'Pending';
-
-  @override
-  String themeUnlocked(Object themeName) {
-    return '$themeName theme pack unlocked';
-  }
-
-  @override
-  String get coffeeThanks => 'Thanks for the coffee!';
-
-  @override
-  String get purchasePending =>
-      'Payment pending. Your purchase unlocks once the payment clears.';
-
-  @override
-  String get purchaseCancelled => 'Purchase cancelled';
-
-  @override
-  String get purchaseFailedAlreadyOwned =>
-      'You already own this. Restoring your purchases…';
-
-  @override
-  String get purchaseFailedNetwork =>
-      'Couldn\'t reach the store. Check your connection and try again.';
-
-  @override
-  String get purchaseFailedStoreUnavailable =>
-      'The store isn\'t available on this device.';
-
-  @override
-  String get purchaseFailedProductUnavailable =>
-      'This item isn\'t available right now.';
-
-  @override
-  String get purchaseFailedVerification =>
-      'This purchase couldn\'t be verified, so it wasn\'t completed.';
-
-  @override
-  String get purchaseFailedNotSaved =>
-      'Couldn\'t save this purchase on your device. It will be restored the next time you open the app.';
-
-  @override
-  String get purchaseFailedNotStarted => 'Couldn\'t open the store. Try again.';
-
-  @override
-  String get purchaseFailedUnknown =>
-      'The purchase didn\'t go through. Try again.';
-
-  @override
-  String restoreCompleted(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Restored $count theme packs',
-      one: 'Restored 1 theme pack',
-      zero: 'Nothing to restore',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get restoreFailed =>
-      'Couldn\'t restore purchases. Check your connection and try again.';
 
   @override
   String get routeErrorTitle => 'Page not found';

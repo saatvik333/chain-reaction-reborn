@@ -1,14 +1,11 @@
 import 'dart:math' as math;
 
-import 'package:chain_reaction/core/design/design.dart';
 import 'package:flutter/material.dart';
+import 'package:hairline/hairline.dart';
 
 /// The orb on the home screen: a cell's ring, a thinner ring inside it and
 /// the orb itself. Flat and still (no shadow, nothing animates), and purely
 /// decorative, so hidden from semantics.
-///
-/// It is sized from the space it is given, so it renders correctly in
-/// split-screen and resizable windows.
 class HomeOrb extends StatelessWidget {
   const HomeOrb({super.key});
 
@@ -18,7 +15,7 @@ class HomeOrb extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final p = context.palette;
+    final p = context.hairline;
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -42,7 +39,6 @@ class _OrbPainter extends CustomPainter {
   final Color ring;
   final Color core;
 
-  // Proportions of the orb's diameter.
   static const double _outerStroke = 0.1;
   static const double _innerDiameter = 0.5;
   static const double _innerStroke = 0.025;

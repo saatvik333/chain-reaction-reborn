@@ -1,7 +1,5 @@
 import 'dart:async';
 
-import 'package:chain_reaction/core/design/design.dart';
-import 'package:chain_reaction/core/presentation/widgets/pill_button.dart';
 import 'package:chain_reaction/features/game/domain/entities/game_state.dart';
 import 'package:chain_reaction/features/game/domain/entities/player.dart';
 import 'package:chain_reaction/features/game/domain/logic/game_rules.dart';
@@ -14,6 +12,7 @@ import 'package:chain_reaction/routing/route_args.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hairline/hairline.dart';
 
 import '../features/game/presentation/game_fakes.dart';
 import '../features/settings/fake_settings_repository.dart';
@@ -64,11 +63,32 @@ Future<void> chooseNewGame(WidgetTester tester, {required bool confirm}) async {
 
 /// The pill labelled [text].
 Finder pill(String text) =>
-    find.ancestor(of: find.text(text), matching: find.byType(PillButton));
+    find.ancestor(of: find.text(text), matching: find.byType(HairlinePill));
 
 /// Whether the control showing [text] has keyboard focus.
-bool hasFocus(WidgetTester tester, String text) =>
-    Focus.of(tester.element(find.text(text))).hasPrimaryFocus;
+bool hasFocus(WidgetTester tester, String text) {
+  final focused = FocusManager.instance.primaryFocus?.context;
+  if (focused is! Element) return false;
+  final target = tester.element(pill(text));
+  if (identical(focused, target)) return true;
+  var found = false;
+  focused.visitAncestorElements((ancestor) {
+    if (identical(ancestor, target)) {
+      found = true;
+      return false;
+    }
+    return true;
+  });
+  if (found) return true;
+  target.visitAncestorElements((ancestor) {
+    if (identical(ancestor, focused)) {
+      found = true;
+      return false;
+    }
+    return true;
+  });
+  return found;
+}
 
 /// The winner screen scrolls on the small test surface.
 Future<void> tapPlayAgain(WidgetTester tester) async {
@@ -417,7 +437,7 @@ void main() {
       expect(tester.getRect(find.text('Paused')), title);
       expect(hasFocus(tester, 'Keep playing'), isTrue);
       // No dialog: the question is on the pause page itself.
-      expect(page, isA<CanvasPageRoute<dynamic>>());
+      expect(page, isA<HairlinePageRoute<dynamic>>());
       expect(ModalRoute.of(tester.element(find.text('Start over'))), page);
     });
 

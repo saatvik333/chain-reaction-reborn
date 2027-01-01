@@ -1,13 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:chain_reaction/core/constants/app_dimensions.dart';
-import 'package:chain_reaction/core/design/design.dart';
 import 'package:flutter/material.dart';
-
-/// The thin ring drawn around every orb (on the board, in flight, the turn
-/// dot and the winner's disc), so an orb stays visible on any canvas.
-Color orbOutlineColor(Palette p) =>
-    p.fg.withValues(alpha: AppDimensions.orbOutlineOpacity);
 
 /// Draws the orbs of one cell, flat: one, two or three (cells never show
 /// more than their capacity).

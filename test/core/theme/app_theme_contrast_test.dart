@@ -1,9 +1,9 @@
 import 'dart:math' as math;
 
-import 'package:chain_reaction/core/design/palette.dart';
 import 'package:chain_reaction/core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hairline/hairline.dart';
 
 /// WCAG 2.x thresholds.
 const _graphicContrast = 3.0;

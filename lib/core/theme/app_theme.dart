@@ -1,5 +1,6 @@
-import 'package:chain_reaction/core/design/palette.dart';
+import 'package:chain_reaction/core/theme/palette_derive.dart';
 import 'package:flutter/material.dart';
+import 'package:hairline/hairline.dart';
 
 /// Which colour a theme uses as its one accent: the colour of what is on,
 /// chosen or live in the interface (never a player's colour on the board).
@@ -48,7 +49,6 @@ class AppTheme {
     required this.darkAccents,
     required this.lightAccents,
     this.accentRole = AccentRole.fg,
-    this.productId,
   });
   final String name;
 
@@ -64,22 +64,18 @@ class AppTheme {
   /// The interface accent; see [palette].
   final AccentRole accentRole;
 
-  /// Store product ID that unlocks this theme; `null` for free themes.
-  final String? productId;
-
-  bool get isPremium => productId != null;
-
   /// Accent colours for the given mode.
   AccentColors accents({required bool isDark}) =>
       isDark ? darkAccents : lightAccents;
 
-  /// The interface colour tokens for one mode: this theme's canvas and text,
+  /// The Hairline colour tokens for one mode: this theme's canvas and text,
   /// [accentRole] as the accent, and dim, line and the accent's text and
   /// stroke variants derived to keep contrast.
-  Palette palette({required bool isDark}) {
+  HairlinePalette palette({required bool isDark}) {
     final a = accents(isDark: isDark);
     final fgColor = fg(isDark: isDark);
-    return Palette.derive(
+    return deriveHairlinePalette(
+      name: name,
       dark: isDark,
       bg: bg(isDark: isDark),
       fg: fgColor,
@@ -105,7 +101,7 @@ class AppTheme {
   ];
 }
 
-/// All available themes in the application.
+/// All available themes. Every pack is free to select.
 class AppThemes {
   static const AppTheme defaultTheme = AppTheme(
     name: 'Default',
@@ -159,7 +155,6 @@ class AppThemes {
       orange: Color(0xFFD65D0E),
     ),
     accentRole: AccentRole.yellow,
-    productId: 'theme_earthy',
   );
 
   /// Soft pastels; the light variants are deepened to stay visible on cream.
@@ -188,7 +183,6 @@ class AppThemes {
       orange: Color(0xFFCC7800),
     ),
     accentRole: AccentRole.blue,
-    productId: 'theme_pastel',
   );
 
   /// Pure black and white with saturated arcade primaries.
@@ -217,9 +211,11 @@ class AppThemes {
       orange: Color(0xFFC47F00),
     ),
     accentRole: AccentRole.aqua,
-    productId: 'theme_amoled',
   );
 
   /// List of all available themes.
   static const List<AppTheme> all = [defaultTheme, earthy, pastel, amoled];
+
+  static AppTheme byName(String? name) =>
+      all.firstWhere((t) => t.name == name, orElse: () => defaultTheme);
 }

@@ -1,6 +1,5 @@
 import 'package:flutter/widgets.dart';
 
-import 'components.dart';
 import 'page.dart';
 import 'palette.dart';
 import 'rules.dart';

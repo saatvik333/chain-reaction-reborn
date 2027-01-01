@@ -1,9 +1,7 @@
-import 'package:chain_reaction/core/constants/app_dimensions.dart';
-import 'package:chain_reaction/core/design/design.dart';
-import 'package:chain_reaction/core/presentation/widgets/pill_button.dart';
 import 'package:chain_reaction/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:hairline/hairline.dart';
 
 /// What the player chose on the [PauseMenu].
 enum PauseMenuAction {
@@ -14,20 +12,54 @@ enum PauseMenuAction {
   exit,
 }
 
-/// The pause menu: a page over the game on the canvas colour. Pops with the
-/// chosen [PauseMenuAction]; Resume, back and Escape pop null, which means
-/// resume.
-///
-/// New game asks in place: the question takes Resume's place, Keep playing
-/// takes New game's (and its keyboard focus) and Start over takes Exit
-/// game's, so nothing moves.
+/// Cross-fades a canvas page; no dialog chrome.
+class HairlinePageRoute<T> extends PageRoute<T> {
+  HairlinePageRoute({required this.builder});
+
+  final WidgetBuilder builder;
+
+  @override
+  Color? get barrierColor => null;
+
+  @override
+  String? get barrierLabel => null;
+
+  @override
+  bool get opaque => false;
+
+  @override
+  bool get maintainState => true;
+
+  @override
+  Duration get transitionDuration => const Duration(milliseconds: 280);
+
+  @override
+  Widget buildPage(
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+  ) => builder(context);
+
+  @override
+  Widget buildTransitions(
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) {
+    if (MediaQuery.disableAnimationsOf(context)) return child;
+    return FadeTransition(opacity: animation, child: child);
+  }
+}
+
+/// The pause menu: a Hairline page over the game. Resume, New game and Exit.
+/// New game asks in place so the layout does not jump.
 class PauseMenu extends StatefulWidget {
   const PauseMenu({super.key});
 
-  /// Opens the menu over the current page.
   static Future<PauseMenuAction?> open(BuildContext context) =>
       Navigator.of(context).push(
-        CanvasPageRoute<PauseMenuAction>(builder: (_) => const PauseMenu()),
+        HairlinePageRoute<PauseMenuAction>(builder: (_) => const PauseMenu()),
       );
 
   @override
@@ -36,15 +68,12 @@ class PauseMenu extends StatefulWidget {
 
 class _PauseMenuState extends State<PauseMenu> {
   final _resume = FocusNode(debugLabel: 'pause_resume');
-
-  /// New game, and Keep playing in its place while asking.
   final _newGame = FocusNode(debugLabel: 'pause_new_game');
   bool _asking = false;
 
   @override
   void initState() {
     super.initState();
-    // Opening a page puts focus on its first target.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _resume.requestFocus();
     });
@@ -64,85 +93,106 @@ class _PauseMenuState extends State<PauseMenu> {
     _newGame.requestFocus();
   }
 
+  /// Shared width so New game / Keep playing and Exit / Start over keep
+  /// the same rects when the question appears.
+  double _actionWidth(BuildContext context, AppLocalizations l10n) {
+    final style = HairlineType.control.copyWith(
+      fontSize: context.hairlineSp(HairlineTokens.control),
+    );
+    final scaler = MediaQuery.textScalerOf(context);
+    var widest = 0.0;
+    for (final label in [
+      l10n.resume,
+      l10n.newGame,
+      l10n.keepPlaying,
+      l10n.exitGame,
+      l10n.startOver,
+    ]) {
+      final w = hairlineMeasure(label, style, scaler) + 48;
+      if (w > widest) widest = w;
+    }
+    if (widest < HairlineTokens.pillMinWidth) {
+      widest = HairlineTokens.pillMinWidth;
+    }
+    return widest;
+  }
+
   @override
   Widget build(BuildContext context) {
-    final p = context.palette;
     final l10n = AppLocalizations.of(context)!;
-    const gap = SizedBox(height: AppDimensions.paddingM);
+    final actionWidth = _actionWidth(context, l10n);
 
     return CallbackShortcuts(
       bindings: {const SingleActivator(LogicalKeyboardKey.escape): _close},
-      child: Material(
-        color: p.bg,
-        child: SafeArea(
-          child: Center(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(AppDimensions.paddingL),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(
-                  maxWidth: AppDimensions.column,
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Semantics(
-                      header: true,
-                      child: Text(
-                        l10n.paused,
-                        textAlign: TextAlign.center,
-                        style: AppType.value(
-                          AppDimensions.fontGiant,
-                        ).copyWith(color: p.fg),
-                      ),
-                    ),
-                    const SizedBox(height: AppDimensions.paddingXL),
-                    if (_asking)
-                      ConstrainedBox(
-                        // As tall as the Resume pill it replaces.
-                        constraints: const BoxConstraints(
-                          minHeight: AppDimensions.pillButtonHeight,
-                        ),
-                        child: Center(
-                          child: Semantics(
-                            liveRegion: true,
-                            child: Text(
+      child: HairlineSurface(
+        scrolls: true,
+        child: Align(
+          alignment: Alignment.topCenter,
+          child: SingleChildScrollView(
+            child: HairlineColumn(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  HairlineHud(
+                    caption: l10n.paused,
+                    value: '—',
+                    status: '',
+                    state: _asking
+                        ? HairlineUiState.active
+                        : HairlineUiState.idle,
+                    valueSize: 40,
+                  ),
+                  const SizedBox(height: HairlineTokens.pad),
+                  HairlineSlot(
+                    state: _asking
+                        ? HairlineUiState.active
+                        : HairlineUiState.idle,
+                    child: Center(
+                      child: _asking
+                          ? Text(
                               l10n.newGameQuestion,
                               textAlign: TextAlign.center,
-                              style: AppType.label.copyWith(
-                                color: p.accentText,
+                              style: HairlineType.label.copyWith(
+                                color: context.hairline.accentText,
+                              ),
+                            )
+                          : Focus(
+                              focusNode: _resume,
+                              child: HairlinePill(
+                                label: l10n.resume,
+                                filled: true,
+                                maxWidth: actionWidth,
+                                onTap: _close,
                               ),
                             ),
-                          ),
-                        ),
-                      )
-                    else
-                      PillButton(
-                        text: l10n.resume,
-                        type: PillButtonType.primary,
-                        focusNode: _resume,
-                        onTap: _close,
-                      ),
-                    gap,
-                    PillButton(
-                      text: _asking ? l10n.keepPlaying : l10n.newGame,
-                      focusNode: _newGame,
-                      onTap: () => _setAsking(asking: !_asking),
                     ),
-                    gap,
-                    if (_asking)
-                      PillButton(
-                        text: l10n.startOver,
-                        type: PillButtonType.primary,
-                        onTap: () => _close(PauseMenuAction.newGame),
-                      )
-                    else
-                      PillButton(
-                        text: l10n.exitGame,
-                        onTap: () => _close(PauseMenuAction.exit),
+                  ),
+                  const SizedBox(height: HairlineTokens.pad),
+                  Align(
+                    child: Focus(
+                      focusNode: _newGame,
+                      child: HairlinePill(
+                        label: _asking ? l10n.keepPlaying : l10n.newGame,
+                        maxWidth: actionWidth,
+                        onTap: () => _setAsking(asking: !_asking),
                       ),
-                  ],
-                ),
+                    ),
+                  ),
+                  const SizedBox(height: HairlineTokens.pad),
+                  Align(
+                    child: HairlinePill(
+                      label: _asking ? l10n.startOver : l10n.exitGame,
+                      filled: _asking,
+                      maxWidth: actionWidth,
+                      onTap: () => _close(
+                        _asking
+                            ? PauseMenuAction.newGame
+                            : PauseMenuAction.exit,
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
           ),

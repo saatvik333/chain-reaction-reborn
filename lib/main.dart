@@ -9,7 +9,6 @@ import 'package:chain_reaction/core/theme/providers/theme_provider.dart';
 import 'package:chain_reaction/features/game/data/repositories/game_repository_impl.dart';
 import 'package:chain_reaction/features/game/presentation/providers/game_providers.dart';
 import 'package:chain_reaction/features/settings/presentation/providers/settings_providers.dart';
-import 'package:chain_reaction/features/shop/presentation/providers/shop_provider.dart';
 import 'package:chain_reaction/l10n/generated/app_localizations.dart';
 import 'package:chain_reaction/routing/app_router.dart';
 import 'package:flutter/foundation.dart';
@@ -38,22 +37,6 @@ Future<void> main() async {
     ],
   );
 
-  // Purchases can complete while no shop screen is open, and an unowned
-  // premium theme must be reverted at startup: both providers have to exist
-  // before the first frame.
-  try {
-    container
-      ..read(iapServiceProvider)
-      ..read(themeOwnershipGuardProvider);
-  } on Object catch (error, stackTrace) {
-    log(
-      'In-app purchases unavailable',
-      name: 'main',
-      error: error,
-      stackTrace: stackTrace,
-    );
-  }
-
   runApp(
     UncontrolledProviderScope(container: container, child: const MainApp()),
   );
@@ -68,7 +51,6 @@ Future<void> _showDesktopWindow() async {
     center: true,
     backgroundColor: Colors.transparent,
     skipTaskbar: false,
-    // Native fallback; the localized title comes from `onGenerateTitle`.
     title: 'Chain Reaction Reborn',
   );
 
@@ -113,7 +95,6 @@ class _MainAppState extends ConsumerState<MainApp> with WidgetsBindingObserver {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     unawaited(_setHighRefreshRate());
-    // The view has a real size only once the first frame is laid out.
     WidgetsBinding.instance.addPostFrameCallback(
       (_) => _applyOrientationLock(),
     );
@@ -134,8 +115,6 @@ class _MainAppState extends ConsumerState<MainApp> with WidgetsBindingObserver {
         );
   }
 
-  /// Re-evaluated on every metrics change so unfolding a foldable frees the
-  /// orientation.
   @override
   void didChangeMetrics() => _applyOrientationLock();
 
@@ -168,19 +147,18 @@ class _MainAppState extends ConsumerState<MainApp> with WidgetsBindingObserver {
     try {
       await FlutterDisplayMode.setHighRefreshRate();
     } on Object catch (error) {
-      // Not every device exposes display modes.
       log('High refresh rate unavailable', name: 'main', error: error);
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final (:currentTheme, :themeMode, :isDarkMode) = ref.watch(
+    final (:currentTheme, :themeMode, :palette) = ref.watch(
       themeProvider.select(
         (s) => (
           currentTheme: s.currentTheme,
           themeMode: s.themeMode,
-          isDarkMode: s.isDarkMode,
+          palette: s.palette,
         ),
       ),
     );
@@ -197,7 +175,7 @@ class _MainAppState extends ConsumerState<MainApp> with WidgetsBindingObserver {
         GlobalCupertinoLocalizations.delegate,
       ],
       supportedLocales: const [
-        Locale('en'), // English
+        Locale('en'),
       ],
       themeMode: themeMode,
       theme: buildMaterialTheme(currentTheme, isDark: false),
@@ -205,7 +183,7 @@ class _MainAppState extends ConsumerState<MainApp> with WidgetsBindingObserver {
       builder: (context, child) {
         return AppPaletteScope(
           child: AnnotatedRegion<SystemUiOverlayStyle>(
-            value: systemOverlayStyleFor(isDark: isDarkMode),
+            value: systemOverlayStyleFor(palette),
             child: DesktopIntegrationWrapper(
               navigatorKey: router.routerDelegate.navigatorKey,
               child: child ?? const SizedBox.shrink(),

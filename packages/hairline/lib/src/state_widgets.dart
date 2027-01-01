@@ -2,7 +2,6 @@ import 'package:flutter/widgets.dart';
 
 import 'components.dart';
 import 'rules.dart';
-import 'scope.dart';
 import 'text.dart';
 import 'tokens.dart';
 
@@ -59,27 +58,43 @@ class HairlineStatus extends StatelessWidget {
   Widget build(BuildContext context) {
     assert(HairlineRules.explicitStates);
     final paint = HairlineStatePaint.of(state);
-    final p = context.hairline;
     return HairlineSlot(
       state: state,
       minHeight: HairlineTokens.touch,
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: HairlineTokens.pad / 2),
-        child: Row(
-          children: [
-            Expanded(
-              child: HairlineRowText(
-                label: label,
-                sub: message,
-                subAccent: paint.secondLineIsAlert,
-              ),
-            ),
-            if (actionLabel != null)
-              HairlinePill(
-                label: actionLabel!,
-                onTap: paint.enabled ? onAction : null,
-              ),
-          ],
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final text = HairlineRowText(
+              label: label,
+              sub: message,
+              subAccent: paint.secondLineIsAlert,
+            );
+            if (actionLabel == null) return text;
+            final pill = HairlinePill(
+              label: actionLabel!,
+              onTap: paint.enabled ? onAction : null,
+            );
+            // Stack the action under the label when the row cannot hold both.
+            final stacked = constraints.maxWidth <
+                HairlineTokens.pillMinWidth + HairlineTokens.columnMargin * 4;
+            if (stacked) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  text,
+                  const SizedBox(height: HairlineTokens.labelControlGap),
+                  Align(alignment: Alignment.centerRight, child: pill),
+                ],
+              );
+            }
+            return Row(
+              children: [
+                Expanded(child: text),
+                Flexible(child: pill),
+              ],
+            );
+          },
         ),
       ),
     );

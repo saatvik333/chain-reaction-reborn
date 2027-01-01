@@ -12,7 +12,7 @@ It covers:
 - Module boundaries and dependency flow
 - Routing and state management
 - Core game engine and AI architecture
-- Persistence and in-app purchase systems
+- Persistence
 - Rendering, input and performance strategy
 - Testing and known constraints
 
@@ -28,13 +28,12 @@ The project uses a pragmatic Feature-First Clean Architecture variant:
   - `features/game`
   - `features/home`
   - `features/settings`
-  - `features/shop`
 - Layering inside features where it is useful:
   - `domain` for rules/entities/contracts
   - `data` for persistence/store integration
   - `presentation` for widgets/providers/screens
 - Global cross-cutting modules in `core/`:
-  - constants, the design system (`design/`, section 17), theme, shared widgets, utilities, services
+  - constants, theme, utilities, services
 
 ### 2.1 Dependency direction
 
@@ -46,7 +45,6 @@ Preferred direction:
 Practical deviations:
 - Domain entities use `freezed` and import `flutter/foundation.dart` for immutable diagnostics and assertions. Domain is not strictly Flutter-free, but remains UI-framework agnostic in behavior.
 - `home` has only a presentation layer.
-- `shop` keeps its services in `data/services` and its small domain types in `domain/`.
 
 ## 3. Technology Stack
 
@@ -59,8 +57,7 @@ From `pubspec.yaml` (Dart SDK `^3.12.0`, Flutter 3.44.1 pinned in CI; `pubspec.l
 - Serialization: `json_annotation`, `json_serializable` (`build.yaml` sets `explicit_to_json: true`, so `GameState.toJson()` returns plain maps)
 - Persistence:
   - `shared_preferences` (saved game, settings)
-  - `flutter_secure_storage` (purchase ledger)
-- IAP: `in_app_purchase`, `in_app_purchase_android` (explicit consumption and Play acknowledgement results)
+- UI: `hairline` (`packages/hairline`)
 - App version: `package_info_plus`
 - External links: `url_launcher`
 - Desktop integration: `window_manager`
@@ -81,15 +78,14 @@ Startup sequence in `main()`:
 4. Build a `ProviderContainer` with overrides:
    - `sharedPreferencesProvider`
    - `gameRepositoryProvider` -> `GameRepositoryImpl(prefs)`
-5. Read `iapServiceProvider` and `themeOwnershipGuardProvider` once, before the first frame (inside a try/catch that logs). The store drops purchase updates nobody listens to, and an unowned premium theme must be reverted at startup.
-6. `runApp(UncontrolledProviderScope(container: container, child: const MainApp()))`
+5. `runApp(UncontrolledProviderScope(container: container, child: const MainApp()))`
 
 `MainApp` (a `ConsumerStatefulWidget` and `WidgetsBindingObserver`):
 - Orientation policy on mobile only, re-evaluated on every metrics change (so unfolding a foldable frees rotation): shortest side below 600 dp locks portrait up/down, otherwise unrestricted.
 - Android: requests the high refresh rate through `flutter_displaymode`.
 - Forwards OS brightness changes to `ThemeNotifier.syncPlatformBrightness`.
 - `MaterialApp.router` with `goRouterProvider`, localization delegates (`en` only), `themeMode`, `theme` and `darkTheme` from `buildMaterialTheme(currentTheme, isDark: ...)` (a flat Material theme built from the palette, so the few Material widgets left, such as text fields, match; Flutter switches light/dark with the OS in System mode), and a `builder` that wraps the navigator in `AppPaletteScope` (the interface palette and haptic tick, section 17), `AnnotatedRegion` (status bar style) and `DesktopIntegrationWrapper`.
-- `MainApp` never touches IAP, so widget tests need no IAP fakes.
+- Widget tests need no purchase fakes.
 
 ## 5. Module Map
 
@@ -99,9 +95,8 @@ Startup sequence in `main()`:
   - `app_dimensions.dart` (spacing, font sizes, tap-target, orb outline tokens, `column` (the 560 dp page column), `headerHeight`, motion durations `controlMotionMs`/`pageMotionMs`/`themeMotionMs`, `gridSizes`, `flightDurationMs`, animation timing)
   - `breakpoints.dart` (`Breakpoint` enum xs < 600, sm < 840, md < 1200, lg < 1600, xl; `breakpointForWidth`, `supportsTwoPaneLayout`, `contentMaxWidth`)
   - `constants.dart` (`AppConstants.developerUrl`, `privacyPolicyUrl` with a `PRIVACY_POLICY_URL` define)
-- `design/`: the design system (section 17): `palette`, `scope`, `pressable`, `glyphs`, `controls`, `layout`, `type`, exported by `design.dart`
 - `theme/`
-  - `app_theme.dart` (`AppTheme`, `AppThemes.all`, per-mode canvas/text and player colours, `palette(isDark:)` built from the theme's `accentRole`, `productId`/`isPremium`). Interface colours come only from `context.palette`; there is no surface, subtitle, border or danger colour any more
+  - `app_theme.dart` (`AppTheme`, `AppThemes.all`, per-mode canvas/text and player colours, `palette(isDark:)` as a `HairlinePalette`). Interface colours come from Hairline; player colours stay game content.
   - `material_theme.dart` (`buildMaterialTheme`, `systemOverlayStyleFor`)
   - `app_palette_scope.dart` (`AppPaletteScope`: feeds `themeProvider` into the design layer)
   - `providers/theme_provider.dart` (`ThemeState`, `ThemeNotifier`, `themeProvider`)
@@ -134,30 +129,21 @@ Startup sequence in `main()`:
 
 ### 5.3 Home Feature (`lib/features/home`)
 
-- One step, no header: the orb (flat and still), a `SegmentedPill` for the mode (local multiplayer / against the computer), one `GameSelector` that is Players (2 to 8) or Difficulty (the same height, so switching mode moves nothing), the grid size `GameSelector`, then the actions. `HomeNotifier`/`HomeState` hold the mode, player count, difficulty and grid size index; each mode keeps its own setting while the other is selected.
-- Actions: **Start game** pushes `NewGameArgs`. When `savedGameProvider` holds a game (read synchronously, so the first frame is final), **Continue game** is the primary pill with a dim summary line under it and Start game is outlined; without a save, Start game is the primary pill.
-- Bottom bar (`home_bottom_bar.dart`): dim `GlyphButton`s for settings, shop and info, each pushed on top of Home. There is no Themes destination.
-- Layout: one centred column on xs/sm; md and wider keep two panes (orb left, controls right). Either way the content is centred on the screen's vertical centre line (the bar's height is reserved above it), the controls are at most 400 dp wide, and the page scrolls when the window or the text size leaves too little room.
-- `info_screen.dart`: an `AppPage` of ruled rows: How to play (three paragraphs), Version (tabular value, `…` until `package_info_plus` answers), Developer, Privacy policy and Contact (link rows). A link that cannot be opened is copied to the clipboard and the row's own second line says so in `accentText` (and is announced to screen readers).
+- One Hairline instrument page: the orb, mode segmented control (local 2–8 players or vs computer), Players or Difficulty stepper, grid-size stepper, Continue, and Start. `HomeNotifier`/`HomeState` hold the mode, player count, difficulty and grid size index.
+- **Continue game** always occupies the same slot. With a save it is the primary pill and shows a summary; without a save it is disabled and the second line reads “No saved game”. **Start game** pushes `NewGameArgs`.
+- Bottom bar: Settings and Info. There is no Shop.
+- `info_screen.dart`: How to play, Version, Developer, Privacy policy, Contact, and one quiet Buy Me a Coffee link.
 
 ### 5.4 Settings Feature (`lib/features/settings`)
 
 - Settings repository contract + SharedPreferences implementation; every getter is synchronous (the store is open before the app starts).
-- `SettingsScreen` is an `AppPage`; its rows, in order:
-  - Appearance (System / Light / Dark `SegmentedPill`; the group is named once for assistive technology)
-  - haptic feedback switch (shown only where haptics exist)
-  - orb spin, orb shake, orb pulse and cell highlight switches (`SwitchRow`)
-  - the eight players: a colour dot and the name; pressing a row turns the name into a text field in the same place (Enter or leaving the field saves, Escape cancels, at most `kMaxPlayerNameLength` characters; an empty name restores the default)
-  - Reset settings (`ConfirmRow`: asks in place with Keep / Reset, then says "Settings reset" on the row; the colour theme is kept)
-  - Theme (last row): the current theme's name and every theme as a `ThemeSwatch`. Ownership comes from `ownedThemesProvider` and `debugUnlockAllThemesProvider`; a locked premium swatch opens the Shop (`pushNamed(shop)`), so back returns to Settings.
-
-### 5.5 Shop Feature (`lib/features/shop`)
-
-- `data/services/`: `iap_service.dart`, `purchase_ledger.dart`, `purchase_validation_service.dart`
-- `domain/`: `shop_products.dart` (product IDs), `entities/shop_event.dart` (`ShopEvent`, `ShopFailure`, `PurchaseFlowStatus`)
-- `presentation/`: `providers/shop_provider.dart` and `screens/purchase_screen.dart` only. The page is an `AppPage` and owns everything it shows (see 12.3): there are no shop widgets, no dialogs and no snackbars.
-  - Rows exist from the first frame: when purchases are unsupported a first text row says so; then one row per premium theme pack (decorative swatch, "<Name> theme pack", a second line with its state: Loading…, Locked, Owned, In use, Purchasing…, Pending, Unavailable, or an outcome or error in `accentText`; a compact pill at the end: the price, "Use", or nothing), the coffee row, and a Restore purchases row.
-  - Each row reserves room for its widest fixed pill label, so a row keeps its size while products load.
+- `SettingsScreen` is a Hairline page; its rows, in order:
+  - Appearance (System / Light / Dark)
+  - haptic feedback (shown only where haptics exist)
+  - orb spin, orb shake, orb pulse and cell highlight
+  - the eight players: a colour dot and the name; pressing a row turns the name into a text field in the same place (Enter or leaving the field saves, Escape cancels)
+  - Reset settings (asks in place with Keep / Reset, then says "Settings reset"; the colour theme is kept)
+  - Theme: every swatch is free and selectable.
 
 ## 6. Routing (`lib/routing`)
 
@@ -171,7 +157,6 @@ Route tree (every page except Home is a child of Home, so `go`, `push` and deep 
   - `game` -> `GameScreen(args: GameRouteArgs)`
   - `winner` -> `WinnerScreen(args: WinnerRouteArgs)`
   - `settings` -> `SettingsScreen`
-  - `shop` -> `PurchaseScreen`
   - `info` -> `InfoScreen`
 
 There is no Themes page: the theme is chosen in Settings. `/palette` is an unknown location and shows `RouteErrorScreen`.
@@ -206,8 +191,6 @@ The app uses Riverpod with both manual providers and code-generated providers (`
   - `savedGameProvider` (`Provider.autoDispose<GameState?>`, synchronous): the resumable save; `GameNotifier` invalidates it after every save and clear
   - DI providers in `game_providers.dart`: `gameRulesProvider`, `gameRepositoryProvider` (must be overridden), `aiServiceProvider`, `hapticServiceProvider`, `placeAtomUseCaseProvider`
   - `playerNamesProvider` (`PlayerNamesNotifier`, `PlayerNamesState.displayName(index, l10n)`, names trimmed and cut to `kMaxPlayerNameLength = 16`)
-- Shop (`shop_provider.dart`, all `@riverpod`):
-  - `iapServiceProvider` (keep-alive), `ownedThemesProvider` (keep-alive), `themeOwnershipGuardProvider` (keep-alive), `debugUnlockAllThemesProvider` (keep-alive), `shopProvider` (`ShopNotifier`)
 - Settings infra:
   - `sharedPreferencesProvider` (must be overridden)
   - `settingsRepositoryProvider`
@@ -356,46 +339,9 @@ Important correctness note:
 - Managed by `playerNamesProvider`; loaded synchronously at build from `SettingsRepository.getPlayerNames()` (SharedPreferences key `playerNames`, a JSON map of 1-based index to name) so a game started right after launch uses them, and saved on every change.
 - "Reset settings" (the `ConfirmRow` in Settings) clears them (`resetNames()` and `clearSettings()`).
 
-## 12. Shop and IAP Architecture
+## 12. Free content and support
 
-### 12.1 Entitlement model
-
-- Premium themes are identified by product ID (`AppTheme.productId`): `theme_earthy`, `theme_pastel`, `theme_amoled`. `kThemeProductIds` is derived from `AppThemes.all`.
-- Support tip: `support_coffee` (a consumable).
-- Owned themes are read from the on-device `PurchaseLedger` by `ownedThemesProvider`; it never waits on the network and reloads when a purchase is granted or restored.
-
-### 12.2 Services and stores
-
-- `IAPService`: one keep-alive instance (`iapServiceProvider`), created in `main()`. `start()` subscribes to the purchase stream immediately, then re-queries owned purchases; it is safe to call more than once. The query runs again every time the app resumes (`AppLifecycleListener`).
-- `PurchaseLedger` (`flutter_secure_storage`, key `theme_entitlements`): purchase key to product ID. The purchase key is the Play purchase token (the purchase ID on iOS). Bad entries are skipped; an unreadable ledger reads as empty and rebuilds from the next store sync.
-- Unsupported platforms: purchases work on Android and iOS only (web is checked first). Elsewhere the service never touches `InAppPurchase.instance` or secure storage and reports nothing owned; `ShopState.isSupported` is false and the Shop page's first row says purchases are unavailable. iOS has no store setup in this repository.
-
-### 12.3 Purchase pipeline
-
-- Store updates are handled one batch at a time, each purchase in its own try/catch; owned-purchase queries also run one at a time.
-- Granting a theme: validate -> record in the ledger -> only then complete (acknowledge) with the store. A failed validation or failed save leaves the purchase uncompleted, so the store delivers it again on a later sync (Google Play refunds purchases that are never acknowledged), and the user is told. A failed acknowledgement is only logged; the next sync retries.
-- `PurchaseValidationService`: on-device check only: local and server verification data must be non-empty.
-- Coffee: bought with auto-consume off on Android and consumed explicitly after validation, including tips the store redelivers; StoreKit auto-consumes.
-- Pending payments: Google Play's restore marks every owned purchase `restored`, including unpaid orders, so `IAPService` checks the Play purchase state and treats `pending` orders as pending (not granted). Pending products are tracked in `flowStatuses`; on Android a product is cleared once a later query no longer lists it.
-- Outcomes are `ShopEvent`s on `IAPService.events` (completed, restored, pending, cancelled, failed with a `ShopFailure`, restore completed/failed). `PurchaseScreen` subscribes itself and keeps the latest outcome per product: it appears in `accentText` on that row's second line until the row is used again (a completed theme purchase turns the row into Owned with a "Use" pill). Restore results ("Restored 2 theme packs", "Nothing to restore") appear on the Restore row. Cancellations and errors that Play reports without a product ID go to the row last bought. "Item already owned" triggers an automatic restore.
-- `ShopNotifier` (`@Riverpod(retry: _noRetry)`) holds the store products, per-product flow status and restore progress. A load failure is not retried silently: each theme pack row says so, and the Restore row offers a compact Retry in place of Restore until the shop loads. Restore stays disabled until the shop has loaded.
-
-### 12.4 Ownership guard and debug semantics
-
-- `themeOwnershipGuardProvider` (read in `main()`): once the startup sync has settled and ownership has reloaded, an active premium theme the user does not own is reverted to `AppThemes.defaultTheme` via `ThemeNotifier.setTheme`.
-- `debugUnlockAllThemesProvider` is `kDebugMode`. When true the guard is off and every theme can be selected without owning it; the buy path still goes through the store. Release builds enforce ownership.
-
-### 12.5 UX fallback for support purchase
-
-If the `support_coffee` product is unavailable, the coffee row's pill reads "Open" and opens `https://buymeacoffee.com/saatvik333`. If the launch fails, the link is copied to the clipboard and the row's second line says so.
-
-### 12.6 Known limits
-
-- No server-side receipt validation: a rooted device can forge entitlements.
-- Refunds are not revoked: without a server the app cannot detect one.
-- Android backups exclude the secure-storage files (`backup_rules.xml`, `data_extraction_rules.xml`); purchases are recovered from the store by the startup/resume re-query or **Restore purchases**.
-- Theme names (`Earthy`, `Pastel`, `Amoled`) are data in `AppTheme` and are not localized.
-- If Play refuses to open the purchase sheet because the item is already owned, the user sees "couldn't open the store" instead of the automatic restore (the plugin only returns `false`).
+Every theme is free. There is no shop, purchase, restore, or lock. Info shows one optional outbound Buy Me a Coffee link for Saatvik (`https://buymeacoffee.com/saatvik333`). If the link cannot open, the URL is copied and the row says so. Theme names (`Earthy`, `Pastel`, `Amoled`) are data in `AppTheme` and are not localized.
 
 ## 13. Platform-Specific Behavior
 
@@ -417,7 +363,7 @@ If the `support_coffee` product is unavailable, the coffee row's pill reads "Ope
 
 ### 13.3 Web
 
-- The web build runs the same code; purchases are unsupported there (see 12.2).
+- The web build runs the same code.
 - SharedPreferences falls back to in-memory storage if the browser blocks storage.
 
 ### 13.4 Build and release
@@ -440,13 +386,11 @@ Tests use hand-written fakes (no mocking packages). Current automated tests in `
 - `test/features/game/data/repositories/game_repository_impl_test.dart`: round trip, versioned envelope, unreadable saves dropped, storage errors swallowed
 - `test/features/game/presentation/`: `providers/game_notifier_test.dart` (start/resume, moves, computer, undo, pause, haptics), `providers/saved_game_provider_test.dart` (the save is there on the first synchronous read; a finished game is not offered), `widgets/atom_painter_test.dart`; fakes in `game_fakes.dart`
 - `test/screens/`: `game_screen_test.dart` (top line keeps its layout across turns, pause page, resume, game over, 320×640 at 200% text), `winner_screen_test.dart`; harness `game_test_app.dart`
-- `test/core/design/`: `palette_test.dart` (every contrast guarantee for every theme and mode), `layout_test.dart` (`SwitchRow`, `ConfirmRow`, `ThemeSwatch`, `AnimatedPaletteScope`)
-- `test/core/presentation/`: `PillButton`, `GameSelector`, `SegmentedPill`; harness `test_app.dart` (wraps the app in `AppPaletteScope`; options for reduced motion, text scale and view size)
-- `test/core/theme/`: `theme_provider_test.dart`, `app_theme_contrast_test.dart`
+- `test/core/theme/`: `theme_provider_test.dart`, `app_theme_contrast_test.dart`, `palette_test.dart`
+- `test/core/presentation/`: harness `test_app.dart` (options for reduced motion, text scale and view size)
 - `test/features/home/`: home screen (switching mode moves nothing, actions, Tab order, semantics, layout, 320×640 at 200% text), provider, orb, info screen (including the in-place link failure); router helper `home_test_router.dart`
 - `test/features/settings/`: `settings_repository_impl_test.dart`, `settings_screen_test.dart` (row order, switches, appearance, inline name editing, in-place reset, theme swatches, 320×640 at 200% text); fake in `fake_settings_repository.dart`
-- `test/features/shop/`: `data/iap_service_test.dart`, `data/purchase_ledger_test.dart`, `presentation/shop_provider_test.dart`, `presentation/shop_screens_test.dart` (rows keep their rects while loading and after, outcomes on their own row, Retry, unsupported platform); fakes in `shop_fakes.dart`
-- `test/routing/`: `app_router_test.dart` (every page a child of Home, no Themes page, redirects, reduced motion), `desktop_integration_wrapper_test.dart`; harness `test_app.dart`
+- `test/routing/`: `app_router_test.dart` (every page a child of Home, no Shop, redirects, reduced motion), `desktop_integration_wrapper_test.dart`; harness `test_app.dart`
 - `test/widget_test.dart`: the real `MainApp` on in-memory storage
 
 Shared helpers: `test/utils/test_helpers.dart` (`createTestPlayers`, `createTestState`, `boardState`/`layoutOf` text boards, `randomGame`, `resolveOneAtATime`, fixed `testStartTime`).
@@ -461,9 +405,7 @@ CI runs `flutter analyze --no-fatal-infos` and `flutter test` (with `--coverage`
   - entities rely on Flutter foundation utilities.
 - Localization scope:
   - only English (`en`) is shipped; `lib/l10n/generated/` is committed.
-- Shop behavior in debug:
-  - premium themes can be selected without owning them (`kDebugMode`); release builds enforce ownership.
-- Purchases are Android-only and validated on-device only (section 12.6).
+- Every theme is free on every platform.
 
 ## 16. How to Extend Safely
 
@@ -481,34 +423,21 @@ Recommended extension patterns:
 - New route/screen:
   1. Add the path and name to `AppRoutes` and `AppRouteNames`
   2. Register a child `GoRoute` of Home in `app_router.dart` (add a `redirect` and a typed args class in `route_args.dart` if it needs an `extra`)
-  3. Build the page from the design layer (`AppPage` with `SettingRow`s, section 17) and navigate using named routes (`pushNamed`/`goNamed`)
-- New premium theme:
-  1. Add an `AppTheme` with a `productId` and an `accentRole` to `AppThemes` (and to `AppThemes.all`)
-  2. Create the product with the same ID in Play Console; `kThemeProductIds` follows `AppThemes.all`. Its swatch in Settings and its row in the Shop appear on their own, and `palette_test.dart` checks its contrast.
+  3. Build the page from Hairline (`HairlinePage`, section 17) and navigate using named routes (`pushNamed`/`goNamed`)
+- New theme:
+  1. Add an `AppTheme` with an `accentRole` to `AppThemes` (and to `AppThemes.all`). Its Settings swatch appears on its own, and `palette_test.dart` checks its contrast.
 - Changing `@riverpod`, `@freezed` or `@JsonSerializable` code: run `dart run build_runner build --delete-conflicting-outputs` and commit the regenerated files in the same change. Bump `GameRepositoryImpl.schemaVersion` when `GameState`'s JSON changes incompatibly.
 
-## 17. Design system (`lib/core/design`)
+## 17. Design system (`packages/hairline`)
 
-The interface follows the app's own calm, hairline system, inspired by the owner's Hairline system (Level, Tuner) but with this game's own sizes, type and controls. Its rules:
+Every screen uses Hairline 0.1.0. `AppPaletteScope` wraps the navigator in `HairlineAnimatedScope`. Game palettes are derived with `deriveHairlinePalette`.
 
-- **Flat colour.** No shadows, elevation, gradients, cards or tinted panels; a surface is the canvas colour. Board cells keep their ownership tint (game content).
-- **Hairlines.** Structure is 1 dp rules in `palette.line` between rows and the outlines of controls. No section headers.
-- **One accent.** `palette.accent` marks only what is on, chosen or live (selected segment, switch on, the single primary pill); `accentStroke` is the focus ring and the selected swatch ring; `accentText` is a question or an error. Player colours appear only as game content. There is no red "danger" colour: a destructive answer is the filled primary pill.
-- **Circles and pills.** Stadiums and circles only; the press wash and focus ring follow the control's shape.
-- **One centred column.** Secondary pages are `AppPage` (header + a centred column ≤ `AppDimensions.column`, rows ruled by hairlines).
-- **Calm motion.** Pages and themes cross-fade (`AnimatedPaletteScope` mixes every token); controls approach their value with `ApproachCurve`, never overshooting. No entrance or press-scale animation; decorative motion stays on the board. `context.motion(ms)` is zero under reduced motion.
-- **Nothing shifts.** The first frame already has its data (settings and the saved game are read synchronously); controls whose text changes reserve room for their largest content instead of shrinking it (`GameSelector` lays out every option invisibly and sizes to the tallest; shop rows keep room for their widest fixed pill label; numbers use tabular figures); text still follows the system scale and wraps; async content renders its final rows at once with a text state; outcomes appear in place on the row they concern.
-- **Fewest elements.** No dialogs (destructive actions ask in place: `ConfirmRow`, or the same pattern on the pause page; the pause menu is a `CanvasPageRoute` page; only the desktop menu bar's platform About dialog remains), no snackbars (outcomes appear on the row they concern), no tooltips, no spinners where words say it.
-- **Access.** Every control is a `Pressable` (or built on it) with a name, role (button, switch, radio, link) and state; no tooltips. Tap targets are at least 48 dp, and pages keep working at 200% text (rows wrap, `SegmentedPill` stacks).
-- **Type.** `AppType` roles on the platform font (no font download, so no reflow after first paint): Light for the one large value a page shows, Regular for everything else; captions are spaced capitals.
-
-Pieces:
-
-- `palette.dart`: `Palette` (`bg`, `fg`, `dim`, `line`, `accent`, `onAccent` + derived `accentText` 4.5:1 on bg and on the accent wash, `onAccentText` 4.5:1 on accent, `accentStroke` 3:1), `Palette.derive` (dim and line from fg/bg), `contrasted()` for the system high-contrast setting (text 7:1, lines 3:1), `lerp` for cross-fades. `AppTheme.palette(isDark:)` builds one per theme and mode from its `accentRole` (Default: fg, Earthy: yellow, Pastel: blue, Amoled: aqua). `test/core/design/palette_test.dart` checks every guarantee for every theme and mode.
-- `scope.dart`: `PaletteScope` / `AnimatedPaletteScope`, `context.palette`, `context.feedback` (one haptic tick per activation, through `HapticFeedback`, only when the haptics setting is on), `context.motion`, `ApproachCurve`. `AppPaletteScope` (`lib/core/theme/app_palette_scope.dart`) wires it to `themeProvider`; `MainApp` and widget-test harnesses wrap their navigator in it.
-- `pressable.dart`: `Pressable`, the one target primitive: press wash, keyboard focus ring, activation feedback, and one semantics node (button, switch, radio or link) named by its words. Shapes: `pill`, `circle`, `box`.
-- `glyphs.dart`: thin line glyphs (`Glyph`) drawn in code so they share one stroke.
-- `controls.dart`: `GlyphButton` (48 dp circle), `ToggleSwitch`, `RadioMark`, `ThemeSwatch` (a theme's canvas holding three orbs in its player colours; locked ones show a lock).
-- `layout.dart`: `AppHeader`, `AppPage` (header + scrolling column), `SettingRow` (at least 64 dp: label, second line, leading, trailing, `below`), `SwitchRow`, `ConfirmRow` (asks in place: the second line becomes the question and Keep / confirm answers appear under it), `CanvasPageRoute` (a cross-fading full-screen page on the canvas colour: the pause menu), `ruled`.
-- `type.dart`: `AppType` roles (`title`, `label`, `sub`, `control`, `caption` with `AppType.caps()`, `body`, `value(size)`), tabular figures for numbers.
-- Restyled shared widgets in `lib/core/presentation/widgets/`: `PillButton` (primary filled accent / secondary outlined, `compact`), `GameSelector` (caption + Light value between chevrons, fixed height), `SegmentedPill` (hairline capsule with a gliding accent thumb; stacks with a radio per option when labels don't fit).
+- **Flat colour.** Surfaces are the canvas colour. Board cells keep their ownership tint as game content.
+- **Hairlines.** Structure is 1 dp rules. No cards or shadows.
+- **One accent.** Accent marks what is on, chosen, or live. Player colours appear only on the board.
+- **Circles and pills.** Hairline pills, steppers, segmented controls, toggles, and swatches.
+- **One centred column.** Home is a `HairlineInstrumentPage`. Settings and Info are `HairlinePage`s. Game and pause use `HairlineSurface` and `HairlineHud`.
+- **Calm motion.** Pages and themes cross-fade. Reduced motion skips animation.
+- **Nothing shifts.** Continue, HUD slots, and in-place questions keep reserved space. UI states are explicit (`HairlineUiState`).
+- **Fewest elements.** Questions appear in place. No snackbars, ads, or purchase chrome.
+- **Fully free.** Every theme swatch is selectable. The only support control is the optional Buy Me a Coffee link on Info.

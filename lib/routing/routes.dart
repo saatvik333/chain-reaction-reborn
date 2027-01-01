@@ -7,7 +7,6 @@ class AppRoutes {
   static const String game = 'game';
   static const String winner = 'winner';
   static const String settings = 'settings';
-  static const String shop = 'shop';
   static const String info = 'info';
 }
 
@@ -17,6 +16,5 @@ class AppRouteNames {
   static const String game = 'game';
   static const String winner = 'winner';
   static const String settings = 'settings';
-  static const String shop = 'shop';
   static const String info = 'info';
 }

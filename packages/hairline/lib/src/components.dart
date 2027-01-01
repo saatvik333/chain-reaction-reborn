@@ -98,45 +98,53 @@ class HairlinePill extends StatelessWidget {
     }
 
     final enabled = onTap != null;
-    final child = SizedBox(
-      width: w,
-      height: h < HairlineTokens.touch ? HairlineTokens.touch : h,
-      child: Center(
-        child: Container(
-          width: w,
-          height: h,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: filled ? (enabled ? p.accent : p.line) : null,
-            borderRadius: BorderRadius.circular(h / 2),
-            border: filled
-                ? null
-                : Border.all(
-                    color: enabled
-                        ? p.dim.withValues(
-                            alpha: HairlineTokens.outlinedPillDimAlpha,
-                          )
-                        : p.line,
-                  ),
-          ),
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          child: HairlineFitText(
-            label,
-            maxWidth: w - 24,
-            style: style.copyWith(
-              color: filled
-                  ? (enabled ? p.onAccentText : p.dim)
-                  : (enabled ? p.fg : p.dim),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        var width = w;
+        if (constraints.maxWidth.isFinite && width > constraints.maxWidth) {
+          width = constraints.maxWidth;
+        }
+        final child = SizedBox(
+          width: width,
+          height: h < HairlineTokens.touch ? HairlineTokens.touch : h,
+          child: Center(
+            child: Container(
+              width: width,
+              height: h,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: filled ? (enabled ? p.accent : p.line) : null,
+                borderRadius: BorderRadius.circular(h / 2),
+                border: filled
+                    ? null
+                    : Border.all(
+                        color: enabled
+                            ? p.dim.withValues(
+                                alpha: HairlineTokens.outlinedPillDimAlpha,
+                              )
+                            : p.line,
+                      ),
+              ),
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: HairlineFitText(
+                label,
+                maxWidth: width > 24 ? width - 24 : 0,
+                style: style.copyWith(
+                  color: filled
+                      ? (enabled ? p.onAccentText : p.dim)
+                      : (enabled ? p.fg : p.dim),
+                ),
+              ),
             ),
           ),
-        ),
-      ),
-    );
+        );
 
-    return HairlinePressable(
-      onTap: onTap,
-      label: label,
-      child: child,
+        return HairlinePressable(
+          onTap: onTap,
+          label: label,
+          child: child,
+        );
+      },
     );
   }
 }
@@ -356,36 +364,44 @@ class _HairlineStepperState extends State<HairlineStepper> {
       );
     }
 
-    return SizedBox(
-      width: w,
-      height: h < HairlineTokens.touch ? HairlineTokens.touch : h,
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          Positioned.fill(
-            child: CustomPaint(painter: _SegmentTrackPainter(color: p.line, height: h)),
-          ),
-          HairlineFitText(
-            widget.value,
-            maxWidth: w - 2 * end,
-            style: style,
-          ),
-          Row(
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final maxW = constraints.maxWidth;
+        if (maxW.isFinite && w > maxW) w = maxW;
+        return SizedBox(
+          width: w,
+          height: h < HairlineTokens.touch ? HairlineTokens.touch : h,
+          child: Stack(
+            alignment: Alignment.center,
             children: [
-              chevron(
-                dir: -1,
-                onTap: widget.onDecrease,
-                label: widget.decreaseLabel ?? '${widget.value}. Decrease',
+              Positioned.fill(
+                child: CustomPaint(
+                  painter: _SegmentTrackPainter(color: p.line, height: h),
+                ),
               ),
-              chevron(
-                dir: 1,
-                onTap: widget.onIncrease,
-                label: widget.increaseLabel ?? '${widget.value}. Increase',
+              HairlineFitText(
+                widget.value,
+                maxWidth: w > 2 * end ? w - 2 * end : 0,
+                style: style,
+              ),
+              Row(
+                children: [
+                  chevron(
+                    dir: -1,
+                    onTap: widget.onDecrease,
+                    label: widget.decreaseLabel ?? '${widget.value}. Decrease',
+                  ),
+                  chevron(
+                    dir: 1,
+                    onTap: widget.onIncrease,
+                    label: widget.increaseLabel ?? '${widget.value}. Increase',
+                  ),
+                ],
               ),
             ],
           ),
-        ],
-      ),
+        );
+      },
     );
   }
 }
@@ -609,9 +625,8 @@ class HairlineCaption extends StatelessWidget {
   Widget build(BuildContext context) {
     final size = context.hairlineSp(HairlineTokens.CAPTION);
     final floor = HairlineTokens.captionFloor;
-    return Text(
+    return HairlineFitText(
       text,
-      textAlign: TextAlign.center,
       style: HairlineType.caption.copyWith(
         fontSize: size < floor ? floor : size,
         color: context.hairline.dim,

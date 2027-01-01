@@ -51,9 +51,6 @@
       }
     }
   },
-  "shopTitle": "Shop",
-  "restorePurchasesText": "Bought theme packs before, or on another device? Restore them here.",
-  "restorePurchasesButton": "Restore purchases",
   "infoTitle": "Info",
   "howToPlayHeader": "How to play",
   "versionLabel": "Version",
@@ -99,6 +96,8 @@
   "vsComputer": "Vs computer",
   "next": "Next",
   "continueGame": "Continue game",
+  "noSavedGame": "No saved game",
+  "coffeeSupport": "Optional support for Saatvik",
   "difficultyLabel": "Difficulty",
   "computerPlayer": "Computer",
   "difficultyEasy": "Easy",
@@ -174,49 +173,9 @@
     }
   },
   "editPlayerNameHint": "Edit name",
-  "ownedLabel": "Owned",
-  "buyCoffee": "Buy me a coffee",
-  "supportDeveloper": "A one-off tip to support development",
+  "buyCoffee": "Buy Me a Coffee",
   "openLabel": "Open",
-  "restoringPurchases": "Restoring…",
-  "lockedThemeLabel": "{themeName}, locked theme",
   "themeLabel": "{themeName} theme",
-  "themePackTitle": "{themeName} theme pack",
-  "buy": "Buy",
-  "purchasesUnsupported": "Purchases are available in the Android app.",
-  "shopLoading": "Loading…",
-  "shopLoadFailed": "Couldn't load the shop. Check your connection and try again.",
-  "shopRetry": "Retry",
-  "shopItemLoadFailed": "Couldn't load",
-  "themePackLocked": "Locked",
-  "themeInUse": "In use",
-  "useTheme": "Use",
-  "restoreButton": "Restore",
-  "productUnavailableLabel": "Unavailable",
-  "purchasingLabel": "Purchasing…",
-  "purchasePendingLabel": "Pending",
-  "themeUnlocked": "{themeName} theme pack unlocked",
-  "coffeeThanks": "Thanks for the coffee!",
-  "purchasePending": "Payment pending. Your purchase unlocks once the payment clears.",
-  "purchaseCancelled": "Purchase cancelled",
-  "purchaseFailedAlreadyOwned": "You already own this. Restoring your purchases…",
-  "purchaseFailedNetwork": "Couldn't reach the store. Check your connection and try again.",
-  "purchaseFailedStoreUnavailable": "The store isn't available on this device.",
-  "purchaseFailedProductUnavailable": "This item isn't available right now.",
-  "purchaseFailedVerification": "This purchase couldn't be verified, so it wasn't completed.",
-  "purchaseFailedNotSaved": "Couldn't save this purchase on your device. It will be restored the next time you open the app.",
-  "purchaseFailedNotStarted": "Couldn't open the store. Try again.",
-  "purchaseFailedUnknown": "The purchase didn't go through. Try again.",
-  "restoreCompleted": "{count, plural, =0{Nothing to restore} =1{Restored 1 theme pack} other{Restored {count} theme packs}}",
-  "@restoreCompleted": {
-    "description": "Result of a restore the user asked for: how many theme packs the store confirmed.",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "restoreFailed": "Couldn't restore purchases. Check your connection and try again.",
   "routeErrorTitle": "Page not found",
   "routeErrorMessage": "This page doesn't exist or can no longer be opened."
 }

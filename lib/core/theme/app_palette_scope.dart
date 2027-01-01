@@ -1,16 +1,16 @@
 import 'dart:async';
 
-import 'package:chain_reaction/core/design/design.dart';
 import 'package:chain_reaction/core/theme/providers/theme_provider.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:hairline/hairline.dart';
 
-/// Provides the current theme's palette (cross-fading on change) and the
+/// Provides the current Hairline palette (cross-fading on change) and the
 /// haptic tick for interface controls, honouring the haptics setting.
 ///
-/// `MainApp` wraps its navigator in it; widget tests wrap their app in it the
-/// same way (`MaterialApp(builder: (_, child) => AppPaletteScope(child: child!))`).
+/// `MainApp` wraps its navigator in it; widget tests wrap their app the same
+/// way.
 class AppPaletteScope extends ConsumerWidget {
   const AppPaletteScope({required this.child, super.key});
 
@@ -21,19 +21,14 @@ class AppPaletteScope extends ConsumerWidget {
     final (:palette, :hapticOn) = ref.watch(
       themeProvider.select((s) => (palette: s.palette, hapticOn: s.isHapticOn)),
     );
-    return AnimatedPaletteScope(
+    return HairlineAnimatedScope(
       palette: palette,
-      onFeedback: hapticOn ? _tick : null,
+      onHaptic: hapticOn ? _tick : null,
       child: child,
     );
   }
 
-  /// The platform's own feedback, which also honours the system
-  /// touch-feedback setting.
-  static void _tick(UiFeedback kind) {
-    unawaited(switch (kind) {
-      UiFeedback.tap => HapticFeedback.selectionClick(),
-      UiFeedback.toggle => HapticFeedback.lightImpact(),
-    });
+  static void _tick() {
+    unawaited(HapticFeedback.selectionClick());
   }
 }
