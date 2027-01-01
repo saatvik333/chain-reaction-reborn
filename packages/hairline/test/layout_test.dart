@@ -188,6 +188,35 @@ void main() {
     await gesture.up();
   });
 
+  testWidgets('a swatch wash stays on the disc, not the larger hit box', (
+    tester,
+  ) async {
+    final key = GlobalKey();
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: key,
+        child: _host(
+          HairlineSwatch(
+            theme: HairlinePalettes.celeste,
+            selected: false,
+            onTap: () {},
+            label: 'Celeste theme',
+          ),
+        ),
+      ),
+    );
+    final hit = tester.getRect(find.byType(HairlineSwatch));
+    final outside = Offset(hit.left + 2, hit.center.dy);
+    final idleOutside = await _pixel(tester, key, outside);
+    final idleCentre = await _pixel(tester, key, hit.center);
+    final gesture = await tester.startGesture(hit.center);
+    await tester.pump();
+    expect(await _pixel(tester, key, outside), idleOutside);
+    expect(await _pixel(tester, key, hit.center), isNot(idleCentre));
+    await gesture.up();
+    await tester.pump();
+  });
+
   testWidgets('a stepper chevron wash stays inside the capsule', (
     tester,
   ) async {

@@ -94,7 +94,7 @@ void main() {
     );
     expect(
       themeLabelBefore.top - resetBefore.bottom,
-      lessThan(HairlineTokens.touch),
+      greaterThan(HairlineTokens.pad),
     );
     final playerBefore = tester.getRect(find.text('Player 8'));
     await tester.tap(reset);
@@ -144,6 +144,53 @@ void main() {
     expect(find.byType(TextField), findsOneWidget);
     expect(tester.getRect(find.text('Player 1')), player1);
     expect(tester.getRect(find.text('Player 3')), player3);
+  });
+
+  testWidgets('section titles sit with their content, and sections separate', (
+    tester,
+  ) async {
+    await pumpSettings(tester);
+    final appearance = tester.getRect(find.text('Appearance'));
+    final tabs = tester.getRect(find.byType(HairlineTabs));
+    final highlight = tester.getRect(find.text('Cell highlight'));
+    final names = tester.getRect(find.text('Player names'));
+    final player1 = tester.getRect(find.text('Player 1'));
+    await tester.ensureVisible(find.text('Theme'));
+    final reset = tester.getRect(find.text('Reset settings'));
+    final theme = tester.getRect(find.text('Theme'));
+    final swatch = tester.getRect(find.byType(HairlineSwatch).first);
+
+    expect(
+      tabs.top - appearance.bottom,
+      lessThanOrEqualTo(HairlineTokens.labelControlGap + HairlineTokens.gap),
+    );
+    expect(
+      player1.top - names.bottom,
+      lessThanOrEqualTo(HairlineTokens.labelControlGap + HairlineTokens.touch),
+    );
+    expect(
+      names.top - highlight.bottom,
+      greaterThan(player1.top - names.bottom),
+    );
+    expect(theme.top - reset.bottom, greaterThan(HairlineTokens.pad));
+    expect(
+      swatch.top - theme.bottom,
+      greaterThanOrEqualTo(HairlineTokens.swatchAbove - 1),
+    );
+    expect(
+      find.ancestor(
+        of: find.text('Player names'),
+        matching: find.byType(HairlinePressable),
+      ),
+      findsNothing,
+    );
+    expect(
+      find.ancestor(
+        of: find.text('Appearance'),
+        matching: find.byType(HairlinePressable),
+      ),
+      findsNothing,
+    );
   });
 
   testWidgets('320×640 with 200% text does not overflow', (tester) async {

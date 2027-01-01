@@ -618,8 +618,9 @@ class HairlineSwatch extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = context.hairline;
     final d = radius * 2;
+    final hit = d + 16 < HairlineTokens.touch ? HairlineTokens.touch : d + 16;
     return SizedBox.square(
-      dimension: d + 16 < HairlineTokens.touch ? HairlineTokens.touch : d + 16,
+      dimension: hit,
       child: HairlinePressable(
         shape: HairlineHitShape.circle,
         onTap: onTap,
@@ -627,6 +628,7 @@ class HairlineSwatch extends StatelessWidget {
         role: HairlineRole.radio,
         inGroup: true,
         checked: selected,
+        visualPadding: EdgeInsets.all((hit - d) / 2),
         child: Center(
           child: CustomPaint(
             size: Size.square(d),
