@@ -60,13 +60,11 @@ GameState savedComputerGame(AIDifficulty difficulty) {
 }
 
 void main() {
-  testWidgets('Continue is always on screen and disabled without a save', (
-    tester,
-  ) async {
+  testWidgets('without a save, Continue is not shown', (tester) async {
     await pumpHome(tester);
-    expect(pill('Continue game'), findsOneWidget);
-    expect(find.text('No saved game'), findsOneWidget);
-    expect(tester.widget<HairlinePill>(pill('Continue game')).onTap, isNull);
+    expect(find.text('Continue game'), findsNothing);
+    expect(find.text('No saved game'), findsNothing);
+    expect(tester.widget<HairlinePill>(pill('Start game')).filled, isTrue);
   });
 
   testWidgets('with a save, Continue is available with its summary', (
@@ -74,6 +72,8 @@ void main() {
   ) async {
     await pumpHome(tester, savedGame: savedLocalGame());
     expect(tester.widget<HairlinePill>(pill('Continue game')).onTap, isNotNull);
+    expect(tester.widget<HairlinePill>(pill('Continue game')).filled, isTrue);
+    expect(tester.widget<HairlinePill>(pill('Start game')).filled, isFalse);
     expect(find.text('2 players · Medium grid'), findsOneWidget);
   });
 

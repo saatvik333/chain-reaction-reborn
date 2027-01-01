@@ -30,7 +30,7 @@ Place orbs, trigger chain reactions, capture enemy cells, and eliminate all oppo
   - A game ends the moment one player owns every orb on the board (never during the opening round)
 - **Continue game**
   - The game in progress is saved after every turn; leaving a game keeps the save
-  - Home always shows **Continue game**: enabled with a summary when a save exists, disabled with “No saved game” when there is none. The save is deleted when the game ends or cannot be read
+  - Home offers **Continue game** only when a save exists. The save is deleted when the game ends or cannot be read
 - **Real pause**
   - The in-game menu freezes the computer player and any running explosion until you resume
   - **New game** from the menu asks for confirmation, because it discards the current game

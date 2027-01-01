@@ -238,9 +238,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get continueGame => 'Continue game';
 
   @override
-  String get noSavedGame => 'No saved game';
-
-  @override
   String get coffeeSupport => 'Optional support for Saatvik';
 
   @override

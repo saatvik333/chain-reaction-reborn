@@ -130,7 +130,7 @@ Startup sequence in `main()`:
 ### 5.3 Home Feature (`lib/features/home`)
 
 - One Hairline instrument page: the orb, mode segmented control (local 2–8 players or vs computer), Players or Difficulty stepper, grid-size stepper, Continue, and Start. `HomeNotifier`/`HomeState` hold the mode, player count, difficulty and grid size index.
-- **Continue game** always occupies the same slot. With a save it is the primary pill and shows a summary; without a save it is disabled and the second line reads “No saved game”. **Start game** pushes `NewGameArgs`.
+- **Continue game** appears only when `savedGameProvider` holds a save: it is the primary pill with a summary under it, and Start is outlined. Without a save, Continue is absent and Start is primary. **Start game** pushes `NewGameArgs`.
 - Bottom bar: Settings and Info. There is no Shop.
 - `info_screen.dart`: How to play, Version, Developer, Privacy policy, Contact, and one quiet Buy Me a Coffee link.
 

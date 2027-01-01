@@ -532,12 +532,6 @@ abstract class AppLocalizations {
   /// **'Continue game'**
   String get continueGame;
 
-  /// No description provided for @noSavedGame.
-  ///
-  /// In en, this message translates to:
-  /// **'No saved game'**
-  String get noSavedGame;
-
   /// No description provided for @coffeeSupport.
   ///
   /// In en, this message translates to:

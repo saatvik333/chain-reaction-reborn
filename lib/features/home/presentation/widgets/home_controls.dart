@@ -14,9 +14,8 @@ import 'package:hairline/hairline.dart';
 
 /// Everything Home asks before a game, in one column.
 ///
-/// Continue always occupies the same slot: disabled when there is no save,
-/// primary when a save exists. Switching mode swaps the stepper value, not
-/// the layout.
+/// Continue appears only when a saved game exists. Switching mode swaps the
+/// stepper value, not the layout.
 class HomeControls extends ConsumerWidget {
   const HomeControls({super.key});
 
@@ -101,38 +100,29 @@ class HomeControls extends ConsumerWidget {
             increaseLabel: l10n.nextGridSize,
           ),
         ),
-        const SizedBox(height: HairlineTokens.pad),
-        HairlineSlot(
-          state: hasSave ? HairlineUiState.idle : HairlineUiState.empty,
-          minHeight:
-              HairlineTokens.touch +
-              HairlineTokens.sub * HairlineTokens.subLineHeight +
-              HairlineTokens.subGap,
-          child: Column(
-            children: [
-              HairlinePill(
-                label: l10n.continueGame,
-                filled: hasSave,
-                onTap: hasSave
-                    ? () => unawaited(
-                        context.pushNamed(
-                          AppRouteNames.game,
-                          extra: const ResumeGameArgs(),
-                        ),
-                      )
-                    : null,
-              ),
-              const SizedBox(height: HairlineTokens.subGap),
-              HairlineFitText(
-                summary ?? l10n.noSavedGame,
-                style: HairlineType.sub.copyWith(
-                  fontSize: context.hairlineSp(HairlineTokens.sub),
-                  color: context.hairline.dim,
+        if (hasSave) ...[
+          const SizedBox(height: HairlineTokens.pad),
+          Align(
+            child: HairlinePill(
+              label: l10n.continueGame,
+              filled: true,
+              onTap: () => unawaited(
+                context.pushNamed(
+                  AppRouteNames.game,
+                  extra: const ResumeGameArgs(),
                 ),
               ),
-            ],
+            ),
           ),
-        ),
+          const SizedBox(height: HairlineTokens.subGap),
+          HairlineFitText(
+            summary,
+            style: HairlineType.sub.copyWith(
+              fontSize: context.hairlineSp(HairlineTokens.sub),
+              color: context.hairline.dim,
+            ),
+          ),
+        ],
         const SizedBox(height: HairlineTokens.pad),
         Align(
           child: HairlinePill(
