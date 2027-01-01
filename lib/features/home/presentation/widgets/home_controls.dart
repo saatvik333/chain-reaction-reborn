@@ -131,16 +131,19 @@ class HomeControls extends ConsumerWidget {
               ),
             ),
           ),
-          const SizedBox(height: HairlineTokens.subGap),
-          Text(
-            summary,
-            textAlign: TextAlign.center,
-            style: HairlineType.sub.copyWith(
-              fontSize: context.hairlineSp(HairlineTokens.sub),
-              color: context.hairline.dim,
+          const SizedBox(height: HairlineTokens.gap),
+          HairlineSlot(
+            minHeight: HairlineTokens.sub * HairlineTokens.subLineHeight,
+            child: Text(
+              summary,
+              textAlign: TextAlign.center,
+              style: HairlineType.sub.copyWith(
+                fontSize: context.hairlineSp(HairlineTokens.sub),
+                color: context.hairline.dim,
+              ),
             ),
           ),
-          const SizedBox(height: HairlineTokens.gap),
+          const SizedBox(height: HairlineTokens.pad),
         ],
         _PlayPill(
           label: l10n.startGame,

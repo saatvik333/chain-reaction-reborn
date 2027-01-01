@@ -42,7 +42,9 @@ class _HomeLobby extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   identity,
-                  const SizedBox(height: HairlineTokens.pad),
+                  const SizedBox(
+                    height: HairlineTokens.pad + HairlineTokens.gap,
+                  ),
                   const HomeControls(),
                   const SizedBox(height: HairlineTokens.pad),
                 ],
@@ -52,15 +54,10 @@ class _HomeLobby extends StatelessWidget {
         }
         return Column(
           children: [
-            Expanded(
-              child: Align(
-                alignment: Alignment.bottomCenter,
-                child: identity,
-              ),
-            ),
-            const SizedBox(height: HairlineTokens.pad),
+            Expanded(child: Center(child: identity)),
+            const SizedBox(height: HairlineTokens.pad + HairlineTokens.gap),
             setup,
-            const SizedBox(height: HairlineTokens.pad),
+            const SizedBox(height: HairlineTokens.bottomBarAboveInset),
           ],
         );
       },

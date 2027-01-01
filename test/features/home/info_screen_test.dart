@@ -48,8 +48,10 @@ void main() {
     await pumpInfo(tester);
     expect(find.byType(HairlinePage), findsOneWidget);
     expect(find.text('How to play'), findsOneWidget);
+    expect(find.text('1'), findsOneWidget);
     expect(find.text('9.8.7'), findsOneWidget);
     expect(find.text('Buy Me a Coffee'), findsOneWidget);
+    expect(find.text('Open'), findsNWidgets(4));
     expect(find.text('Shop'), findsNothing);
     expect(find.textContaining('tip'), findsNothing);
   });
@@ -104,11 +106,11 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
-    for (final text in ['How', 'Buy Me a Coffee']) {
+    for (final text in ['How', 'Coffee']) {
       final finder = find.textContaining(text);
-      expect(finder, findsWidgets, reason: text);
       await tester.ensureVisible(finder.first);
       await tester.pump();
+      expect(finder, findsWidgets, reason: text);
       final rect = tester.getRect(finder.first);
       expect(rect.left, greaterThanOrEqualTo(0), reason: text);
       expect(rect.right, lessThanOrEqualTo(320), reason: text);
@@ -118,6 +120,10 @@ void main() {
     final open = tester.getRect(find.text('Open').last);
     expect(open.left, greaterThanOrEqualTo(0));
     expect(open.right, lessThanOrEqualTo(320));
+    expect(
+      tester.getSize(find.widgetWithText(HairlinePill, 'Open').last).width,
+      greaterThan(200),
+    );
     expect(tester.takeException(), isNull);
   });
 }

@@ -9,7 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hairline/hairline.dart';
 
-/// Appearance, feedback, player names, reset, and free theme swatches.
+/// Play options for a match: appearance, feel, names, reset, then theme.
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
 
@@ -31,6 +31,16 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final selected = AppThemes.all.indexWhere(
       (t) => t.name == theme.currentTheme.name,
     );
+    const resetSlot =
+        HairlineTokens.touch +
+        HairlineTokens.subGap +
+        HairlineTokens.sub * HairlineTokens.subLineHeight * 3 +
+        HairlineTokens.labelControlGap +
+        HairlineTokens.touch +
+        HairlineTokens.pad +
+        HairlineTokens.touch +
+        HairlineTokens.pad * 2 +
+        HairlineTokens.touch;
 
     return HairlinePage(
       title: l10n.settingsTitle,
@@ -41,7 +51,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       },
       child: SingleChildScrollView(
         padding: const EdgeInsets.only(
-          top: HairlineTokens.settingsListStart,
+          top: HairlineTokens.pad,
           bottom: HairlineTokens.settingsListEnd,
         ),
         child: HairlineColumn(
@@ -106,7 +116,18 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       name: names.displayName(i + 1, l10n),
                       color: color,
                     ),
-                  _resetRow(l10n, notifier),
+                  SizedBox(
+                    height:
+                        resetSlot * MediaQuery.textScalerOf(context).scale(1),
+                    child: HairlineState(
+                      state: _askingReset
+                          ? HairlineUiState.active
+                          : _resetDone
+                          ? HairlineUiState.selected
+                          : HairlineUiState.idle,
+                      child: _resetBlock(l10n, notifier),
+                    ),
+                  ),
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
@@ -180,7 +201,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     );
   }
 
-  Widget _resetRow(AppLocalizations l10n, ThemeNotifier notifier) {
+  Widget _resetBlock(AppLocalizations l10n, ThemeNotifier notifier) {
     if (_askingReset) {
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: HairlineTokens.pad),
@@ -198,52 +219,71 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               ),
             ),
             const SizedBox(height: HairlineTokens.labelControlGap),
-            Align(
-              alignment: Alignment.centerRight,
-              child: Wrap(
-                spacing: HairlineTokens.gap,
-                runSpacing: HairlineTokens.gap,
-                alignment: WrapAlignment.end,
-                children: [
-                  HairlinePill(
-                    label: l10n.keepSettings,
-                    onTap: () => setState(() => _askingReset = false),
-                  ),
-                  HairlinePill(
-                    label: l10n.resetSettingsConfirm,
-                    filled: true,
-                    onTap: () async {
-                      ref.read(playerNamesProvider.notifier).resetNames();
-                      await notifier.resetSettings();
-                      if (!mounted) return;
-                      setState(() {
-                        _askingReset = false;
-                        _resetDone = true;
-                      });
-                    },
-                  ),
-                ],
-              ),
+            _widePill(
+              label: l10n.keepSettings,
+              onTap: () => setState(() => _askingReset = false),
+            ),
+            const SizedBox(height: HairlineTokens.pad),
+            _widePill(
+              label: l10n.resetSettingsConfirm,
+              filled: true,
+              onTap: () async {
+                ref.read(playerNamesProvider.notifier).resetNames();
+                await notifier.resetSettings();
+                if (!mounted) return;
+                setState(() {
+                  _askingReset = false;
+                  _resetDone = true;
+                });
+              },
             ),
           ],
         ),
       );
     }
-    return HairlineStatus(
-      label: l10n.resetSettings,
-      state: _resetDone ? HairlineUiState.selected : HairlineUiState.idle,
-      message: _resetDone ? l10n.settingsResetDone : null,
-      actionLabel: l10n.resetSettingsConfirm,
-      onAction: () => setState(() {
-        _askingReset = true;
-        _resetDone = false;
-      }),
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: HairlineTokens.pad),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          HairlineStatus(
+            label: l10n.resetSettings,
+            state: _resetDone ? HairlineUiState.selected : HairlineUiState.idle,
+            message: _resetDone ? l10n.settingsResetDone : null,
+          ),
+          const Spacer(),
+          _widePill(
+            label: l10n.resetSettingsConfirm,
+            onTap: () => setState(() {
+              _askingReset = true;
+              _resetDone = false;
+            }),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _widePill({
+    required String label,
+    required VoidCallback onTap,
+    bool filled = false,
+  }) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        return HairlinePill(
+          label: label,
+          filled: filled,
+          maxWidth: constraints.maxWidth,
+          onTap: onTap,
+        );
+      },
     );
   }
 }
 
-/// One player: colour and name. A tap turns the name into a field in the
-/// same slot; Enter saves, Escape keeps the old name.
+/// One player: colour mark and name. A tap turns the name into a field in
+/// the same slot; Enter saves, Escape keeps the old name.
 class _PlayerNameRow extends ConsumerStatefulWidget {
   const _PlayerNameRow({
     required this.index,
@@ -362,7 +402,7 @@ class _PlayerNameRowState extends ConsumerState<_PlayerNameRow> {
         child: Row(
           children: [
             SizedBox.square(
-              dimension: HairlineTokens.iconDisc,
+              dimension: HairlineTokens.controlH,
               child: DecoratedBox(
                 decoration: BoxDecoration(
                   color: widget.color,
@@ -371,8 +411,16 @@ class _PlayerNameRowState extends ConsumerState<_PlayerNameRow> {
                 ),
               ),
             ),
-            const SizedBox(width: HairlineTokens.gap),
-            Expanded(child: name),
+            const SizedBox(width: HairlineTokens.pad),
+            Expanded(
+              child: HairlineSlot(
+                minHeight: HairlineTokens.controlH,
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: name,
+                ),
+              ),
+            ),
           ],
         ),
       ),

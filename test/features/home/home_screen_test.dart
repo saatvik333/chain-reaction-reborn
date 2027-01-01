@@ -190,6 +190,7 @@ void main() {
     final page = tester.getRect(find.byType(HairlineInstrumentPage));
     expect(orb.bottom, lessThan(start.top));
     expect(start.bottom, lessThan(bar.top));
+    expect(bar.top - start.bottom, greaterThanOrEqualTo(HairlineTokens.pad));
     expect(orb.center.dx, closeTo(page.center.dx, 2));
     expect(start.center.dx, closeTo(page.center.dx, 2));
     expect(

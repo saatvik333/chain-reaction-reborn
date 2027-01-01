@@ -135,7 +135,9 @@ class _PauseMenuState extends State<PauseMenu> {
                   l10n.paused,
                   size: HairlineTokens.valuePage,
                 ),
-                const SizedBox(height: HairlineTokens.pad),
+                const SizedBox(
+                  height: HairlineTokens.pad + HairlineTokens.gap,
+                ),
                 HairlineSlot(
                   state: _asking
                       ? HairlineUiState.active

@@ -85,6 +85,7 @@ void main() {
     await tester.pump();
     final reset = find.widgetWithText(HairlinePill, 'Reset');
     await tester.ensureVisible(reset);
+    final themeBefore = tester.getRect(find.bySemanticsLabel('Pastel theme'));
     await tester.tap(reset);
     await tester.pump();
     expect(find.byType(Dialog), findsNothing);
@@ -95,6 +96,10 @@ void main() {
       ),
       findsOneWidget,
     );
+    expect(
+      tester.getRect(find.bySemanticsLabel('Pastel theme')),
+      themeBefore,
+    );
     await tester.tap(find.widgetWithText(HairlinePill, 'Reset'));
     await tester.pumpAndSettle();
     expect(container.read(themeProvider).currentTheme, AppThemes.pastel);
@@ -102,6 +107,24 @@ void main() {
       tester.widget<HairlineStatus>(find.byType(HairlineStatus)).message,
       'Settings reset',
     );
+    expect(
+      tester.getRect(find.bySemanticsLabel('Pastel theme')),
+      themeBefore,
+    );
+  });
+
+  testWidgets('editing a player name keeps neighbouring rows in place', (
+    tester,
+  ) async {
+    await pumpSettings(tester);
+    await tester.ensureVisible(find.text('Player 2'));
+    final player1 = tester.getRect(find.text('Player 1'));
+    final player3 = tester.getRect(find.text('Player 3'));
+    await tester.tap(find.text('Player 2'));
+    await tester.pump();
+    expect(find.byType(TextField), findsOneWidget);
+    expect(tester.getRect(find.text('Player 1')), player1);
+    expect(tester.getRect(find.text('Player 3')), player3);
   });
 
   testWidgets('320×640 with 200% text does not overflow', (tester) async {

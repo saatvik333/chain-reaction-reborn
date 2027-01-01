@@ -143,7 +143,9 @@ class WinnerScreen extends ConsumerWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   result,
-                  const SizedBox(height: HairlineTokens.pad),
+                  const SizedBox(
+                    height: HairlineTokens.pad + HairlineTokens.gap,
+                  ),
                   actions,
                   const SizedBox(height: HairlineTokens.pad),
                 ],
@@ -152,9 +154,21 @@ class WinnerScreen extends ConsumerWidget {
           }
           return Column(
             children: [
-              Expanded(child: Center(child: result)),
-              actions,
-              const SizedBox(height: HairlineTokens.pad),
+              Expanded(
+                child: Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      result,
+                      const SizedBox(
+                        height: HairlineTokens.pad + HairlineTokens.gap,
+                      ),
+                      actions,
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: HairlineTokens.bottomBarAboveInset),
             ],
           );
         },

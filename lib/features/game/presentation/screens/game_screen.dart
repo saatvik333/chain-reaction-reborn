@@ -149,9 +149,9 @@ class _GameScreenState extends ConsumerState<GameScreen> {
               Expanded(
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(
-                    HairlineTokens.gap,
-                    HairlineTokens.gap,
-                    HairlineTokens.gap,
+                    HairlineTokens.pad,
+                    HairlineTokens.pad,
+                    HairlineTokens.pad,
                     HairlineTokens.pad,
                   ),
                   child: GameGrid(isPaused: _isMenuOpen),
@@ -206,9 +206,9 @@ class _GameHud extends ConsumerWidget {
     return Padding(
       padding: const EdgeInsets.fromLTRB(
         HairlineTokens.pad,
-        HairlineTokens.gap,
         HairlineTokens.pad,
-        0,
+        HairlineTokens.pad,
+        HairlineTokens.gap,
       ),
       child: Semantics(
         liveRegion: true,
