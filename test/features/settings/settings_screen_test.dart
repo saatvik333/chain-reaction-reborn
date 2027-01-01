@@ -85,7 +85,18 @@ void main() {
     await tester.pump();
     final reset = find.widgetWithText(HairlinePill, 'Reset');
     await tester.ensureVisible(reset);
-    final themeBefore = tester.getRect(find.bySemanticsLabel('Pastel theme'));
+    final labelBefore = tester.getRect(find.text('Reset settings'));
+    final resetBefore = tester.getRect(reset);
+    final themeLabelBefore = tester.getRect(find.text('Theme'));
+    expect(
+      resetBefore.top - labelBefore.bottom,
+      lessThanOrEqualTo(HairlineTokens.labelControlGap + 4),
+    );
+    expect(
+      themeLabelBefore.top - resetBefore.bottom,
+      lessThan(HairlineTokens.touch),
+    );
+    final playerBefore = tester.getRect(find.text('Player 8'));
     await tester.tap(reset);
     await tester.pump();
     expect(find.byType(Dialog), findsNothing);
@@ -96,20 +107,28 @@ void main() {
       ),
       findsOneWidget,
     );
+    expect(find.widgetWithText(HairlinePill, 'Keep'), findsOneWidget);
     expect(
-      tester.getRect(find.bySemanticsLabel('Pastel theme')),
-      themeBefore,
+      tester.getSize(find.widgetWithText(HairlinePill, 'Reset')),
+      resetBefore.size,
     );
+    expect(tester.getRect(find.text('Player 8')), playerBefore);
+    await tester.tap(find.widgetWithText(HairlinePill, 'Keep'));
+    await tester.pump();
+    expect(
+      tester.getRect(find.widgetWithText(HairlinePill, 'Reset')),
+      resetBefore,
+    );
+    expect(tester.getRect(find.text('Theme')), themeLabelBefore);
+    await tester.tap(find.widgetWithText(HairlinePill, 'Reset'));
+    await tester.pump();
     await tester.tap(find.widgetWithText(HairlinePill, 'Reset'));
     await tester.pumpAndSettle();
     expect(container.read(themeProvider).currentTheme, AppThemes.pastel);
+    expect(find.text('Settings reset'), findsOneWidget);
     expect(
-      tester.widget<HairlineStatus>(find.byType(HairlineStatus)).message,
-      'Settings reset',
-    );
-    expect(
-      tester.getRect(find.bySemanticsLabel('Pastel theme')),
-      themeBefore,
+      tester.getSize(find.widgetWithText(HairlinePill, 'Reset')),
+      resetBefore.size,
     );
   });
 
@@ -134,6 +153,12 @@ void main() {
       const Offset(0, -4000),
     );
     await tester.pump();
+    expect(tester.takeException(), isNull);
+    final reset = find.widgetWithText(HairlinePill, 'Reset');
+    await tester.ensureVisible(reset);
+    await tester.tap(reset);
+    await tester.pump();
+    expect(find.widgetWithText(HairlinePill, 'Keep'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

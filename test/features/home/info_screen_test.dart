@@ -51,7 +51,8 @@ void main() {
     expect(find.text('1'), findsOneWidget);
     expect(find.text('9.8.7'), findsOneWidget);
     expect(find.text('Buy Me a Coffee'), findsOneWidget);
-    expect(find.text('Open'), findsNWidgets(4));
+    expect(find.text('Open'), findsNothing);
+    expect(find.byType(HairlinePill), findsNothing);
     expect(find.text('Shop'), findsNothing);
     expect(find.textContaining('tip'), findsNothing);
   });
@@ -84,7 +85,7 @@ void main() {
 
     await pumpInfo(tester);
     await tester.ensureVisible(find.text('Buy Me a Coffee'));
-    await tester.tap(find.text('Open').last);
+    await tester.tap(find.text('Buy Me a Coffee'));
     await tester.pump();
     expect(launched, contains('https://buymeacoffee.com/saatvik333'));
   });
@@ -115,15 +116,13 @@ void main() {
       expect(rect.left, greaterThanOrEqualTo(0), reason: text);
       expect(rect.right, lessThanOrEqualTo(320), reason: text);
     }
-    await tester.ensureVisible(find.text('Open').last);
+    final coffeeFinder = find.textContaining('Coffee');
+    await tester.ensureVisible(coffeeFinder.first);
     await tester.pump();
-    final open = tester.getRect(find.text('Open').last);
-    expect(open.left, greaterThanOrEqualTo(0));
-    expect(open.right, lessThanOrEqualTo(320));
-    expect(
-      tester.getSize(find.widgetWithText(HairlinePill, 'Open').last).width,
-      greaterThan(200),
-    );
+    final coffee = tester.getRect(coffeeFinder.first);
+    expect(coffee.left, greaterThanOrEqualTo(0));
+    expect(coffee.right, lessThanOrEqualTo(320));
+    expect(find.text('Open'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 }

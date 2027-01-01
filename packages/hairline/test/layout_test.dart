@@ -1,6 +1,36 @@
+import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hairline/hairline.dart';
+
+Future<ui.Color> _pixel(
+  WidgetTester tester,
+  GlobalKey key,
+  Offset global,
+) async {
+  final boundary =
+      key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+  final image = await tester.runAsync(boundary.toImage);
+  final data = await tester.runAsync(
+    () => image!.toByteData(),
+  );
+  final local = boundary.globalToLocal(global);
+  final width = image!.width;
+  final height = image.height;
+  // RenderRepaintBoundary.toImage defaults to pixelRatio 1.
+  final x = local.dx.floor().clamp(0, width - 1);
+  final y = local.dy.floor().clamp(0, height - 1);
+  final offset = (y * width + x) * 4;
+  final bytes = data!;
+  return ui.Color.fromARGB(
+    bytes.getUint8(offset + 3),
+    bytes.getUint8(offset),
+    bytes.getUint8(offset + 1),
+    bytes.getUint8(offset + 2),
+  );
+}
 
 Widget _host(Widget child, {double width = 400, bool scrolls = false}) {
   return MaterialApp(
@@ -124,5 +154,69 @@ void main() {
     );
     expect(find.byType(HairlineRadio), findsNWidgets(2));
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('an area press washes the row itself', (tester) async {
+    final key = GlobalKey();
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: key,
+        child: _host(
+          HairlinePressable(
+            shape: HairlineHitShape.area,
+            onTap: () {},
+            label: 'Buy Me a Coffee',
+            child: const SizedBox(
+              width: 280,
+              height: 64,
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Text('Buy Me a Coffee'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    final row = tester.getRect(find.byType(HairlinePressable));
+    final sample = Offset(row.right - 12, row.center.dy);
+    final idle = await _pixel(tester, key, sample);
+    final gesture = await tester.startGesture(sample);
+    await tester.pump();
+    final pressed = await _pixel(tester, key, sample);
+    expect(pressed, isNot(idle));
+    await gesture.up();
+  });
+
+  testWidgets('a stepper chevron wash stays inside the capsule', (
+    tester,
+  ) async {
+    final key = GlobalKey();
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: key,
+        child: _host(
+          HairlineStepper(
+            value: '2',
+            expand: true,
+            onIncrease: () {},
+            onDecrease: () {},
+            increaseLabel: 'Next player count',
+            decreaseLabel: 'Previous player count',
+          ),
+        ),
+      ),
+    );
+    final stepper = tester.getRect(find.byType(HairlineStepper));
+    final chevron = tester.getRect(find.bySemanticsLabel('Next player count'));
+    final outside = Offset(chevron.center.dx, stepper.top + 1);
+    final idleOutside = await _pixel(tester, key, outside);
+    final idleChevron = await _pixel(tester, key, chevron.center);
+    final gesture = await tester.startGesture(chevron.center);
+    await tester.pump();
+    expect(await _pixel(tester, key, outside), idleOutside);
+    expect(await _pixel(tester, key, chevron.center), isNot(idleChevron));
+    await gesture.up();
+    await tester.pump();
   });
 }

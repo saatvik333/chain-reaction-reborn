@@ -193,6 +193,13 @@ void main() {
     expect(bar.top - start.bottom, greaterThanOrEqualTo(HairlineTokens.pad));
     expect(orb.center.dx, closeTo(page.center.dx, 2));
     expect(start.center.dx, closeTo(page.center.dx, 2));
+    final tabs = tester.getRect(find.byType(HairlineTabs));
+    final players = tester.getRect(find.byType(HairlineStepper).first);
+    final grid = tester.getRect(find.byType(HairlineStepper).last);
+    expect(players.left, closeTo(tabs.left, 1));
+    expect(grid.right, closeTo(tabs.right, 1));
+    expect(players.left, closeTo(start.left, 1));
+    expect(grid.right, closeTo(start.right, 1));
     expect(
       tester.getSize(find.byType(HairlineStepper).first).width,
       greaterThanOrEqualTo(152),

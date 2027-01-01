@@ -52,6 +52,7 @@ class HomeControls extends ConsumerWidget {
             final first = _OptionStepper(
               label: isVsComputer ? l10n.difficultyLabel : l10n.playersLabel,
               stepper: HairlineStepper(
+                expand: true,
                 value: isVsComputer
                     ? state.aiDifficulty.label(l10n)
                     : '${state.playerCount}',
@@ -84,6 +85,7 @@ class HomeControls extends ConsumerWidget {
             final second = _OptionStepper(
               label: l10n.gridSizeLabel,
               stepper: HairlineStepper(
+                expand: true,
                 value: localizedGridSize(l10n, state.currentGridSize),
                 onDecrease: state.gridSizeIndex > 0
                     ? () => notifier.setGridSizeIndex(state.gridSizeIndex - 1)
@@ -201,6 +203,7 @@ class _OptionStepper extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         HairlineCaption(label),
         const SizedBox(height: HairlineTokens.gap),

@@ -66,15 +66,10 @@ class InfoScreen extends ConsumerWidget {
                       ],
                     ),
                   ),
-                  HairlineSlot(
-                    minHeight:
-                        HairlineTokens.touch +
-                        HairlineTokens.sub * HairlineTokens.subLineHeight,
-                    child: HairlineStatus(
-                      label: l10n.versionLabel,
-                      state: versionState,
-                      message: version,
-                    ),
+                  HairlineStatus(
+                    label: l10n.versionLabel,
+                    state: versionState,
+                    message: version,
                   ),
                   _LinkRow(
                     label: l10n.developerLabel,
@@ -152,6 +147,84 @@ class _Rule extends StatelessWidget {
   }
 }
 
+/// A settings-style row that opens one destination. The arrow is the only
+/// outbound mark; the whole row is the target.
+class _OutboundRow extends StatelessWidget {
+  const _OutboundRow({
+    required this.label,
+    required this.value,
+    required this.failed,
+    required this.onTap,
+  });
+
+  final String label;
+  final String value;
+  final bool failed;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return HairlinePressable(
+      shape: HairlineHitShape.area,
+      onTap: onTap,
+      label: '$label, $value',
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: HairlineTokens.pad),
+        child: Row(
+          children: [
+            Expanded(
+              child: HairlineRowText(
+                label: label,
+                sub: value,
+                subAccent: failed,
+              ),
+            ),
+            const SizedBox(width: HairlineTokens.pad),
+            const _OutboundArrow(),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Diagonal arrow pointing up and to the right.
+class _OutboundArrow extends StatelessWidget {
+  const _OutboundArrow();
+
+  @override
+  Widget build(BuildContext context) {
+    return CustomPaint(
+      size: const Size.square(HairlineTokens.controlH),
+      painter: _OutboundArrowPainter(color: context.hairline.fg),
+    );
+  }
+}
+
+class _OutboundArrowPainter extends CustomPainter {
+  _OutboundArrowPainter({required this.color});
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final stroke = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = HairlineTokens.iconStroke
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+    final start = Offset(size.width * 0.28, size.height * 0.72);
+    final end = Offset(size.width * 0.72, size.height * 0.28);
+    canvas.drawLine(start, end, stroke);
+    canvas.drawLine(end, Offset(end.dx - 7, end.dy), stroke);
+    canvas.drawLine(end, Offset(end.dx, end.dy + 7), stroke);
+  }
+
+  @override
+  bool shouldRepaint(_OutboundArrowPainter old) => old.color != color;
+}
+
 class _CoffeeRow extends StatefulWidget {
   const _CoffeeRow({required this.l10n});
 
@@ -188,38 +261,11 @@ class _CoffeeRowState extends State<_CoffeeRow> {
   @override
   Widget build(BuildContext context) {
     final failed = _failed;
-    return HairlineSlot(
-      minHeight:
-          HairlineTokens.touch +
-          HairlineTokens.sub * HairlineTokens.subLineHeight +
-          HairlineTokens.labelControlGap +
-          HairlineTokens.touch,
-      state: failed ? HairlineUiState.error : HairlineUiState.idle,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: HairlineTokens.pad),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            HairlineRowText(
-              label: widget.l10n.buyCoffee,
-              sub: failed
-                  ? widget.l10n.linkOpenFailed
-                  : widget.l10n.coffeeSupport,
-              subAccent: failed,
-            ),
-            const SizedBox(height: HairlineTokens.labelControlGap),
-            LayoutBuilder(
-              builder: (context, constraints) {
-                return HairlinePill(
-                  label: widget.l10n.openLabel,
-                  maxWidth: constraints.maxWidth,
-                  onTap: () => unawaited(_open()),
-                );
-              },
-            ),
-          ],
-        ),
-      ),
+    return _OutboundRow(
+      label: widget.l10n.buyCoffee,
+      value: failed ? widget.l10n.linkOpenFailed : widget.l10n.coffeeSupport,
+      failed: failed,
+      onTap: () => unawaited(_open()),
     );
   }
 }
@@ -273,36 +319,11 @@ class _LinkRowState extends State<_LinkRow> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return HairlineSlot(
-      minHeight:
-          HairlineTokens.touch +
-          HairlineTokens.sub * HairlineTokens.subLineHeight +
-          HairlineTokens.labelControlGap +
-          HairlineTokens.touch,
-      state: _failed ? HairlineUiState.error : HairlineUiState.idle,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: HairlineTokens.pad),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            HairlineRowText(
-              label: widget.label,
-              sub: _failed ? l10n.linkOpenFailed : widget.value,
-              subAccent: _failed,
-            ),
-            const SizedBox(height: HairlineTokens.labelControlGap),
-            LayoutBuilder(
-              builder: (context, constraints) {
-                return HairlinePill(
-                  label: l10n.openLabel,
-                  maxWidth: constraints.maxWidth,
-                  onTap: () => unawaited(_open()),
-                );
-              },
-            ),
-          ],
-        ),
-      ),
+    return _OutboundRow(
+      label: widget.label,
+      value: _failed ? l10n.linkOpenFailed : widget.value,
+      failed: _failed,
+      onTap: () => unawaited(_open()),
     );
   }
 }

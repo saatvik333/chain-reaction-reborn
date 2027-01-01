@@ -10,7 +10,7 @@ import 'package:hairline/hairline.dart';
 /// Renders a single cell in the game grid. The grid draws the lines between
 /// cells; a cell draws its ownership tint, its orbs and the keyboard
 /// selection ring.
-class CellWidget extends StatelessWidget {
+class CellWidget extends StatefulWidget {
   const CellWidget({
     required this.cell,
     required this.cellColor,
@@ -65,8 +65,19 @@ class CellWidget extends StatelessWidget {
           defaultTargetPlatform == TargetPlatform.iOS);
 
   @override
+  State<CellWidget> createState() => _CellWidgetState();
+}
+
+class _CellWidgetState extends State<CellWidget> {
+  bool _pressed = false;
+
+  @override
   Widget build(BuildContext context) {
+    final cell = widget.cell;
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final pressedWash = _pressed
+        ? widget.washColor.withValues(alpha: AppDimensions.pressOpacity)
+        : null;
 
     final content = AnimatedContainer(
       duration: reduceMotion
@@ -74,34 +85,37 @@ class CellWidget extends StatelessWidget {
           : const Duration(milliseconds: AppDimensions.cellAnimationDurationMs),
       curve: Curves.easeOut,
       decoration: BoxDecoration(
-        color: isCellHighlightOn && cell.ownerId != null
-            ? cellColor.withValues(alpha: AppDimensions.cellHighlightOpacity)
-            : Colors.transparent,
+        color:
+            pressedWash ??
+            (widget.isCellHighlightOn && cell.ownerId != null
+                ? widget.cellColor.withValues(
+                    alpha: AppDimensions.cellHighlightOpacity,
+                  )
+                : Colors.transparent),
       ),
-      foregroundDecoration: isKeyboardSelected
+      foregroundDecoration: widget.isKeyboardSelected
           ? BoxDecoration(
               border: Border.all(
-                color: focusColor,
+                color: widget.focusColor,
                 width: HairlineTokens.focusW,
               ),
-              borderRadius: BorderRadius.circular(HairlineTokens.touch),
             )
           : null,
       child: Center(
         child: AtomWidget(
-          color: cellColor,
-          outlineColor: outlineColor,
+          color: widget.cellColor,
+          outlineColor: widget.outlineColor,
           // An overloaded cell is about to explode; never draw more orbs than
           // it holds.
           count: math.min(cell.atomCount, cell.capacity),
           isUnstable: cell.atomCount > cell.capacity,
           isCritical: cell.atomCount == cell.capacity,
-          isAtomRotationOn: isAtomRotationOn,
-          isAtomVibrationOn: isAtomVibrationOn,
-          isAtomBreathingOn: isAtomBreathingOn,
-          animation: animation,
-          angleOffset: angleOffset,
-          cellSize: atomSize,
+          isAtomRotationOn: widget.isAtomRotationOn,
+          isAtomVibrationOn: widget.isAtomVibrationOn,
+          isAtomBreathingOn: widget.isAtomBreathingOn,
+          animation: widget.animation,
+          angleOffset: widget.angleOffset,
+          cellSize: widget.atomSize,
         ),
       ),
     );
@@ -110,27 +124,30 @@ class CellWidget extends StatelessWidget {
       child: Semantics(
         container: true,
         button: true,
-        enabled: isEnabled,
-        label: semanticLabel,
-        onTap: isEnabled ? onTap : null,
+        enabled: widget.isEnabled,
+        label: widget.semanticLabel,
+        onTap: widget.isEnabled ? widget.onTap : null,
         excludeSemantics: true,
         child: Material(
           color: Colors.transparent,
-          child: _isTouchPlatform
+          child: CellWidget._isTouchPlatform
               ? GestureDetector(
-                  onTap: onTap,
+                  onTap: widget.onTap,
+                  onTapDown: (_) => setState(() => _pressed = true),
+                  onTapUp: (_) => setState(() => _pressed = false),
+                  onTapCancel: () => setState(() => _pressed = false),
                   behavior: HitTestBehavior.opaque,
                   child: content,
                 )
               // The grid is one focus stop; cells never take focus.
               : InkWell(
-                  onTap: onTap,
+                  onTap: widget.onTap,
                   canRequestFocus: false,
                   splashFactory: NoSplash.splashFactory,
-                  hoverColor: washColor.withValues(
+                  hoverColor: widget.washColor.withValues(
                     alpha: AppDimensions.cellHoverOpacity,
                   ),
-                  highlightColor: washColor.withValues(
+                  highlightColor: widget.washColor.withValues(
                     alpha: AppDimensions.pressOpacity,
                   ),
                   child: content,

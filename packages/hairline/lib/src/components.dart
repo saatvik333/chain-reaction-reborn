@@ -106,9 +106,10 @@ class HairlinePill extends StatelessWidget {
         if (constraints.maxWidth.isFinite && width > constraints.maxWidth) {
           width = constraints.maxWidth;
         }
+        final touchH = h < HairlineTokens.touch ? HairlineTokens.touch : h;
         final child = SizedBox(
           width: width,
-          height: h < HairlineTokens.touch ? HairlineTokens.touch : h,
+          height: touchH,
           child: Center(
             child: Container(
               width: width,
@@ -144,6 +145,7 @@ class HairlinePill extends StatelessWidget {
         return HairlinePressable(
           onTap: onTap,
           label: label,
+          visualPadding: EdgeInsets.symmetric(vertical: (touchH - h) / 2),
           child: child,
         );
       },
@@ -269,6 +271,9 @@ class HairlineSegmented extends StatelessWidget {
                         role: HairlineRole.radio,
                         inGroup: true,
                         checked: i == selected,
+                        visualPadding: EdgeInsets.symmetric(
+                          vertical: (touchH - h) / 2,
+                        ),
                         child: Center(
                           child: HairlineFitText(
                             options[i],
@@ -333,6 +338,7 @@ class HairlineStepper extends StatefulWidget {
     this.onIncrease,
     this.decreaseLabel,
     this.increaseLabel,
+    this.expand = false,
     super.key,
   });
 
@@ -341,6 +347,10 @@ class HairlineStepper extends StatefulWidget {
   final VoidCallback? onIncrease;
   final String? decreaseLabel;
   final String? increaseLabel;
+
+  /// When true, the capsule fills a finite max width so it can share an edge
+  /// with the controls above and below it.
+  final bool expand;
 
   @override
   State<HairlineStepper> createState() => _HairlineStepperState();
@@ -400,28 +410,32 @@ class _HairlineStepperState extends State<HairlineStepper> {
       required int dir,
       required VoidCallback? onTap,
       required String label,
+      required double slotW,
     }) {
-      return Listener(
-        onPointerDown: (_) => _startRepeat(onTap),
-        onPointerUp: (_) => _stopRepeat(),
-        onPointerCancel: (_) => _stopRepeat(),
-        child: HairlinePressable(
-          shape: HairlineHitShape.circle,
-          onTap: onTap,
-          label: label,
-          child: SizedBox(
-            width: w / 2,
-            height: h < HairlineTokens.touch ? HairlineTokens.touch : h,
-            child: Align(
-              alignment: dir < 0 ? Alignment.centerLeft : Alignment.centerRight,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: HairlineTokens.pad,
-                ),
-                child: HairlineChevron(
-                  dir: dir,
-                  size: HairlineTokens.stepperChevron,
-                  stroke: HairlineTokens.stepperChevronStroke,
+      final touchH = h < HairlineTokens.touch ? HairlineTokens.touch : h;
+      return SizedBox(
+        width: slotW,
+        height: touchH,
+        child: Align(
+          alignment: dir < 0 ? Alignment.centerLeft : Alignment.centerRight,
+          child: Listener(
+            onPointerDown: (_) => _startRepeat(onTap),
+            onPointerUp: (_) => _stopRepeat(),
+            onPointerCancel: (_) => _stopRepeat(),
+            child: HairlinePressable(
+              shape: HairlineHitShape.circle,
+              onTap: onTap,
+              label: label,
+              // Keep the circle wash on the 40 dp capsule, not the 48 dp hit box.
+              visualPadding: EdgeInsets.all((touchH - h) / 2),
+              child: SizedBox.square(
+                dimension: touchH,
+                child: Center(
+                  child: HairlineChevron(
+                    dir: dir,
+                    size: HairlineTokens.stepperChevron,
+                    stroke: HairlineTokens.stepperChevronStroke,
+                  ),
                 ),
               ),
             ),
@@ -435,6 +449,7 @@ class _HairlineStepperState extends State<HairlineStepper> {
         final maxW = constraints.maxWidth;
         final touchH = h < HairlineTokens.touch ? HairlineTokens.touch : h;
         if (maxW.isFinite && maxW <= 0) return SizedBox(height: touchH);
+        if (widget.expand && maxW.isFinite && maxW > w) w = maxW;
         if (maxW.isFinite && w > maxW) w = maxW;
         final valueMax = w > 2 * end ? w - 2 * end : 0.0;
         return SizedBox(
@@ -459,11 +474,13 @@ class _HairlineStepperState extends State<HairlineStepper> {
                     dir: -1,
                     onTap: widget.onDecrease,
                     label: widget.decreaseLabel ?? '${widget.value}. Decrease',
+                    slotW: w / 2,
                   ),
                   chevron(
                     dir: 1,
                     onTap: widget.onIncrease,
                     label: widget.increaseLabel ?? '${widget.value}. Increase',
+                    slotW: w / 2,
                   ),
                 ],
               ),

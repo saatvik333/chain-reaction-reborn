@@ -31,17 +31,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final selected = AppThemes.all.indexWhere(
       (t) => t.name == theme.currentTheme.name,
     );
-    const resetSlot =
-        HairlineTokens.touch +
-        HairlineTokens.subGap +
-        HairlineTokens.sub * HairlineTokens.subLineHeight * 3 +
-        HairlineTokens.labelControlGap +
-        HairlineTokens.touch +
-        HairlineTokens.pad +
-        HairlineTokens.touch +
-        HairlineTokens.pad * 2 +
-        HairlineTokens.touch;
-
     return HairlinePage(
       title: l10n.settingsTitle,
       onBack: () {
@@ -116,17 +105,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       name: names.displayName(i + 1, l10n),
                       color: color,
                     ),
-                  SizedBox(
-                    height:
-                        resetSlot * MediaQuery.textScalerOf(context).scale(1),
-                    child: HairlineState(
-                      state: _askingReset
-                          ? HairlineUiState.active
-                          : _resetDone
-                          ? HairlineUiState.selected
-                          : HairlineUiState.idle,
-                      child: _resetBlock(l10n, notifier),
-                    ),
+                  HairlineState(
+                    state: _askingReset
+                        ? HairlineUiState.active
+                        : _resetDone
+                        ? HairlineUiState.selected
+                        : HairlineUiState.idle,
+                    child: _resetBlock(l10n, notifier),
                   ),
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -202,13 +187,17 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   }
 
   Widget _resetBlock(AppLocalizations l10n, ThemeNotifier notifier) {
-    if (_askingReset) {
-      return Padding(
-        padding: const EdgeInsets.symmetric(vertical: HairlineTokens.pad),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            HairlineRowText(label: l10n.resetSettings),
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: HairlineTokens.pad),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          HairlineRowText(
+            label: l10n.resetSettings,
+            sub: !_askingReset && _resetDone ? l10n.settingsResetDone : null,
+            subAccent: _resetDone,
+          ),
+          if (_askingReset) ...[
             const SizedBox(height: HairlineTokens.subGap),
             Text(
               l10n.resetSettingsQuestion,
@@ -218,46 +207,32 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 height: HairlineTokens.subLineHeight,
               ),
             ),
-            const SizedBox(height: HairlineTokens.labelControlGap),
+          ],
+          const SizedBox(height: HairlineTokens.labelControlGap),
+          if (_askingReset) ...[
             _widePill(
               label: l10n.keepSettings,
               onTap: () => setState(() => _askingReset = false),
             ),
             const SizedBox(height: HairlineTokens.pad),
-            _widePill(
-              label: l10n.resetSettingsConfirm,
-              filled: true,
-              onTap: () async {
-                ref.read(playerNamesProvider.notifier).resetNames();
-                await notifier.resetSettings();
-                if (!mounted) return;
-                setState(() {
-                  _askingReset = false;
-                  _resetDone = true;
-                });
-              },
-            ),
           ],
-        ),
-      );
-    }
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: HairlineTokens.pad),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          HairlineStatus(
-            label: l10n.resetSettings,
-            state: _resetDone ? HairlineUiState.selected : HairlineUiState.idle,
-            message: _resetDone ? l10n.settingsResetDone : null,
-          ),
-          const Spacer(),
           _widePill(
             label: l10n.resetSettingsConfirm,
-            onTap: () => setState(() {
-              _askingReset = true;
-              _resetDone = false;
-            }),
+            filled: _askingReset,
+            onTap: _askingReset
+                ? () async {
+                    ref.read(playerNamesProvider.notifier).resetNames();
+                    await notifier.resetSettings();
+                    if (!mounted) return;
+                    setState(() {
+                      _askingReset = false;
+                      _resetDone = true;
+                    });
+                  }
+                : () => setState(() {
+                    _askingReset = true;
+                    _resetDone = false;
+                  }),
           ),
         ],
       ),
