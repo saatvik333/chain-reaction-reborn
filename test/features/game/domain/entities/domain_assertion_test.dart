@@ -70,7 +70,7 @@ void main() {
           () => GameState(
             grid: [],
             players: [validPlayer],
-            startTime: DateTime.now(),
+            startTime: DateTime(2025),
           ),
           throwsA(isA<AssertionError>()),
         );
@@ -81,7 +81,7 @@ void main() {
           () => GameState(
             grid: validGrid,
             players: [],
-            startTime: DateTime.now(),
+            startTime: DateTime(2025),
           ),
           throwsA(isA<AssertionError>()),
         );
@@ -92,7 +92,7 @@ void main() {
           () => GameState(
             grid: validGrid,
             players: [validPlayer],
-            startTime: DateTime.now(),
+            startTime: DateTime(2025),
             currentPlayerIndex: -1,
           ),
           throwsA(isA<AssertionError>()),
@@ -102,7 +102,7 @@ void main() {
           () => GameState(
             grid: validGrid,
             players: [validPlayer],
-            startTime: DateTime.now(),
+            startTime: DateTime(2025),
             currentPlayerIndex: 1, // Index out of bounds
           ),
           throwsA(isA<AssertionError>()),
@@ -114,7 +114,7 @@ void main() {
           () => GameState(
             grid: validGrid,
             players: [validPlayer],
-            startTime: DateTime.now(),
+            startTime: DateTime(2025),
           ),
           returnsNormally,
         );

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:ui';
 
+import 'package:chain_reaction/core/design/palette.dart';
 import 'package:chain_reaction/core/theme/app_theme.dart';
 import 'package:chain_reaction/features/settings/domain/repositories/settings_repository.dart';
 import 'package:chain_reaction/features/settings/presentation/providers/settings_providers.dart';
@@ -12,8 +13,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 class ThemeState {
   const ThemeState({
     required this.currentTheme,
+    this.themeMode = ThemeMode.system,
     this.isDarkMode = true,
-
     this.isHapticOn = true,
     this.isAtomRotationOn = true,
     this.isAtomVibrationOn = true,
@@ -21,6 +22,11 @@ class ThemeState {
     this.isCellHighlightOn = true,
   });
   final AppTheme currentTheme;
+
+  /// The user's choice: follow the OS, always light, or always dark.
+  final ThemeMode themeMode;
+
+  /// [themeMode] resolved against the OS brightness.
   final bool isDarkMode;
 
   final bool isHapticOn;
@@ -29,12 +35,13 @@ class ThemeState {
   final bool isAtomBreathingOn;
   final bool isCellHighlightOn;
 
-  // Resolved colors for convenience
+  /// The interface colour tokens (see `lib/core/design/palette.dart`).
+  Palette get palette => currentTheme.palette(isDark: isDarkMode);
+
   Color get bg => currentTheme.bg(isDark: isDarkMode);
   Color get fg => currentTheme.fg(isDark: isDarkMode);
-  Color get surface => currentTheme.surface(isDark: isDarkMode);
-  Color get subtitle => currentTheme.subtitle(isDark: isDarkMode);
-  Color get border => currentTheme.border(isDark: isDarkMode);
+
+  /// Player colours in seat order: game content, never interface chrome.
   List<Color> get playerColors => currentTheme.playerColors(isDark: isDarkMode);
 
   /// Get a player color by index (1-indexed).
@@ -45,8 +52,8 @@ class ThemeState {
 
   ThemeState copyWith({
     AppTheme? currentTheme,
+    ThemeMode? themeMode,
     bool? isDarkMode,
-
     bool? isHapticOn,
     bool? isAtomRotationOn,
     bool? isAtomVibrationOn,
@@ -55,8 +62,8 @@ class ThemeState {
   }) {
     return ThemeState(
       currentTheme: currentTheme ?? this.currentTheme,
+      themeMode: themeMode ?? this.themeMode,
       isDarkMode: isDarkMode ?? this.isDarkMode,
-
       isHapticOn: isHapticOn ?? this.isHapticOn,
       isAtomRotationOn: isAtomRotationOn ?? this.isAtomRotationOn,
       isAtomVibrationOn: isAtomVibrationOn ?? this.isAtomVibrationOn,
@@ -68,83 +75,64 @@ class ThemeState {
 
 /// Notifier for managing theme state.
 class ThemeNotifier extends Notifier<ThemeState> {
-  late final SettingsRepository _settingsRepository;
+  Brightness _platformBrightness =
+      PlatformDispatcher.instance.platformBrightness;
+
+  SettingsRepository get _repository => ref.read(settingsRepositoryProvider);
 
   @override
-  ThemeState build() {
-    _settingsRepository = ref.watch(settingsRepositoryProvider);
-    unawaited(_loadSettings());
-    return const ThemeState(currentTheme: AppThemes.defaultTheme);
+  ThemeState build() => _load();
+
+  bool _resolveDark(ThemeMode mode) => switch (mode) {
+    ThemeMode.system => _platformBrightness == Brightness.dark,
+    ThemeMode.light => false,
+    ThemeMode.dark => true,
+  };
+
+  /// The saved settings, read synchronously so the first frame already has
+  /// the user's theme.
+  ThemeState _load() {
+    final repository = _repository;
+    final themeMode = repository.getThemeMode() ?? ThemeMode.system;
+    final themeName = repository.getThemeName();
+    return ThemeState(
+      currentTheme: AppThemes.all.firstWhere(
+        (t) => t.name == themeName,
+        orElse: () => AppThemes.defaultTheme,
+      ),
+      themeMode: themeMode,
+      isDarkMode: _resolveDark(themeMode),
+      isHapticOn: repository.getHapticOn() ?? true,
+      isAtomRotationOn: repository.getAtomRotationOn() ?? true,
+      isAtomVibrationOn: repository.getAtomVibrationOn() ?? true,
+      isAtomBreathingOn: repository.getAtomBreathingOn() ?? true,
+      isCellHighlightOn: repository.getCellHighlightOn() ?? true,
+    );
   }
 
-  Future<void> _loadSettings() async {
-    final platformBrightness = PlatformDispatcher.instance.platformBrightness;
-    final defaultDarkMode = platformBrightness == Brightness.dark;
-
-    final isDarkMode =
-        await _settingsRepository.getDarkMode() ?? defaultDarkMode;
-
-    final isHapticOn = await _settingsRepository.getHapticOn() ?? true;
-    final isAtomRotationOn =
-        await _settingsRepository.getAtomRotationOn() ?? true;
-    final isAtomVibrationOn =
-        await _settingsRepository.getAtomVibrationOn() ?? true;
-    final isAtomBreathingOn =
-        await _settingsRepository.getAtomBreathingOn() ?? true;
-    final isCellHighlightOn =
-        await _settingsRepository.getCellHighlightOn() ?? true;
-    final themeName = await _settingsRepository.getThemeName();
-
-    final theme = AppThemes.all.firstWhere(
-      (t) => t.name == themeName,
-      orElse: () => AppThemes.defaultTheme,
-    );
-
-    state = ThemeState(
-      currentTheme: theme,
-      isDarkMode: isDarkMode,
-
-      isHapticOn: isHapticOn,
-      isAtomRotationOn: isAtomRotationOn,
-      isAtomVibrationOn: isAtomVibrationOn,
-      isAtomBreathingOn: isAtomBreathingOn,
-      isCellHighlightOn: isCellHighlightOn,
-    );
+  /// Records the OS brightness; re-resolves the mode when following the OS.
+  void syncPlatformBrightness(Brightness brightness) {
+    _platformBrightness = brightness;
+    if (state.themeMode != ThemeMode.system) return;
+    final isDark = brightness == Brightness.dark;
+    if (state.isDarkMode != isDark) {
+      state = state.copyWith(isDarkMode: isDark);
+    }
   }
 
   /// Sets the current theme.
   void setTheme(AppTheme theme) {
     if (state.currentTheme.name != theme.name) {
       state = state.copyWith(currentTheme: theme);
-      unawaited(_settingsRepository.setThemeName(theme.name));
+      unawaited(_repository.setThemeName(theme.name));
     }
   }
 
-  /// Sets theme by name. Returns true if found and set.
-  bool setThemeByName(String name) {
-    final theme = AppThemes.all.firstWhere(
-      (t) => t.name == name,
-      orElse: () => state.currentTheme,
-    );
-    if (theme.name != state.currentTheme.name) {
-      setTheme(theme);
-      return true;
-    }
-    return false;
-  }
-
-  /// Toggles dark mode.
-  void toggleDarkMode() {
-    final newValue = !state.isDarkMode;
-    state = state.copyWith(isDarkMode: newValue);
-    unawaited(_settingsRepository.setDarkMode(value: newValue));
-  }
-
-  /// Sets dark mode explicitly.
-  void setDarkMode({required bool value}) {
-    if (state.isDarkMode != value) {
-      state = state.copyWith(isDarkMode: value);
-      unawaited(_settingsRepository.setDarkMode(value: value));
+  /// Chooses between following the OS, light, and dark.
+  void setThemeMode(ThemeMode mode) {
+    if (state.themeMode != mode) {
+      state = state.copyWith(themeMode: mode, isDarkMode: _resolveDark(mode));
+      unawaited(_repository.setThemeMode(mode));
     }
   }
 
@@ -152,31 +140,31 @@ class ThemeNotifier extends Notifier<ThemeState> {
   void setHapticOn({required bool value}) {
     if (state.isHapticOn != value) {
       state = state.copyWith(isHapticOn: value);
-      unawaited(_settingsRepository.setHapticOn(value: value));
+      unawaited(_repository.setHapticOn(value: value));
     }
   }
 
-  /// Sets atom rotation on/off.
+  /// Sets orb rotation on/off.
   void setAtomRotationOn({required bool value}) {
     if (state.isAtomRotationOn != value) {
       state = state.copyWith(isAtomRotationOn: value);
-      unawaited(_settingsRepository.setAtomRotationOn(value: value));
+      unawaited(_repository.setAtomRotationOn(value: value));
     }
   }
 
-  /// Sets atom vibration on/off.
+  /// Sets orb shake on/off.
   void setAtomVibrationOn({required bool value}) {
     if (state.isAtomVibrationOn != value) {
       state = state.copyWith(isAtomVibrationOn: value);
-      unawaited(_settingsRepository.setAtomVibrationOn(value: value));
+      unawaited(_repository.setAtomVibrationOn(value: value));
     }
   }
 
-  /// Sets atom breathing on/off.
+  /// Sets orb pulse on/off.
   void setAtomBreathingOn({required bool value}) {
     if (state.isAtomBreathingOn != value) {
       state = state.copyWith(isAtomBreathingOn: value);
-      unawaited(_settingsRepository.setAtomBreathingOn(value: value));
+      unawaited(_repository.setAtomBreathingOn(value: value));
     }
   }
 
@@ -184,23 +172,18 @@ class ThemeNotifier extends Notifier<ThemeState> {
   void setCellHighlightOn({required bool value}) {
     if (state.isCellHighlightOn != value) {
       state = state.copyWith(isCellHighlightOn: value);
-      unawaited(_settingsRepository.setCellHighlightOn(value: value));
+      unawaited(_repository.setCellHighlightOn(value: value));
     }
   }
 
-  /// Resets all settings to defaults, preserving the current theme.
+  /// Resets all settings to defaults, preserving the current color theme.
   Future<void> resetSettings() async {
-    // 1. Capture current theme
     final currentThemeName = state.currentTheme.name;
-
-    // 2. Clear all settings (including theme)
-    await _settingsRepository.clearSettings();
-
-    // 3. Restore the theme preference
-    await _settingsRepository.setThemeName(currentThemeName);
-
-    // 4. Reload to apply defaults for everything else
-    await _loadSettings();
+    final repository = _repository;
+    await repository.clearSettings();
+    await repository.setThemeName(currentThemeName);
+    if (!ref.mounted) return;
+    state = _load();
   }
 }
 
@@ -211,11 +194,6 @@ final themeProvider = NotifierProvider<ThemeNotifier, ThemeState>(
 
 // Derived providers for selective rebuilds
 
-/// Current theme only.
-final currentThemeProvider = Provider<AppTheme>((ref) {
-  return ref.watch(themeProvider.select((s) => s.currentTheme));
-});
-
 /// Dark mode state.
 final isDarkModeProvider = Provider<bool>((ref) {
   return ref.watch(themeProvider.select((s) => s.isDarkMode));
@@ -224,24 +202,4 @@ final isDarkModeProvider = Provider<bool>((ref) {
 /// Haptic feedback state.
 final isHapticOnProvider = Provider<bool>((ref) {
   return ref.watch(themeProvider.select((s) => s.isHapticOn));
-});
-
-/// Background color.
-final bgColorProvider = Provider<Color>((ref) {
-  return ref.watch(themeProvider.select((s) => s.bg));
-});
-
-/// Foreground color.
-final fgColorProvider = Provider<Color>((ref) {
-  return ref.watch(themeProvider.select((s) => s.fg));
-});
-
-/// Surface color.
-final surfaceColorProvider = Provider<Color>((ref) {
-  return ref.watch(themeProvider.select((s) => s.surface));
-});
-
-/// Player colors list.
-final playerColorsProvider = Provider<List<Color>>((ref) {
-  return ref.watch(themeProvider.select((s) => s.playerColors));
 });

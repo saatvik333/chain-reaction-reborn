@@ -1,0 +1,8 @@
+targets:
+  $default:
+    builders:
+      json_serializable:
+        options:
+          # Nested models serialise to plain maps, so `toJson()` output can be
+          # stored or compared without passing through `jsonEncode` first.
+          explicit_to_json: true

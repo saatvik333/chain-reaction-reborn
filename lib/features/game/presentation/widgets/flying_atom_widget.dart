@@ -1,17 +1,29 @@
 import 'dart:async';
+import 'dart:math' as math;
+import 'dart:ui' show lerpDouble;
 
+import 'package:chain_reaction/core/constants/app_dimensions.dart';
 import 'package:chain_reaction/features/game/domain/entities/flying_atom.dart';
+import 'package:chain_reaction/features/game/presentation/widgets/atom_painter.dart';
 import 'package:flutter/material.dart';
 
+/// An orb flying from an exploding cell to its neighbour. Place it in a
+/// [Stack] covering the grid.
 class FlyingAtomWidget extends StatefulWidget {
   const FlyingAtomWidget({
     required this.atom,
     required this.cellSize,
+    required this.outlineColor,
     super.key,
-    this.duration = const Duration(milliseconds: 250),
+    this.duration = const Duration(
+      milliseconds: AppDimensions.flightDurationMs,
+    ),
   });
   final FlyingAtom atom;
   final Size cellSize;
+  final Color outlineColor;
+
+  /// Flight time; zero lands the orb at once.
   final Duration duration;
 
   @override
@@ -20,38 +32,28 @@ class FlyingAtomWidget extends StatefulWidget {
 
 class _FlyingAtomWidgetState extends State<FlyingAtomWidget>
     with SingleTickerProviderStateMixin {
-  late AnimationController _controller;
-  late Animation<Offset> _positionAnimation;
-
-  /// Base reference cell size for scaling calculations.
-  static const double _referenceCellSize = 60;
-
-  /// Base orb size at reference cell size.
-  static const double _baseOrbSize = 20;
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: widget.duration,
+  );
+  late final Animation<double> _progress = CurvedAnimation(
+    parent: _controller,
+    curve: Curves.easeInOut,
+  );
 
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(vsync: this, duration: widget.duration);
-
-    // Convert grid coordinates to relative offsets
-    // This assumes the widget is placed in a Stack covering the grid
-    final startOffset = Offset(
-      widget.atom.fromX * widget.cellSize.width,
-      widget.atom.fromY * widget.cellSize.height,
-    );
-
-    final endOffset = Offset(
-      widget.atom.toX * widget.cellSize.width,
-      widget.atom.toY * widget.cellSize.height,
-    );
-
-    _positionAnimation = Tween<Offset>(
-      begin: startOffset,
-      end: endOffset,
-    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
-
     unawaited(_controller.forward());
+  }
+
+  @override
+  void didUpdateWidget(FlyingAtomWidget oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.duration != widget.duration) {
+      _controller.duration = widget.duration;
+      if (_controller.isAnimating) unawaited(_controller.forward());
+    }
   }
 
   @override
@@ -62,38 +64,37 @@ class _FlyingAtomWidgetState extends State<FlyingAtomWidget>
 
   @override
   Widget build(BuildContext context) {
-    // Calculate orb size based on cell size (same scaling as AtomPainter)
-    final smallerDimension = widget.cellSize.width < widget.cellSize.height
-        ? widget.cellSize.width
-        : widget.cellSize.height;
-    final scaleFactor = (smallerDimension / _referenceCellSize).clamp(0.5, 2.0);
-    final orbSize = _baseOrbSize * scaleFactor;
-    final blurRadius = 8.0 * scaleFactor;
+    final cellSize = widget.cellSize;
+    final scale = AtomPainter.scaleFor(
+      math.min(cellSize.width, cellSize.height),
+    );
+    final orbSize = AppDimensions.orbSizeSmall * scale;
+    final color = Color(widget.atom.color);
+    final atom = widget.atom;
 
     return AnimatedBuilder(
-      animation: _positionAnimation,
+      animation: _progress,
+      // Positions are derived from the current cell size on every frame, so a
+      // resize mid-flight keeps the orb on its path.
       builder: (context, child) {
+        final t = _progress.value;
         return Positioned(
-          left: _positionAnimation.value.dx,
-          top: _positionAnimation.value.dy,
-          width: widget.cellSize.width,
-          height: widget.cellSize.height,
+          left: lerpDouble(atom.fromX, atom.toX, t)! * cellSize.width,
+          top: lerpDouble(atom.fromY, atom.toY, t)! * cellSize.height,
+          width: cellSize.width,
+          height: cellSize.height,
           child: Center(child: child),
         );
       },
-      child: Container(
-        width: orbSize,
-        height: orbSize,
-        decoration: BoxDecoration(
-          color: Color(widget.atom.color),
-          shape: BoxShape.circle,
-          boxShadow: [
-            BoxShadow(
-              color: Color(widget.atom.color).withValues(alpha: 0.4),
-              blurRadius: blurRadius,
-              spreadRadius: 1,
-            ),
-          ],
+      child: SizedBox.square(
+        dimension: orbSize,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: color,
+            shape: BoxShape.circle,
+            // Default width: 1dp, AppDimensions.orbOutlineWidth.
+            border: Border.all(color: widget.outlineColor),
+          ),
         ),
       ),
     );

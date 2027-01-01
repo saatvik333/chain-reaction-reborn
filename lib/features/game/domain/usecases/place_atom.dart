@@ -1,195 +1,101 @@
-import 'dart:collection';
-
 import 'package:chain_reaction/core/constants/app_dimensions.dart';
 import 'package:chain_reaction/features/game/domain/entities/entities.dart';
 import 'package:chain_reaction/features/game/domain/logic/game_rules.dart';
 
-/// Use case for placing an atom on the grid.
+/// Use case for placing an orb on the grid.
 ///
 /// Returns a Stream of GameState updates to animate chain reactions.
 class PlaceAtomUseCase {
-  const PlaceAtomUseCase(this._rules);
+  const PlaceAtomUseCase(
+    this._rules, {
+    this._clock = DateTime.now,
+  });
+
   final GameRules _rules;
 
-  /// Places an atom at the given coordinates.
+  /// Source of the end time stamped on a finished game.
+  final DateTime Function() _clock;
+
+  /// Places an orb for the current player at ([x], [y]).
   ///
-  /// Returns a stream of intermediate states for animating chain reactions.
-  /// The stream will be empty if the move is invalid.
+  /// Emits the board with the orb placed, then for every explosion wave a state
+  /// with the exploded cells emptied and their orbs in `flyingAtoms`, waits
+  /// [flightDuration] (no timer at all when it is zero), and emits the board
+  /// with the orbs landed. The chain stops as soon as one player owns the
+  /// board; that last state has `isGameOver` and `winner` set.
+  ///
+  /// The stream is empty if the move is invalid.
   Stream<GameState> call(
     GameState state,
     int x,
-    int y,
-  ) async* {
+    int y, {
+    Duration flightDuration = const Duration(
+      milliseconds: AppDimensions.flightDurationMs,
+    ),
+  }) async* {
     if (!_rules.isValidMove(state, x, y)) return;
 
-    final currentPlayer = state.currentPlayer;
-    final grid = _copyGrid(state.grid);
-
-    // Add atom to the cell
-    grid[y][x] = grid[y][x].copyWith(
-      atomCount: grid[y][x].atomCount + 1,
-      ownerId: currentPlayer.id,
-    );
-
-    final needsExplosion = grid[y][x].isAtCriticalMass;
-
-    final workingState = state.copyWith(
-      grid: grid,
+    final player = state.currentPlayer;
+    final working = state.copyWith(
+      grid: _rules.placeOrb(state.grid, x, y, player.id),
       isProcessing: true,
       totalMoves: state.totalMoves + 1,
     );
+    yield working;
 
-    yield workingState;
+    var grid = working.grid;
+    for (var waveIndex = 0; ; waveIndex++) {
+      final wave = _rules.explodeWave(grid, playerId: player.id);
+      if (wave == null) return;
 
-    if (needsExplosion) {
-      yield* _propagateExplosions(
-        workingState,
-        Queue<Cell>.from([grid[y][x]]),
+      yield working.copyWith(
+        grid: wave.departed,
+        flyingAtoms: _flyingAtoms(working, wave, waveIndex),
       );
-    }
-  }
-
-  /// Handles chain explosions using a queue-based approach with flight animation phases.
-  Stream<GameState> _propagateExplosions(
-    GameState state,
-    Queue<Cell> explosionQueue,
-  ) async* {
-    final grid = _copyGrid(state.grid);
-    final rows = grid.length;
-    final cols = grid[0].length;
-    final currentOwnerId = state.currentPlayer.id;
-    final currentPlayer = state.currentPlayer; // Used for color
-
-    while (explosionQueue.isNotEmpty) {
-      // 1. Identify Cells Exploding in this Wave
-      final explodingCell = explosionQueue.removeFirst();
-      final cx = explodingCell.x;
-      final cy = explodingCell.y;
-
-      if (!grid[cy][cx].isAtCriticalMass) continue;
-
-      // 2. Prepare Explosion Data
-      final neighbors = _rules.getNeighbors(cx, cy, rows, cols);
-      final atomsToRemove = neighbors.length; // 2, 3, or 4
-
-      final newAtomCount = grid[cy][cx].atomCount - atomsToRemove;
-
-      // 3. Phase 1: Remove atoms from source, Spawn Flying Atoms
-      grid[cy][cx] = grid[cy][cx].copyWith(
-        atomCount: newAtomCount,
-        ownerId: newAtomCount <= 0 ? null : grid[cy][cx].ownerId,
-      );
-
-      final flyingAtoms = <FlyingAtom>[];
-      var neighborIndex = 0;
-      for (final n in neighbors) {
-        flyingAtoms.add(
-          FlyingAtom(
-            // Deterministic ID: "fly_moveCount_fromX_fromY_neighborIndex"
-            id: 'fly_${state.totalMoves}_${cx}_${cy}_$neighborIndex',
-            fromX: cx,
-            fromY: cy,
-            toX: n.x,
-            toY: n.y,
-            color: currentPlayer.color,
-          ),
-        );
-        neighborIndex++;
+      if (flightDuration > Duration.zero) {
+        await Future<void>.delayed(flightDuration);
       }
 
-      // Yield State: Source empty, atoms flying
-      yield state.copyWith(grid: _copyGrid(grid), flyingAtoms: flyingAtoms);
+      grid = wave.landed;
+      final landed = working.copyWith(grid: grid, flyingAtoms: const []);
 
-      // Wait for flight
-      await Future<void>.delayed(
-        const Duration(milliseconds: AppDimensions.flightDurationMs),
-      ); // Flight duration
-
-      // 4. Phase 2: Land Atoms
-      for (final n in neighbors) {
-        final neighbor = grid[n.y][n.x];
-        grid[n.y][n.x] = neighbor.copyWith(
-          atomCount: neighbor.atomCount + 1,
-          ownerId: currentOwnerId, // Conquered!
-        );
-
-        if (grid[n.y][n.x].isAtCriticalMass) {
-          explosionQueue.add(grid[n.y][n.x]);
-        }
-      }
-
-      final landedState = state.copyWith(
-        grid: _copyGrid(grid),
-        flyingAtoms: [], // Clear flying atoms
-      );
-
-      // Stop propagation immediately once winner is determined.
-      final winner = _winnerAfterExplosionWave(state, grid);
-      if (winner != null) {
-        yield landedState.copyWith(
-          winner: winner,
+      // A win ends the chain; the opening round cannot produce one.
+      final winnerId = state.isOpeningRound ? null : _rules.soleOwnerId(grid);
+      if (winnerId != null) {
+        yield landed.copyWith(
+          winner: state.players.firstWhere((p) => p.id == winnerId),
           isGameOver: true,
           isProcessing: false,
-          endTime: DateTime.now(),
+          endTime: _clock(),
         );
         return;
       }
 
-      // Yield State: Atoms landed (flying cleared)
-      yield landedState;
+      yield landed;
     }
   }
 
-  Player? _winnerAfterExplosionWave(
+  /// The orbs launched by [wave]; ids are unique within a move because they
+  /// carry the wave index.
+  List<FlyingAtom> _flyingAtoms(
     GameState state,
-    List<List<Cell>> grid,
+    ExplosionWave wave,
+    int waveIndex,
   ) {
-    final ownersOnBoard = <String>{};
-    for (final row in grid) {
-      for (final cell in row) {
-        final ownerId = cell.ownerId;
-        if (ownerId != null) {
-          ownersOnBoard.add(ownerId);
-        }
-      }
-    }
-
-    final effectiveTurnCount = state.turnCount + 1;
-    if (ownersOnBoard.length != 1 ||
-        effectiveTurnCount <= state.players.length) {
-      return null;
-    }
-
-    final winnerId = ownersOnBoard.first;
-    for (final player in state.players) {
-      if (player.id == winnerId) {
-        return player;
-      }
-    }
-    return null;
-  }
-
-  /// Creates a deep copy of the grid.
-  List<List<Cell>> _copyGrid(List<List<Cell>> grid) {
-    return grid.map(List<Cell>.from).toList();
-  }
-}
-
-/// Static helper for checking valid moves without instantiating the use case.
-class MoveValidator {
-  const MoveValidator._();
-
-  /// Checks if a move is valid for the current player.
-  static bool isValidMove(
-    GameState state,
-    int x,
-    int y, {
-    bool checkProcessing = true,
-  }) {
-    if (state.isGameOver) return false;
-    if (checkProcessing && state.isProcessing) return false;
-    if (y < 0 || y >= state.rows || x < 0 || x >= state.cols) return false;
-    final cell = state.grid[y][x];
-    return cell.ownerId == null || cell.ownerId == state.currentPlayer.id;
+    final color = state.currentPlayer.color;
+    return [
+      for (var i = 0; i < wave.sources.length; i++)
+        for (var k = 0; k < wave.targets[i].length; k++)
+          FlyingAtom(
+            id:
+                'fly_${state.totalMoves}_${waveIndex}_'
+                '${wave.sources[i].x}_${wave.sources[i].y}_$k',
+            fromX: wave.sources[i].x,
+            fromY: wave.sources[i].y,
+            toX: wave.targets[i][k].x,
+            toY: wave.targets[i][k].y,
+            color: color,
+          ),
+    ];
   }
 }

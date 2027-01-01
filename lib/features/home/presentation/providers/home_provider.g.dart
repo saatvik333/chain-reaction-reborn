@@ -41,13 +41,13 @@ final class HomeNotifierProvider
   }
 }
 
-String _$homeNotifierHash() => r'5dff705b2e50e1d120828e669d368f00cd2d0a31';
+String _$homeNotifierHash() => r'c462fc71b33d57fd6d6bba2478ea05009bfaea6f';
 
 abstract class _$HomeNotifier extends $Notifier<HomeState> {
   HomeState build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<HomeState, HomeState>;
     final element =
         ref.element
@@ -57,6 +57,6 @@ abstract class _$HomeNotifier extends $Notifier<HomeState> {
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }

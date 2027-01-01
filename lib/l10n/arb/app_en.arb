@@ -4,103 +4,160 @@
   "ok": "OK",
   "cancel": "Cancel",
   "save": "Save",
-  "back": "Back",
-  "playersLabel": "PLAYERS",
-  "gridSizeLabel": "GRID SIZE",
-  "orbsLabel": "ORBS",
-  "startGame": "Start Game",
-  "gridSizeXSmall": "X Small",
+  "playersLabel": "Players",
+  "gridSizeLabel": "Grid size",
+  "startGame": "Start game",
+  "gridSizeXSmall": "Extra small",
   "gridSizeSmall": "Small",
   "gridSizeMedium": "Medium",
   "gridSizeLarge": "Large",
-  "gridSizeXLarge": "X Large",
+  "gridSizeXLarge": "Extra large",
   "paused": "Paused",
   "resume": "Resume",
-  "newGame": "New Game",
-  "exitGame": "Exit Game",
-  "winner": "Winner!",
-  "playAgain": "Play Again",
-  "mainMenu": "Main Menu",
-  "totalMoves": "Total Moves",
+  "newGame": "New game",
+  "exitGame": "Exit game",
+  "winner": "Winner",
+  "playAgain": "Play again",
+  "mainMenu": "Main menu",
+  "totalMoves": "Total moves",
   "duration": "Duration",
   "territory": "Territory",
   "settingsTitle": "Settings",
-  "preferencesHeader": "PREFERENCES",
-  "playerSettingsHeader": "PLAYER SETTINGS",
-  "hapticFeedback": "Haptic Feedback",
-  "hapticFeedbackSubtitle": "Vibration on touch",
-  "darkMode": "Dark Mode",
-  "darkModeSubtitle": "Switch between light and dark",
-  "resetSettings": "Reset Settings",
-  "on": "ON",
-  "off": "OFF",
-  "atomRotation": "Atom Rotation",
-  "atomRotationSubtitle": "Spinning animation",
-  "atomVibration": "Atom Vibration",
-  "atomVibrationSubtitle": "Critical mass shake",
-  "atomBreathing": "Atom Breathing",
-  "atomBreathingSubtitle": "Pulse animation",
-  "cellHighlight": "Cell Highlight",
-  "cellHighlightSubtitle": "Tint occupied cells",
-  "editPlayerTitle": "Edit Player",
-  "nameLabel": "Name",
-  "themesTitle": "Themes",
-  "availableThemesHeader": "AVAILABLE THEMES",
-  "getMoreThemes": "Get More Themes",
+  "themeModeTitle": "Appearance",
+  "themeModeSystem": "System",
+  "themeModeLight": "Light",
+  "themeModeDark": "Dark",
+  "hapticFeedback": "Haptic feedback",
+  "hapticFeedbackSubtitle": "Vibrate when orbs are placed or burst",
+  "resetSettings": "Reset settings",
+  "resetSettingsConfirm": "Reset",
+  "settingsResetDone": "Settings reset",
+  "resetSettingsQuestion": "Reset appearance, haptic feedback, orb animations, cell highlight and player names? Your color theme is kept.",
+  "keepSettings": "Keep",
+  "themeSettingLabel": "Theme",
+  "orbSpin": "Orb spin",
+  "orbSpinSubtitle": "Orbs slowly turn inside their cell",
+  "orbShake": "Orb shake",
+  "orbShakeSubtitle": "Orbs that are about to burst tremble",
+  "orbPulse": "Orb pulse",
+  "orbPulseSubtitle": "Orbs gently grow and shrink",
+  "cellHighlight": "Cell highlight",
+  "cellHighlightSubtitle": "Tint cells that hold orbs",
+  "editPlayerTitle": "Edit player {index}",
+  "@editPlayerTitle": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      }
+    }
+  },
   "shopTitle": "Shop",
-  "removeAdsHeader": "REMOVE ADS",
-  "themePacksHeader": "THEME PACKS",
-  "purchasesHeader": "PURCHASES",
-  "adFreeTitle": "Ad-Free Experience",
-  "adFreeSubtitle": "Play without interruptions",
-  "restorePurchasesText": "Already bought items? Restore your previous purchases.",
-  "restorePurchasesButton": "Restore Purchases",
-  "retroThemeTitle": "Retro Theme",
-  "retroThemeSubtitle": "8-bit style graphics",
-  "neonThemeTitle": "Neon Nights",
-  "neonThemeSubtitle": "High contrast glow",
-  "pastelThemeTitle": "Pastel Dream",
-  "pastelThemeSubtitle": "Soft color palette",
+  "restorePurchasesText": "Bought theme packs before, or on another device? Restore them here.",
+  "restorePurchasesButton": "Restore purchases",
   "infoTitle": "Info",
-  "howToPlayHeader": "HOW TO PLAY",
-  "aboutHeader": "ABOUT",
-  "supportHeader": "SUPPORT",
+  "howToPlayHeader": "How to play",
   "versionLabel": "Version",
   "developerLabel": "Developer",
-  "privacyPolicy": "Privacy Policy",
-  "contactMe": "Contact Me",
-  "supportMessage": "Experiencing issues or have a suggestion? I'd love to hear from you.",
-  "htpBullet1": "Players take turns placing orbs in their cells. Once a cell reaches critical mass, it explodes into surrounding cells.",
-  "htpBullet2": "Explosions can cause chain reactions. Opponent cells captured by explosions change color to yours.",
-  "htpBullet3": "Critical Mass: Corner = 2, Edge = 3, Center = 4. The winner is the last player with orbs on the board.",
+  "privacyPolicy": "Privacy policy",
+  "contactLabel": "Contact",
+  "linkOpenFailed": "Couldn't open it. Copied to the clipboard.",
+  "htpBullet1": "Take turns placing an orb in an empty cell or one you already own. When a cell reaches critical mass, it bursts and sends one orb to each neighboring cell.",
+  "htpBullet2": "Bursts can set off chain reactions. Every cell an orb lands in becomes yours, along with all the orbs in it.",
+  "htpBullet3": "Critical mass: corner 2, edge 3, center 4. Once everyone has moved, a player with no orbs left is out. The last player with orbs on the board wins.",
   "developerName": "saatvik333",
   "supportEmail": "saatvik333sharma@gmail.com",
-  "menuLabel": "Chain Reaction",
   "aboutLabel": "About",
   "viewLabel": "View",
   "toggleFullscreen": "Toggle Fullscreen",
-  "appLegalese": "2026 Saatvik",
-  "computerThinking": "Computer Thinking...",
-  "unknownGrid": "Unknown",
-  "gameModeLabel": "GAME MODE",
-  "localMultiplayer": "Local Multiplayer",
-  "vsComputer": "Vs Computer",
+  "appLegalese": "© 2026 Saatvik Sharma. Licensed under GPLv3.",
+  "computerThinking": "Computer is thinking…",
+  "playerTurn": "{name}'s turn",
+  "@playerTurn": {
+    "description": "Announced to screen readers when it becomes this player's turn.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "defaultPlayerName": "Player {index}",
+  "@defaultPlayerName": {
+    "description": "Name of a player who has not set a custom name.",
+    "placeholders": {
+      "index": {
+        "type": "int"
+      }
+    }
+  },
+  "pauseGame": "Pause game",
+  "undoMove": "Undo move",
+  "newGameQuestion": "Discard this game and start over?",
+  "keepPlaying": "Keep playing",
+  "startOver": "Start over",
+  "gameModeLabel": "Game mode",
+  "localMultiplayer": "With friends",
+  "vsComputer": "Vs computer",
   "next": "Next",
-  "supportDevelopmentHeader": "SUPPORT DEVELOPMENT",
-  "continueGame": "Continue Game",
-  "noSavedGameFound": "No saved game found.",
-  "difficultyLabel": "DIFFICULTY",
+  "continueGame": "Continue game",
+  "difficultyLabel": "Difficulty",
   "computerPlayer": "Computer",
-  "backToModeSelection": "Back to mode selection",
+  "difficultyEasy": "Easy",
+  "difficultyMedium": "Medium",
+  "difficultyHard": "Hard",
+  "difficultyExtreme": "Extreme",
+  "difficultyGod": "God",
+  "previousPlayerCount": "Previous player count",
+  "nextPlayerCount": "Next player count",
+  "previousDifficulty": "Previous difficulty",
+  "nextDifficulty": "Next difficulty",
+  "previousGridSize": "Previous grid size",
+  "nextGridSize": "Next grid size",
+  "savedGameSummaryLocal": "{playerCount, plural, =1{1 player} other{{playerCount} players}} · {gridSize} grid",
+  "@savedGameSummaryLocal": {
+    "description": "Summary of the saved game shown under the Continue game button for a local multiplayer game.",
+    "placeholders": {
+      "playerCount": {
+        "type": "int"
+      },
+      "gridSize": {
+        "type": "String"
+      }
+    }
+  },
+  "savedGameSummaryComputer": "{mode} · {difficulty} · {gridSize} grid",
+  "@savedGameSummaryComputer": {
+    "description": "Summary of the saved game shown under the Continue game button for a game against the computer.",
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      },
+      "difficulty": {
+        "type": "String"
+      },
+      "gridSize": {
+        "type": "String"
+      }
+    }
+  },
+  "versionUnknown": "Unknown",
+  "linkCopiedToClipboard": "Couldn't open the link. Copied it to the clipboard instead.",
   "gameBoardLabel": "Game board",
   "gameBoardHint": "Select a cell to place an orb",
-  "emptyCellOwner": "Empty",
-  "orb": "orb",
-  "orbs": "orbs",
-  "cellHint": "Tap to place an orb",
-  "cellSemanticLabel": "Row {row}, column {column}, owned by {owner}, {atomCount} {orbOrOrbs}",
-  "@cellSemanticLabel": {
-    "description": "Accessibility label for a game board cell.",
+  "cellEmpty": "Row {row}, column {column}, empty",
+  "@cellEmpty": {
+    "description": "Accessibility label for an empty game board cell.",
+    "placeholders": {
+      "row": {
+        "type": "int"
+      },
+      "column": {
+        "type": "int"
+      }
+    }
+  },
+  "cellOwned": "Row {row}, column {column}, {owner}, {count, plural, =1{1 orb} other{{count} orbs}}",
+  "@cellOwned": {
+    "description": "Accessibility label for a game board cell holding orbs of the player named owner.",
     "placeholders": {
       "row": {
         "type": "int"
@@ -108,29 +165,58 @@
       "column": {
         "type": "int"
       },
-      "owner": {},
-      "atomCount": {
-        "type": "int"
+      "owner": {
+        "type": "String"
       },
-      "orbOrOrbs": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
-  "editPlayerName": "Edit player {index} name",
+  "editPlayerNameHint": "Edit name",
   "ownedLabel": "Owned",
-  "currentlyOwned": "Currently owned",
-  "unlockTheme": "Unlock {themeName}",
-  "buyCoffee": "Buy Coffee",
-  "supportDeveloperExternal": "Open support link",
-  "supportDeveloper": "Support developer",
+  "buyCoffee": "Buy me a coffee",
+  "supportDeveloper": "A one-off tip to support development",
   "openLabel": "Open",
-  "supportLinkCopied": "Support link copied",
-  "visitSupportLink": "Visit support link: {link}",
-  "restoringPurchases": "Restoring purchases...",
+  "restoringPurchases": "Restoring…",
   "lockedThemeLabel": "{themeName}, locked theme",
   "themeLabel": "{themeName} theme",
-  "shopError": "Shop error: {error}",
-  "themePackTitle": "{themeName} Theme",
-  "unlockThemeForPrice": "Unlock this theme for {price}",
+  "themePackTitle": "{themeName} theme pack",
   "buy": "Buy",
-  "routeError": "Route error: {error}"
+  "purchasesUnsupported": "Purchases are available in the Android app.",
+  "shopLoading": "Loading…",
+  "shopLoadFailed": "Couldn't load the shop. Check your connection and try again.",
+  "shopRetry": "Retry",
+  "shopItemLoadFailed": "Couldn't load",
+  "themePackLocked": "Locked",
+  "themeInUse": "In use",
+  "useTheme": "Use",
+  "restoreButton": "Restore",
+  "productUnavailableLabel": "Unavailable",
+  "purchasingLabel": "Purchasing…",
+  "purchasePendingLabel": "Pending",
+  "themeUnlocked": "{themeName} theme pack unlocked",
+  "coffeeThanks": "Thanks for the coffee!",
+  "purchasePending": "Payment pending. Your purchase unlocks once the payment clears.",
+  "purchaseCancelled": "Purchase cancelled",
+  "purchaseFailedAlreadyOwned": "You already own this. Restoring your purchases…",
+  "purchaseFailedNetwork": "Couldn't reach the store. Check your connection and try again.",
+  "purchaseFailedStoreUnavailable": "The store isn't available on this device.",
+  "purchaseFailedProductUnavailable": "This item isn't available right now.",
+  "purchaseFailedVerification": "This purchase couldn't be verified, so it wasn't completed.",
+  "purchaseFailedNotSaved": "Couldn't save this purchase on your device. It will be restored the next time you open the app.",
+  "purchaseFailedNotStarted": "Couldn't open the store. Try again.",
+  "purchaseFailedUnknown": "The purchase didn't go through. Try again.",
+  "restoreCompleted": "{count, plural, =0{Nothing to restore} =1{Restored 1 theme pack} other{Restored {count} theme packs}}",
+  "@restoreCompleted": {
+    "description": "Result of a restore the user asked for: how many theme packs the store confirmed.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "restoreFailed": "Couldn't restore purchases. Check your connection and try again.",
+  "routeErrorTitle": "Page not found",
+  "routeErrorMessage": "This page doesn't exist or can no longer be opened."
 }

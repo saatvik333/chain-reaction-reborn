@@ -1,10 +1,15 @@
 import 'dart:async';
+import 'dart:developer';
+
 import 'package:chain_reaction/core/presentation/widgets/desktop_integration_wrapper.dart';
-import 'package:chain_reaction/core/theme/custom_transitions.dart';
+import 'package:chain_reaction/core/services/platform_support.dart';
+import 'package:chain_reaction/core/theme/app_palette_scope.dart';
+import 'package:chain_reaction/core/theme/material_theme.dart';
 import 'package:chain_reaction/core/theme/providers/theme_provider.dart';
 import 'package:chain_reaction/features/game/data/repositories/game_repository_impl.dart';
 import 'package:chain_reaction/features/game/presentation/providers/game_providers.dart';
 import 'package:chain_reaction/features/settings/presentation/providers/settings_providers.dart';
+import 'package:chain_reaction/features/shop/presentation/providers/shop_provider.dart';
 import 'package:chain_reaction/l10n/generated/app_localizations.dart';
 import 'package:chain_reaction/routing/app_router.dart';
 import 'package:flutter/foundation.dart';
@@ -16,62 +21,81 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:window_manager/window_manager.dart';
 
+/// Shortest side (in logical pixels) from which a screen counts as a tablet.
+const double _tabletShortestSide = 600;
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // Desktop Window Management
-  if (!kIsWeb &&
-      (defaultTargetPlatform == TargetPlatform.windows ||
-          defaultTargetPlatform == TargetPlatform.linux ||
-          defaultTargetPlatform == TargetPlatform.macOS)) {
-    await windowManager.ensureInitialized();
+  if (isDesktopPlatform) await _showDesktopWindow();
 
-    const windowOptions = WindowOptions(
-      size: Size(1024, 768),
-      minimumSize: Size(800, 600),
-      center: true,
-      backgroundColor: Colors.transparent,
-      skipTaskbar: false,
-      title: 'Chain Reaction Reborn',
-    );
+  final prefs = await _loadPreferences();
 
-    await windowManager.waitUntilReadyToShow(windowOptions, () async {
-      await windowManager.show();
-      await windowManager.focus();
-    });
-  }
+  final container = ProviderContainer(
+    overrides: [
+      sharedPreferencesProvider.overrideWithValue(prefs),
+      gameRepositoryProvider.overrideWithValue(GameRepositoryImpl(prefs)),
+    ],
+  );
 
-  // Only lock orientation on mobile devices (Android/iOS)
-  // On Web/Desktop, let the user resize the window freely.
-  if (!kIsWeb &&
-      (defaultTargetPlatform == TargetPlatform.android ||
-          defaultTargetPlatform == TargetPlatform.iOS)) {
-    final view = WidgetsBinding.instance.platformDispatcher.views.first;
-    final logicalSize = view.physicalSize / view.devicePixelRatio;
-    final isPhone = logicalSize.shortestSide < 600;
-
-    // Keep portrait lock for compact phones, allow full rotation on tablets.
-    await SystemChrome.setPreferredOrientations(
-      isPhone
-          ? <DeviceOrientation>[
-              DeviceOrientation.portraitUp,
-              DeviceOrientation.portraitDown,
-            ]
-          : <DeviceOrientation>[],
+  // Purchases can complete while no shop screen is open, and an unowned
+  // premium theme must be reverted at startup: both providers have to exist
+  // before the first frame.
+  try {
+    container
+      ..read(iapServiceProvider)
+      ..read(themeOwnershipGuardProvider);
+  } on Object catch (error, stackTrace) {
+    log(
+      'In-app purchases unavailable',
+      name: 'main',
+      error: error,
+      stackTrace: stackTrace,
     );
   }
-
-  final prefs = await SharedPreferences.getInstance();
 
   runApp(
-    ProviderScope(
-      overrides: [
-        sharedPreferencesProvider.overrideWithValue(prefs),
-        gameRepositoryProvider.overrideWithValue(GameRepositoryImpl(prefs)),
-      ],
-      child: const MainApp(),
-    ),
+    UncontrolledProviderScope(container: container, child: const MainApp()),
   );
+}
+
+Future<void> _showDesktopWindow() async {
+  await windowManager.ensureInitialized();
+
+  const windowOptions = WindowOptions(
+    size: Size(1024, 768),
+    minimumSize: Size(800, 600),
+    center: true,
+    backgroundColor: Colors.transparent,
+    skipTaskbar: false,
+    // Native fallback; the localized title comes from `onGenerateTitle`.
+    title: 'Chain Reaction Reborn',
+  );
+
+  await windowManager.waitUntilReadyToShow(windowOptions, () async {
+    await windowManager.show();
+    await windowManager.focus();
+  });
+}
+
+/// Opens the preferences store; falls back to an in-memory one when the
+/// stored data cannot be read (corrupt file, blocked web storage), so the app
+/// still starts, with defaults that are not persisted.
+Future<SharedPreferences> _loadPreferences() async {
+  try {
+    return await SharedPreferences.getInstance();
+  } on Object catch (error, stackTrace) {
+    log(
+      'Preferences unavailable; settings and saved games will not persist',
+      name: 'main',
+      error: error,
+      stackTrace: stackTrace,
+    );
+    // The only way to get an in-memory SharedPreferences.
+    // ignore: invalid_use_of_visible_for_testing_member
+    SharedPreferences.setMockInitialValues({});
+    return SharedPreferences.getInstance();
+  }
 }
 
 class MainApp extends ConsumerStatefulWidget {
@@ -81,34 +105,90 @@ class MainApp extends ConsumerStatefulWidget {
   ConsumerState<MainApp> createState() => _MainAppState();
 }
 
-class _MainAppState extends ConsumerState<MainApp> {
+class _MainAppState extends ConsumerState<MainApp> with WidgetsBindingObserver {
+  bool? _lockedToPortrait;
+
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     unawaited(_setHighRefreshRate());
+    // The view has a real size only once the first frame is laid out.
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => _applyOrientationLock(),
+    );
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangePlatformBrightness() {
+    ref
+        .read(themeProvider.notifier)
+        .syncPlatformBrightness(
+          WidgetsBinding.instance.platformDispatcher.platformBrightness,
+        );
+  }
+
+  /// Re-evaluated on every metrics change so unfolding a foldable frees the
+  /// orientation.
+  @override
+  void didChangeMetrics() => _applyOrientationLock();
+
+  /// Phones stay in portrait; tablets and foldables may rotate. Desktop and
+  /// web windows resize freely.
+  void _applyOrientationLock() {
+    if (!isMobilePlatform || !mounted) return;
+    final view = View.of(context);
+    if (view.physicalSize.isEmpty) return;
+
+    final shortestSide = view.physicalSize.shortestSide / view.devicePixelRatio;
+    final lockToPortrait = shortestSide < _tabletShortestSide;
+    if (lockToPortrait == _lockedToPortrait) return;
+    _lockedToPortrait = lockToPortrait;
+
+    unawaited(
+      SystemChrome.setPreferredOrientations(
+        lockToPortrait
+            ? const [
+                DeviceOrientation.portraitUp,
+                DeviceOrientation.portraitDown,
+              ]
+            : const [],
+      ),
+    );
   }
 
   Future<void> _setHighRefreshRate() async {
-    // High refresh rate is mainly an Android specific API setup
-    // Check for Android via Foundation to be Web-safe
-    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
-      try {
-        await FlutterDisplayMode.setHighRefreshRate();
-      } on Object {
-        // Fail silently, platform might not support it
-      }
+    if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return;
+    try {
+      await FlutterDisplayMode.setHighRefreshRate();
+    } on Object catch (error) {
+      // Not every device exposes display modes.
+      log('High refresh rate unavailable', name: 'main', error: error);
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final themeState = ref.watch(themeProvider);
-
+    final (:currentTheme, :themeMode, :isDarkMode) = ref.watch(
+      themeProvider.select(
+        (s) => (
+          currentTheme: s.currentTheme,
+          themeMode: s.themeMode,
+          isDarkMode: s.isDarkMode,
+        ),
+      ),
+    );
     final router = ref.watch(goRouterProvider);
 
     return MaterialApp.router(
       routerConfig: router,
-      title: 'Chain Reaction Reborn',
+      onGenerateTitle: (context) => AppLocalizations.of(context)!.appName,
       debugShowCheckedModeBanner: false,
       localizationsDelegates: const [
         AppLocalizations.delegate,
@@ -119,48 +199,18 @@ class _MainAppState extends ConsumerState<MainApp> {
       supportedLocales: const [
         Locale('en'), // English
       ],
-      theme: ThemeData(
-        brightness: themeState.isDarkMode ? Brightness.dark : Brightness.light,
-        scaffoldBackgroundColor: themeState.bg,
-        appBarTheme: AppBarTheme(
-          systemOverlayStyle: SystemUiOverlayStyle(
-            statusBarColor: Colors.transparent,
-            statusBarIconBrightness: themeState.isDarkMode
-                ? Brightness.light
-                : Brightness.dark,
-            statusBarBrightness: themeState.isDarkMode
-                ? Brightness.dark
-                : Brightness.light,
-          ),
-        ),
-        colorScheme: ColorScheme(
-          brightness: themeState.isDarkMode
-              ? Brightness.dark
-              : Brightness.light,
-          primary: themeState.fg,
-          onPrimary: themeState.bg,
-          secondary: themeState.subtitle,
-          onSecondary: themeState.bg,
-          surface: themeState.surface,
-          onSurface: themeState.fg,
-          error: themeState.currentTheme.red,
-          onError: Colors.white,
-        ),
-        pageTransitionsTheme: const PageTransitionsTheme(
-          builders: {
-            TargetPlatform.android: FluidFadePageTransitionsBuilder(),
-            TargetPlatform.iOS: FluidFadePageTransitionsBuilder(),
-            TargetPlatform.macOS: FluidFadePageTransitionsBuilder(),
-            TargetPlatform.windows: FluidFadePageTransitionsBuilder(),
-            TargetPlatform.linux: FluidFadePageTransitionsBuilder(),
-          },
-        ),
-      ),
+      themeMode: themeMode,
+      theme: buildMaterialTheme(currentTheme, isDark: false),
+      darkTheme: buildMaterialTheme(currentTheme, isDark: true),
       builder: (context, child) {
-        // Wrap the entire app (Navigator) in desktop integration wrapper
-        return DesktopIntegrationWrapper(
-          navigatorKey: router.routerDelegate.navigatorKey,
-          child: child ?? const SizedBox(),
+        return AppPaletteScope(
+          child: AnnotatedRegion<SystemUiOverlayStyle>(
+            value: systemOverlayStyleFor(isDark: isDarkMode),
+            child: DesktopIntegrationWrapper(
+              navigatorKey: router.routerDelegate.navigatorKey,
+              child: child ?? const SizedBox.shrink(),
+            ),
+          ),
         );
       },
     );

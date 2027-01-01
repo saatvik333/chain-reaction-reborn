@@ -1,10 +1,12 @@
 import 'dart:async';
 
-import 'package:chain_reaction/core/constants/constants.dart';
+import 'package:chain_reaction/core/services/platform_support.dart';
+import 'package:chain_reaction/core/utils/app_version.dart';
 import 'package:chain_reaction/l10n/generated/app_localizations.dart';
-import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:window_manager/window_manager.dart';
 
 class QuitIntent extends Intent {
@@ -20,10 +22,11 @@ class ToggleFullscreenIntent extends Intent {
 }
 
 /// A wrapper that adds Desktop-specific integrations:
-/// - Global Keyboard Shortcuts (Esc, F11, Ctrl+Q)
-/// - Native Menu Bar
-/// - Mouse Back/Forward button support
-class DesktopIntegrationWrapper extends StatelessWidget {
+/// - Keyboard shortcuts: Esc goes back everywhere; F11 (fullscreen) and
+///   Ctrl+Q (quit) exist only on desktop, where the window plugin does.
+/// - Native menu bar (macOS)
+/// - Mouse back button (desktop; browsers handle their own history)
+class DesktopIntegrationWrapper extends ConsumerWidget {
   const DesktopIntegrationWrapper({
     required this.child,
     required this.navigatorKey,
@@ -33,35 +36,17 @@ class DesktopIntegrationWrapper extends StatelessWidget {
   final GlobalKey<NavigatorState> navigatorKey;
 
   @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
 
     return PlatformMenuBar(
       menus: [
         PlatformMenu(
-          label: l10n?.menuLabel ?? 'Menu',
+          label: l10n.appName,
           menus: [
             PlatformMenuItem(
-              label: l10n?.aboutLabel ?? 'About',
-              onSelected: () {
-                showAboutDialog(
-                  context: navigatorKey.currentContext!,
-                  applicationName: l10n?.appName ?? 'Chain Reaction',
-                  applicationVersion: AppConstants.appVersion,
-                  children: [
-                    const SizedBox(height: 12),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(Icons.copyright, size: 14),
-                        const SizedBox(width: 4),
-                        Text(l10n?.appLegalese ?? '2026 Saatvik'),
-                      ],
-                    ),
-                  ],
-                );
-              },
+              label: l10n.aboutLabel,
+              onSelected: () => unawaited(_showAbout(ref, l10n)),
             ),
             if (PlatformProvidedMenuItem.hasMenu(
               PlatformProvidedMenuItemType.quit,
@@ -72,45 +57,56 @@ class DesktopIntegrationWrapper extends StatelessWidget {
           ],
         ),
         PlatformMenu(
-          label: l10n?.viewLabel ?? 'View',
+          label: l10n.viewLabel,
           menus: [
             PlatformMenuItem(
-              label: l10n?.toggleFullscreen ?? 'Toggle Fullscreen',
+              label: l10n.toggleFullscreen,
               shortcut: const SingleActivator(LogicalKeyboardKey.f11),
-              onSelected: _toggleFullscreen,
+              onSelected: () => unawaited(_toggleFullscreen()),
             ),
           ],
         ),
       ],
       child: Shortcuts(
-        shortcuts: const <ShortcutActivator, Intent>{
-          SingleActivator(LogicalKeyboardKey.escape): GoBackIntent(),
-          SingleActivator(LogicalKeyboardKey.keyQ, control: true): QuitIntent(),
-          SingleActivator(LogicalKeyboardKey.f11): ToggleFullscreenIntent(),
+        shortcuts: <ShortcutActivator, Intent>{
+          const SingleActivator(LogicalKeyboardKey.escape):
+              const GoBackIntent(),
+          if (isDesktopPlatform) ...{
+            const SingleActivator(LogicalKeyboardKey.keyQ, control: true):
+                const QuitIntent(),
+            const SingleActivator(LogicalKeyboardKey.f11):
+                const ToggleFullscreenIntent(),
+          },
         },
         child: Actions(
           actions: <Type, Action<Intent>>{
             GoBackIntent: CallbackAction<GoBackIntent>(
-              onInvoke: (intent) =>
-                  unawaited(navigatorKey.currentState?.maybePop()),
+              onInvoke: (intent) {
+                _goBack();
+                return null;
+              },
             ),
             QuitIntent: CallbackAction<QuitIntent>(
               onInvoke: (intent) {
-                if (!kIsWeb) {
-                  unawaited(windowManager.close());
-                }
+                unawaited(windowManager.close());
                 return null;
               },
             ),
             ToggleFullscreenIntent: CallbackAction<ToggleFullscreenIntent>(
-              onInvoke: (intent) => unawaited(_toggleFullscreen()),
+              onInvoke: (intent) {
+                unawaited(_toggleFullscreen());
+                return null;
+              },
             ),
           },
           child: Listener(
             onPointerDown: (event) {
-              // Mouse Back Button (Often button 8, or "Back" on some mice)
-              if (event.buttons == 8) {
-                unawaited(navigatorKey.currentState?.maybePop());
+              // Browsers turn the back button into history navigation, which
+              // the router already follows; handling it here would pop twice.
+              if (isDesktopPlatform &&
+                  event.kind == PointerDeviceKind.mouse &&
+                  (event.buttons & kBackMouseButton) != 0) {
+                _goBack();
               }
             },
             child: child,
@@ -120,13 +116,35 @@ class DesktopIntegrationWrapper extends StatelessWidget {
     );
   }
 
-  Future<void> _toggleFullscreen() async {
-    if (kIsWeb) return; // WindowManager not supported on Web
-    final isFullScreen = await windowManager.isFullScreen();
-    if (isFullScreen) {
-      unawaited(windowManager.setFullScreen(false));
-    } else {
-      unawaited(windowManager.setFullScreen(true));
+  /// Pops one route. At the root there is nothing to go back to, so a desktop
+  /// window is never minimized by Esc or the mouse back button.
+  void _goBack() {
+    final navigator = navigatorKey.currentState;
+    if (navigator != null && navigator.canPop()) {
+      unawaited(navigator.maybePop());
     }
+  }
+
+  Future<void> _showAbout(WidgetRef ref, AppLocalizations l10n) async {
+    String? version;
+    try {
+      version = await ref.read(appVersionProvider.future);
+    } on Object {
+      // Show the dialog without a version rather than not at all.
+    }
+    final context = navigatorKey.currentContext;
+    if (context == null || !context.mounted) return;
+    showAboutDialog(
+      context: context,
+      applicationName: l10n.appName,
+      applicationVersion: version,
+      applicationLegalese: l10n.appLegalese,
+    );
+  }
+
+  Future<void> _toggleFullscreen() async {
+    if (!isDesktopPlatform) return;
+    final isFullScreen = await windowManager.isFullScreen();
+    await windowManager.setFullScreen(!isFullScreen);
   }
 }

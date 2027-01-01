@@ -1,9 +1,10 @@
+import 'dart:math' as math;
+
 import 'package:chain_reaction/core/constants/app_dimensions.dart';
+import 'package:chain_reaction/core/design/design.dart';
 import 'package:chain_reaction/core/presentation/widgets/pill_button.dart';
-import 'package:chain_reaction/core/presentation/widgets/responsive_container.dart';
 import 'package:chain_reaction/core/theme/providers/theme_provider.dart';
-import 'package:chain_reaction/features/game/domain/entities/player.dart';
-import 'package:chain_reaction/features/game/presentation/providers/providers.dart';
+import 'package:chain_reaction/features/game/presentation/widgets/atom_painter.dart';
 import 'package:chain_reaction/l10n/generated/app_localizations.dart';
 import 'package:chain_reaction/routing/route_args.dart';
 import 'package:chain_reaction/routing/routes.dart';
@@ -11,186 +12,122 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+/// The result of a finished game, in one centred column: who won, the
+/// game's statistics, then Play again and Main menu. It replaces the game
+/// page, so back returns to Home.
 class WinnerScreen extends ConsumerWidget {
-  const WinnerScreen({
-    required this.playerCount,
-    required this.gridSize,
-    super.key,
-    this.winnerPlayerIndex = 1,
-    this.winnerName,
-    this.totalMoves = 0,
-    this.gameDuration = '00:00',
-    this.territoryPercentage = 100,
-    this.aiDifficulty,
-  });
-  final int winnerPlayerIndex;
-  final String? winnerName;
-  final int totalMoves;
-  final String gameDuration;
-  final int territoryPercentage;
-  final int playerCount;
-  final String gridSize;
-  final AIDifficulty? aiDifficulty;
+  const WinnerScreen({required this.args, super.key});
+  final WinnerRouteArgs args;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final theme = ref.watch(themeProvider);
-    final resolvedWinnerName =
-        winnerName ?? ref.read(playerNamesProvider).getName(winnerPlayerIndex);
+    final p = context.palette;
     final l10n = AppLocalizations.of(context)!;
+    final winnerColor = ref.watch(
+      themeProvider.select((t) => t.getPlayerColor(args.winnerPlayerIndex)),
+    );
+    const gap = SizedBox(height: AppDimensions.paddingM);
 
-    return PopScope(
-      canPop: false,
-      onPopInvokedWithResult: (didPop, result) {
-        if (didPop) return;
-        context.goNamed(AppRouteNames.home);
-      },
-      child: Scaffold(
-        backgroundColor: theme.bg,
-        body: SafeArea(
-        child: ResponsiveContainer(
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              return SingleChildScrollView(
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(
-                    minHeight: constraints.maxHeight,
+    Widget stat(String label, String value) => SettingRow(
+      label: label,
+      semanticLabel: '$label, $value',
+      trailing: Text(
+        value,
+        style: AppType.label.copyWith(
+          color: p.fg,
+          fontFeatures: AppType.tabular,
+        ),
+      ),
+    );
+
+    return Material(
+      color: p.bg,
+      child: SafeArea(
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            // A quarter of the column, 64 to 120 across.
+            final discSize =
+                (math.min(constraints.maxWidth, AppDimensions.column) / 4)
+                    .clamp(64.0, 120.0);
+            return SingleChildScrollView(
+              padding: const EdgeInsets.all(AppDimensions.paddingL),
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  minHeight: math.max<double>(
+                    0,
+                    constraints.maxHeight - AppDimensions.paddingL * 2,
                   ),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppDimensions.paddingL,
+                ),
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      maxWidth: AppDimensions.column,
                     ),
                     child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        const SizedBox(height: AppDimensions.paddingXXL),
-                        Text(
-                          l10n.winner,
-                          style: TextStyle(
-                            color: theme.fg,
-                            fontSize: AppDimensions.fontGiant,
-                            fontWeight: FontWeight.bold,
-                            letterSpacing: -0.5,
+                        Semantics(
+                          header: true,
+                          label: l10n.winner,
+                          excludeSemantics: true,
+                          child: Text(
+                            AppType.caps(l10n.winner),
+                            textAlign: TextAlign.center,
+                            style: AppType.caption.copyWith(color: p.dim),
                           ),
                         ),
-                        const SizedBox(height: AppDimensions.spacingXXL),
-                        // Winner circle - constraint-based sizing
-                        LayoutBuilder(
-                          builder: (context, circleConstraints) {
-                            // Size as 20% of available width, clamped to 80-150
-                            final circleSize =
-                                (circleConstraints.maxWidth * 0.25).clamp(
-                                  80.0,
-                                  150.0,
-                                );
-                            return Container(
-                              width: circleSize,
-                              height: circleSize,
+                        gap,
+                        Center(
+                          child: SizedBox.square(
+                            dimension: discSize,
+                            child: DecoratedBox(
                               decoration: BoxDecoration(
-                                color: theme.currentTheme.getPlayerColor(
-                                  winnerPlayerIndex,
-                                  isDark: theme.isDarkMode,
-                                ),
+                                color: winnerColor,
                                 shape: BoxShape.circle,
-                                border: Border.all(
-                                  color: theme.currentTheme
-                                      .getPlayerColor(
-                                        winnerPlayerIndex,
-                                        isDark: theme.isDarkMode,
-                                      )
-                                      .withValues(alpha: 0.5),
-                                  width: 2,
-                                ),
+                                // Default width: 1dp, like an orb's outline.
+                                border: Border.all(color: orbOutlineColor(p)),
                               ),
-                            );
-                          },
-                        ),
-                        const SizedBox(height: AppDimensions.paddingL),
-                        Text(
-                          resolvedWinnerName,
-                          style: TextStyle(
-                            color: theme.fg,
-                            fontSize: AppDimensions.fontXXL,
-                            fontWeight: FontWeight.w600,
+                            ),
                           ),
                         ),
-
-                        const SizedBox(height: AppDimensions.paddingXXXL),
-
-                        _buildStatRow(
-                          l10n.totalMoves,
-                          totalMoves.toString(),
-                          theme,
+                        gap,
+                        Text(
+                          args.winnerName,
+                          textAlign: TextAlign.center,
+                          style: AppType.value(
+                            AppDimensions.fontGiant,
+                          ).copyWith(color: p.fg),
                         ),
                         const SizedBox(height: AppDimensions.paddingL),
-                        _buildStatRow(l10n.duration, gameDuration, theme),
+                        ...ruled([
+                          stat(l10n.totalMoves, '${args.totalMoves}'),
+                          stat(l10n.duration, args.gameDuration),
+                          stat(l10n.territory, '${args.territoryPercentage}%'),
+                        ], p.line),
                         const SizedBox(height: AppDimensions.paddingL),
-                        _buildStatRow(
-                          l10n.territory,
-                          '$territoryPercentage%',
-                          theme,
-                        ),
-
-                        const SizedBox(height: AppDimensions.paddingXXXL),
-
                         PillButton(
                           text: l10n.playAgain,
-                          onTap: () {
-                            // Restart the game with the same configuration
-                            context.pushReplacementNamed(
-                              AppRouteNames.game,
-                              extra: GameRouteArgs(
-                                playerCount: playerCount,
-                                gridSize: gridSize,
-                                aiDifficulty: aiDifficulty,
-                              ),
-                            );
-                          },
-                          width: double.infinity,
                           type: PillButtonType.primary,
+                          onTap: () => context.pushReplacementNamed(
+                            AppRouteNames.game,
+                            extra: args.playAgain,
+                          ),
                         ),
-                        const SizedBox(height: AppDimensions.paddingM),
+                        gap,
                         PillButton(
                           text: l10n.mainMenu,
-                          onTap: () {
-                            context.goNamed(AppRouteNames.home);
-                          },
-                          width: double.infinity,
+                          onTap: () => context.goNamed(AppRouteNames.home),
                         ),
-                        const SizedBox(height: AppDimensions.paddingXL),
                       ],
                     ),
                   ),
                 ),
-              );
-            },
-          ),
+              ),
+            );
+          },
         ),
       ),
-    ),
-    );
-  }
-
-  Widget _buildStatRow(String label, String value, ThemeState theme) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Text(
-          label,
-          style: TextStyle(
-            color: theme.subtitle,
-            fontSize: AppDimensions.fontL,
-          ),
-        ),
-        Text(
-          value,
-          style: TextStyle(
-            color: theme.fg,
-            fontSize: AppDimensions.fontXL,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-      ],
     );
   }
 }

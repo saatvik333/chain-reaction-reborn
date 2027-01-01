@@ -1,3 +1,4 @@
+import 'package:chain_reaction/core/constants/app_dimensions.dart';
 import 'package:chain_reaction/features/game/domain/entities/cell.dart';
 import 'package:chain_reaction/features/game/domain/entities/flying_atom.dart';
 import 'package:chain_reaction/features/game/domain/entities/player.dart';
@@ -54,6 +55,19 @@ abstract class GameState with _$GameState {
   /// Number of columns in the grid.
   int get cols => grid.isNotEmpty ? grid[0].length : 0;
 
+  /// Key of `AppDimensions.gridSizes` matching this grid, or null for a
+  /// custom size.
+  String? get gridSizeKey {
+    for (final entry in AppDimensions.gridSizes.entries) {
+      if (entry.value == (rows, cols)) return entry.key;
+    }
+    return null;
+  }
+
+  /// Whether the turn being played is part of the opening round, in which each
+  /// player places a first orb. Nobody can win or be eliminated during it.
+  bool get isOpeningRound => turnCount < players.length;
+
   /// Total cells in the grid.
   int get totalCells => rows * cols;
 
@@ -99,12 +113,14 @@ abstract class GameState with _$GameState {
     return end.difference(startTime);
   }
 
-  /// Formatted duration string (MM:SS).
+  /// Formatted duration string: `MM:SS`, or `H:MM:SS` from one hour on.
   String get formattedDuration {
     final d = duration;
     final minutes = d.inMinutes.remainder(60).toString().padLeft(2, '0');
     final seconds = d.inSeconds.remainder(60).toString().padLeft(2, '0');
-    return '$minutes:$seconds';
+    return d.inHours > 0
+        ? '${d.inHours}:$minutes:$seconds'
+        : '$minutes:$seconds';
   }
 
   @override

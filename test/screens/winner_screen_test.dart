@@ -1,91 +1,93 @@
-import 'package:chain_reaction/features/game/domain/entities/player.dart';
+import 'dart:async';
+
+import 'package:chain_reaction/features/game/presentation/screens/game_screen.dart';
 import 'package:chain_reaction/features/game/presentation/screens/winner_screen.dart';
-import 'package:chain_reaction/features/settings/domain/repositories/settings_repository.dart';
-import 'package:chain_reaction/features/settings/presentation/providers/settings_providers.dart';
-import 'package:chain_reaction/l10n/generated/app_localizations.dart';
+import 'package:chain_reaction/routing/route_args.dart';
+import 'package:chain_reaction/routing/routes.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-class MockSettingsRepository implements SettingsRepository {
-  @override
-  Future<bool?> getDarkMode() async => true;
+import 'game_test_app.dart';
 
-  @override
-  Future<bool?> getHapticOn() async => true;
+const result = WinnerRouteArgs(
+  winnerPlayerIndex: 2,
+  winnerName: 'Computer',
+  totalMoves: 17,
+  gameDuration: '01:05',
+  territoryPercentage: 63,
+  playAgain: NewGameArgs(playerCount: 2, gridSize: 'small'),
+);
 
-  @override
-  Future<String?> getThemeName() async => 'Default';
+/// Opens the winner page for [result] over the stand-in Home.
+Future<void> pumpWinner(
+  WidgetTester tester, {
+  double textScale = 1,
+  Size? size,
+}) async {
+  final router = await pumpRoutedApp(tester, textScale: textScale, size: size);
+  unawaited(router.pushNamed(AppRouteNames.winner, extra: result));
+  await tester.pumpAndSettle();
+}
 
-  @override
-  Future<void> setDarkMode({required bool value}) async {}
-
-  @override
-  Future<void> setHapticOn({required bool value}) async {}
-
-  @override
-  Future<void> setThemeName(String value) async {}
-
-  @override
-  Future<bool?> getAtomRotationOn() async => true;
-
-  @override
-  Future<void> setAtomRotationOn({required bool value}) async {}
-
-  @override
-  Future<bool?> getAtomVibrationOn() async => true;
-
-  @override
-  Future<void> setAtomVibrationOn({required bool value}) async {}
-
-  @override
-  Future<bool?> getCellHighlightOn() async => true;
-
-  @override
-  Future<void> setCellHighlightOn({required bool value}) async {}
-
-  @override
-  Future<bool?> getAtomBreathingOn() async => true;
-
-  @override
-  Future<void> setAtomBreathingOn({required bool value}) async {}
-
-  @override
-  Future<void> clearSettings() async {}
+Future<void> tapText(WidgetTester tester, String text) async {
+  await tester.ensureVisible(find.text(text));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text(text));
+  await tester.pumpAndSettle();
 }
 
 void main() {
-  testWidgets('WinnerScreen prefers provided winnerName', (tester) async {
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          settingsRepositoryProvider.overrideWithValue(
-            MockSettingsRepository(),
-          ),
-        ],
-        child: const MaterialApp(
-          localizationsDelegates: [
-            AppLocalizations.delegate,
-            GlobalMaterialLocalizations.delegate,
-            GlobalWidgetsLocalizations.delegate,
-            GlobalCupertinoLocalizations.delegate,
-          ],
-          supportedLocales: [Locale('en')],
-          home: WinnerScreen(
-            playerCount: 2,
-            gridSize: 'small',
-            winnerPlayerIndex: 2,
-            winnerName: 'Computer',
-            aiDifficulty: AIDifficulty.easy,
-          ),
-        ),
-      ),
-    );
+  testWidgets('shows the winner, and each statistic as one row', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await pumpWinner(tester);
 
-    await tester.pump();
-
+    expect(find.bySemanticsLabel('Winner'), findsOneWidget);
     expect(find.text('Computer'), findsOneWidget);
-    expect(find.text('Player 2'), findsNothing);
+    expect(find.bySemanticsLabel('Total moves, 17'), findsOneWidget);
+    expect(find.bySemanticsLabel('Duration, 01:05'), findsOneWidget);
+    expect(find.bySemanticsLabel('Territory, 63%'), findsOneWidget);
+    semantics.dispose();
+  });
+
+  testWidgets('Play again starts the same setup in place of this page', (
+    tester,
+  ) async {
+    await pumpWinner(tester);
+
+    await tapText(tester, 'Play again');
+
+    expect(find.byType(WinnerScreen, skipOffstage: false), findsNothing);
+    expect(gameOf(tester)!.players, hasLength(2));
+    expect(gameOf(tester)!.gridSizeKey, 'small');
+  });
+
+  testWidgets('Main menu goes home', (tester) async {
+    await pumpWinner(tester);
+
+    await tapText(tester, 'Main menu');
+
+    expect(find.text('Home'), findsOneWidget);
+    expect(find.byType(WinnerScreen, skipOffstage: false), findsNothing);
+  });
+
+  testWidgets('fits a 320×640 phone at 200% text, both answers reachable', (
+    tester,
+  ) async {
+    await pumpWinner(tester, textScale: 2, size: const Size(320, 640));
+    expect(tester.takeException(), isNull);
+
+    for (final text in ['Computer', '01:05', 'Play again', 'Main menu']) {
+      await tester.ensureVisible(find.text(text));
+      await tester.pumpAndSettle();
+      final rect = tester.getRect(find.text(text));
+      expect(rect.left, greaterThanOrEqualTo(0), reason: text);
+      expect(rect.right, lessThanOrEqualTo(320), reason: text);
+    }
+
+    await tapText(tester, 'Play again');
+    expect(find.byType(GameScreen), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Chain Reaction Reborn
+Comment=A polished strategy game
+Exec=chain_reaction
+Icon=xyz.saatvik.chain_reaction_reborn
+Terminal=false
+Categories=Game;StrategyGame;
+StartupWMClass=xyz.saatvik.chain_reaction_reborn

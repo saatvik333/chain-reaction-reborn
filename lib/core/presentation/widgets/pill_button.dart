@@ -1,11 +1,25 @@
 import 'package:chain_reaction/core/constants/app_dimensions.dart';
-import 'package:chain_reaction/core/theme/providers/theme_provider.dart';
+import 'package:chain_reaction/core/design/design.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-enum PillButtonType { primary, secondary, destructive }
+enum PillButtonType {
+  /// Filled with the accent: the one primary (or destructive) answer on a
+  /// screen.
+  primary,
 
-class PillButton extends ConsumerStatefulWidget {
+  /// Outlined: every other action.
+  secondary,
+}
+
+/// A stadium-shaped button. Filled ([PillButtonType.primary]) for the single
+/// main or destructive answer of a screen, outlined otherwise. Grows with the
+/// text scale, so labels wrap instead of clipping. Disabled when [onTap] is
+/// null.
+///
+/// Full width by default; [compact] makes it fit its label (at least
+/// [minCompactWidth]) and [AppDimensions.controlHeight] tall, for use beside
+/// text in a row.
+class PillButton extends StatelessWidget {
   const PillButton({
     required this.text,
     super.key,
@@ -13,132 +27,85 @@ class PillButton extends ConsumerStatefulWidget {
     this.width,
     this.height = AppDimensions.pillButtonHeight,
     this.type = PillButtonType.secondary,
-  });
+    this.compact = false,
+    this.focusNode,
+  }) : assert(
+         height >= AppDimensions.minTapTarget,
+         'Tap targets must be at least ${AppDimensions.minTapTarget}dp tall',
+       );
+
   final String text;
-  final VoidCallback? onTap; // Nullable for disabled state
+  final VoidCallback? onTap;
   final double? width;
+
+  /// Minimum height; the button grows beyond it when the label wraps.
   final double height;
   final PillButtonType type;
+  final bool compact;
+  final FocusNode? focusNode;
 
-  @override
-  ConsumerState<PillButton> createState() => _PillButtonState();
-}
-
-class _PillButtonState extends ConsumerState<PillButton> {
-  bool _isPressed = false;
-
-  void _handleTapDown(TapDownDetails details) {
-    if (widget.onTap == null) return;
-    setState(() => _isPressed = true);
-  }
-
-  void _handleTapUp(TapUpDetails details) {
-    if (widget.onTap == null) return;
-    setState(() => _isPressed = false);
-  }
-
-  void _handleTapCancel() {
-    if (widget.onTap == null) return;
-    setState(() => _isPressed = false);
-  }
+  static const double minCompactWidth = 104;
 
   @override
   Widget build(BuildContext context) {
-    final theme = ref.watch(themeProvider);
-    final isDisabled = widget.onTap == null;
+    final p = context.palette;
+    final enabled = onTap != null;
+    final filled = type == PillButtonType.primary;
 
-    // Determine colors based on type
-    Color backgroundColor;
-    Color textColor;
-    Border? border;
-
-    switch (widget.type) {
-      case PillButtonType.primary:
-        // Filled: FG background, BG text
-        backgroundColor = theme.fg.withValues(
-          alpha: isDisabled
-              ? AppDimensions.disabledOpacity
-              : AppDimensions.activeOpacity,
-        );
-        textColor = theme.bg.withValues(alpha: isDisabled ? 0.5 : 1.0);
-        border = null;
-
-      case PillButtonType.secondary:
-        // Outline: Transparent BG, FG text, dimmed border
-        backgroundColor = theme.surface.withValues(
-          alpha: isDisabled ? AppDimensions.surfaceOpacity : 0.0,
-        );
-        textColor = theme.fg.withValues(
-          alpha: isDisabled
-              ? AppDimensions.disabledOpacity
-              : AppDimensions.activeOpacity,
-        );
-        border = Border.all(
-          color: theme.border.withValues(
-            alpha: isDisabled
-                ? AppDimensions.surfaceOpacity
-                : AppDimensions.outlineOpacity,
-          ), // Very faint outline
-          width: AppDimensions.pillButtonBorderWidth,
-        );
-
-      case PillButtonType.destructive:
-        // Outline: Transparent BG, Red text, subtle red outline
-        backgroundColor = Colors.transparent;
-        textColor = theme.currentTheme.red.withValues(
-          alpha: isDisabled ? 0.5 : 1.0,
-        );
-        border = Border.all(
-          color: theme.currentTheme.red.withValues(
-            alpha: isDisabled ? 0.1 : 0.3,
-          ), // Subtle red outline
-          width: AppDimensions.pillButtonBorderWidth,
-        );
-    }
-
-    return Semantics(
-      button: true,
-      enabled: !isDisabled,
-      label: widget.text,
-      child: AnimatedScale(
-        scale: _isPressed ? AppDimensions.buttonPressScale : 1.0,
-        duration: const Duration(
-          milliseconds: AppDimensions.buttonPressDurationMs,
-        ),
-        curve: Curves.easeOutQuad,
-        child: SizedBox(
-          width: widget.width ?? double.infinity,
-          height: widget.height,
-          child: Material(
-            color: Colors.transparent,
-            child: InkWell(
-              onTap: widget.onTap,
-              onTapDown: _handleTapDown,
-              onTapUp: _handleTapUp,
-              onTapCancel: _handleTapCancel,
-              borderRadius: BorderRadius.circular(widget.height / 2),
-              splashColor: textColor.withValues(alpha: 0.1),
-              highlightColor: textColor.withValues(alpha: 0.05),
-              child: Container(
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(widget.height / 2),
-                  border: border,
-                  color: backgroundColor,
-                ),
-                alignment: Alignment.center,
-                child: Text(
-                  widget.text,
-                  style: TextStyle(
-                    color: textColor,
-                    fontSize: AppDimensions.fontL,
-                    fontWeight: FontWeight.w600,
-                    letterSpacing: AppDimensions.letterSpacingButton,
-                  ),
-                ),
-              ),
-            ),
+    final Color textColor;
+    final ShapeDecoration decoration;
+    if (filled) {
+      textColor = enabled ? p.onAccentText : p.dim;
+      decoration = ShapeDecoration(
+        shape: const StadiumBorder(),
+        color: enabled ? p.accent : p.line,
+      );
+    } else {
+      textColor = enabled ? p.fg : p.dim;
+      decoration = ShapeDecoration(
+        shape: StadiumBorder(
+          side: BorderSide(
+            color: enabled ? p.dim.withValues(alpha: 0.6) : p.line,
+            width: AppDimensions.pressOutline,
           ),
         ),
+      );
+    }
+
+    final label = Text(
+      text,
+      textAlign: TextAlign.center,
+      style: AppType.control.copyWith(color: textColor),
+    );
+
+    final pill = ConstrainedBox(
+      constraints: BoxConstraints(
+        minHeight: compact ? AppDimensions.controlHeight : height,
+        minWidth: compact ? minCompactWidth : 0,
+      ),
+      child: DecoratedBox(
+        decoration: decoration,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppDimensions.paddingL,
+            vertical: AppDimensions.paddingS,
+          ),
+          child: Center(
+            widthFactor: compact ? 1 : null,
+            heightFactor: 1,
+            child: label,
+          ),
+        ),
+      ),
+    );
+
+    return SizedBox(
+      width: compact ? width : (width ?? double.infinity),
+      child: Pressable(
+        onTap: onTap,
+        label: text,
+        focusNode: focusNode,
+        child: pill,
       ),
     );
   }

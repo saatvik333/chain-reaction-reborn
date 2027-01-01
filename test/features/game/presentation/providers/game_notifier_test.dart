@@ -1,420 +1,485 @@
+import 'dart:async';
 import 'dart:math';
 
-import 'package:chain_reaction/core/errors/domain_exceptions.dart';
-import 'package:chain_reaction/features/game/domain/ai/ai_service.dart';
+import 'package:chain_reaction/core/theme/providers/theme_provider.dart';
 import 'package:chain_reaction/features/game/domain/entities/game_state.dart';
 import 'package:chain_reaction/features/game/domain/entities/player.dart';
-import 'package:chain_reaction/features/game/domain/repositories/game_repository.dart';
+import 'package:chain_reaction/features/game/domain/logic/game_rules.dart';
 import 'package:chain_reaction/features/game/presentation/providers/game_providers.dart';
 import 'package:chain_reaction/features/game/presentation/providers/game_state_provider.dart';
-import 'package:chain_reaction/features/settings/domain/repositories/settings_repository.dart';
-import 'package:chain_reaction/features/settings/presentation/providers/settings_providers.dart';
-// For Color
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-class FakeGameRepository implements GameRepository {
-  GameState? savedState;
+import '../../../settings/fake_settings_repository.dart';
+import '../game_fakes.dart';
 
-  @override
-  Future<void> saveGame(GameState state) async {
-    savedState = state;
-  }
-
-  @override
-  Future<GameState?> loadGame() async {
-    return savedState;
-  }
-
-  @override
-  Future<bool> hasSavedGame() async {
-    return savedState != null;
-  }
-
-  @override
-  Future<void> clearGame() async {
-    savedState = null;
-  }
+/// A game on [gridSize] where [orbs] maps (x, y) to (owner, count).
+GameState gameWith(
+  List<Player> players, {
+  String gridSize = 'x_small',
+  Map<(int, int), (String, int)> orbs = const {},
+  int turnCount = 0,
+  int currentPlayerIndex = 0,
+}) {
+  final game = const GameRules().initializeGame(
+    players,
+    gridSize: gridSize,
+    startTime: DateTime(2025),
+  );
+  final grid = [
+    for (final row in game.grid)
+      [
+        for (final cell in row)
+          switch (orbs[(cell.x, cell.y)]) {
+            (final owner, final count) => cell.copyWith(
+              ownerId: owner,
+              atomCount: count,
+            ),
+            null => cell,
+          },
+      ],
+  ];
+  return game.copyWith(
+    grid: grid,
+    turnCount: turnCount,
+    currentPlayerIndex: currentPlayerIndex,
+  );
 }
 
-class FakeSettingsRepository implements SettingsRepository {
-  bool? darkMode;
-  bool? hapticOn;
-  String? themeName;
-  bool? atomRotationOn;
-  bool? atomVibrationOn;
-  bool? cellHighlightOn;
-  bool? atomBreathingOn;
-
-  @override
-  Future<void> clearSettings() async {
-    darkMode = null;
-    hapticOn = null;
-    themeName = null;
-    atomRotationOn = null;
-    atomVibrationOn = null;
-    cellHighlightOn = null;
-    atomBreathingOn = null;
-  }
-
-  @override
-  Future<bool?> getAtomBreathingOn() async => atomBreathingOn;
-
-  @override
-  Future<bool?> getAtomRotationOn() async => atomRotationOn;
-
-  @override
-  Future<bool?> getAtomVibrationOn() async => atomVibrationOn;
-
-  @override
-  Future<bool?> getCellHighlightOn() async => cellHighlightOn;
-
-  @override
-  Future<bool?> getDarkMode() async => darkMode;
-
-  @override
-  Future<bool?> getHapticOn() async => hapticOn;
-
-  @override
-  Future<String?> getThemeName() async => themeName;
-
-  @override
-  Future<void> setAtomBreathingOn({required bool value}) async =>
-      atomBreathingOn = value;
-
-  @override
-  Future<void> setAtomRotationOn({required bool value}) async =>
-      atomRotationOn = value;
-
-  @override
-  Future<void> setAtomVibrationOn({required bool value}) async =>
-      atomVibrationOn = value;
-
-  @override
-  Future<void> setCellHighlightOn({required bool value}) async =>
-      cellHighlightOn = value;
-
-  @override
-  Future<void> setDarkMode({required bool value}) async => darkMode = value;
-
-  @override
-  Future<void> setHapticOn({required bool value}) async => hapticOn = value;
-
-  @override
-  Future<void> setThemeName(String value) async => themeName = value;
-}
-
-class FakeAIService implements AIService {
-  bool shouldFail = false;
-
-  @override
-  Future<Point<int>> getMove(GameState state, Player player) async {
-    if (shouldFail) {
-      throw const AIException('Simulated AI Failure');
-    }
-    // Return a dummy move (1, 0) -> x=1, y=0 -> grid[0][1]
-    return const Point(1, 0);
-  }
-}
-
-// Test Constants
-const logicDelay = Duration(milliseconds: 100);
-const aiDelay = Duration(milliseconds: 200);
+int orbCount(GameState game) =>
+    game.grid.expand((row) => row).fold(0, (sum, cell) => sum + cell.atomCount);
 
 void main() {
-  group('GameNotifier Integration Test', () {
-    late ProviderContainer container;
-    late FakeGameRepository fakeRepository;
-    late FakeSettingsRepository fakeSettingsRepository;
-    late FakeAIService fakeAIService;
-    late ProviderSubscription subscription;
+  TestWidgetsFlutterBinding.ensureInitialized();
 
-    setUp(() {
-      fakeRepository = FakeGameRepository();
-      fakeSettingsRepository = FakeSettingsRepository();
-      fakeAIService = FakeAIService();
-      container = ProviderContainer(
-        overrides: [
-          gameRepositoryProvider.overrideWithValue(fakeRepository),
-          settingsRepositoryProvider.overrideWithValue(fakeSettingsRepository),
-          aiServiceProvider.overrideWithValue(fakeAIService),
-        ],
+  late FakeGameRepository repository;
+  late FakeAIService ai;
+  late FakeHapticService haptics;
+  late RecordingPlaceAtomUseCase placeAtom;
+  late FakeSettingsRepository settings;
+  late ProviderContainer container;
+  late ProviderSubscription<GameState?> subscription;
+
+  GameState? game() => container.read(gameProvider);
+  GameNotifier notifier() => container.read(gameProvider.notifier);
+
+  setUp(() {
+    repository = FakeGameRepository();
+    ai = FakeAIService();
+    haptics = FakeHapticService();
+    placeAtom = RecordingPlaceAtomUseCase();
+    settings = FakeSettingsRepository();
+    container = ProviderContainer(
+      overrides: gameOverrides(
+        repository: repository,
+        ai: ai,
+        haptics: haptics,
+        placeAtom: placeAtom,
+        settings: settings,
+      ),
+    );
+    subscription = container.listen(gameProvider, (_, _) {});
+    notifier().reduceMotion = true;
+  });
+
+  tearDown(() {
+    subscription.close();
+    container.dispose();
+  });
+
+  group('starting and resuming', () {
+    test('the initial state is null', () {
+      expect(game(), isNull);
+    });
+
+    test('initGame starts on the requested board, saves it and refreshes '
+        'savedGameProvider', () async {
+      container.listen(savedGameProvider, (_, _) {});
+      expect(container.read(savedGameProvider), isNull);
+
+      notifier().initGame([human(1), human(2)], gridSize: 'small');
+      await settle();
+
+      expect(game()!.rows, 8);
+      expect(game()!.cols, 5);
+      expect(game()!.currentPlayer.id, 'player_1');
+      expect(repository.savedState, game());
+      expect(container.read(savedGameProvider), game());
+    });
+
+    test('loadSavedGame returns false when nothing is saved', () {
+      expect(notifier().loadSavedGame(), isFalse);
+      expect(game(), isNull);
+    });
+
+    test('loadSavedGame refuses a finished game', () {
+      repository.savedState = gameWith([
+        human(1),
+        human(2),
+      ]).copyWith(isGameOver: true, winner: human(1));
+
+      expect(notifier().loadSavedGame(), isFalse);
+      expect(game(), isNull);
+    });
+
+    test('loadSavedGame restores the saved game', () {
+      final saved = gameWith(
+        [human(1), human(2)],
+        gridSize: 'small',
+        orbs: {(0, 0): ('player_1', 1)},
+        turnCount: 1,
+        currentPlayerIndex: 1,
       );
-      // Keep provider alive
-      subscription = container.listen(gameProvider, (_, _) {});
+      repository.savedState = saved;
+
+      expect(notifier().loadSavedGame(), isTrue);
+      expect(game(), saved);
     });
 
-    tearDown(() {
-      subscription.close();
-      container.dispose();
-    });
-
-    test('Initial state is null', () {
-      final state = container.read<GameState?>(gameProvider);
-      expect(state, isNull);
-    });
-
-    test('loadSavedGame returns false when no saved state exists', () async {
-      final notifier = container.read(gameProvider.notifier);
-
-      final loaded = await notifier.loadSavedGame();
-
-      expect(loaded, isFalse);
-      expect(container.read<GameState?>(gameProvider), isNull);
-    });
-
-    test('loadSavedGame returns true and restores saved state', () async {
-      final notifier = container.read(gameProvider.notifier);
-      final players = [
-        Player(id: '1', name: 'P1', color: 0xFF000000),
-        Player(id: '2', name: 'P2', color: 0xFFFFFFFF),
-      ];
-      final savedState = container
-          .read(gameRulesProvider)
-          .initializeGame(
-            players,
-            gridSize: 'small',
-          );
-      fakeRepository.savedState = savedState;
-
-      final loaded = await notifier.loadSavedGame();
-
-      final restored = container.read<GameState?>(gameProvider);
-      expect(loaded, isTrue);
-      expect(restored, isNotNull);
-      expect(restored!.grid.length, 8);
-      expect(restored.grid[0].length, 5);
-      expect(restored.currentPlayer.id, '1');
-    });
-
-    test('initGame creates a valid GameState', () {
-      final notifier = container.read(gameProvider.notifier);
-      final players = [
-        Player(id: '1', name: 'P1', color: 0xFF000000),
-        Player(id: '2', name: 'P2', color: 0xFFFFFFFF),
-      ];
-
-      notifier.initGame(players, gridSize: 'small');
-
-      final state = container.read<GameState?>(gameProvider);
-      expect(state, isNotNull);
-      expect(state!.players.length, 2);
-      expect(state.grid.length, 8); // Rows
-      expect(state.grid[0].length, 5); // Cols
-      expect(state.currentPlayer.id, '1');
-
-      // Verify persistence
-      expect(fakeRepository.savedState, isNotNull);
-    });
-
-    test('placeAtom updates state', () async {
-      final notifier = container.read(gameProvider.notifier);
-      final players = [
-        Player(id: '1', name: 'P1', color: 0xFF000000),
-        Player(id: '2', name: 'P2', color: 0xFFFFFFFF),
-      ];
-
-      notifier
-        ..initGame(players)
-        // Initial move
-        ..placeAtom(0, 0);
-
-      // Wait for logic
-      await Future<void>.delayed(logicDelay);
-
-      final state = container.read<GameState?>(gameProvider);
-      expect(state!.grid[0][0].atomCount, 1);
-      expect(state.grid[0][0].ownerId, '1');
-    });
-
-    test('Undo reverts state in PvP', () async {
-      final notifier = container.read(gameProvider.notifier);
-      final players = [
-        Player(id: '1', name: 'P1', color: 0xFF000000),
-        Player(id: '2', name: 'P2', color: 0xFFFFFFFF),
-      ];
-
-      notifier.initGame(players);
-
-      // Verify initial state
-      final state1 = container.read<GameState?>(gameProvider);
-      expect(state1!.currentPlayer.id, '1');
-
-      // P1 moves
-      notifier.placeAtom(0, 0);
-      await Future<void>.delayed(logicDelay); // Wait for P1 logic
-
-      final state2 = container.read<GameState?>(gameProvider);
-      // P1 move applied, turn advanced to P2
-      expect(state2!.currentPlayer.id, '2');
-
-      // Undo
-      expect(notifier.canUndo, isTrue);
-      notifier.undo();
-
-      final state3 = container.read<GameState?>(gameProvider);
-      // Should revert to P1
-      expect(state3!.currentPlayer.id, '1');
-      // Board should be clear
-      expect(state3.grid[0][0].atomCount, 0);
-    });
-
-    test('Undo reverts state in PvAI (reverts 2 turns)', () async {
-      final notifier = container.read(gameProvider.notifier);
-      final players = [
-        Player(id: '1', name: 'P1', color: 0xFF000000),
-        Player(
-          id: '2',
-          name: 'Computer',
-          color: 0xFFFFFFFF,
-          type: PlayerType.ai,
-          difficulty: AIDifficulty.easy,
-        ),
-      ];
-
-      notifier
-        ..initGame(players)
-        // P1 moves
-        ..placeAtom(0, 0);
-
-      // Wait for P1 move AND FakeAI move
-      await Future<void>.delayed(aiDelay);
-
-      final stateAfterAIMove = container.read<GameState?>(gameProvider);
-
-      // P1 moved -> P2 (AI) -> AI moved -> P1.
-      // So current turn should be P1 again.
-      // And grid should have atoms at (0,0) [P1] and (0,1) [AI].
-      expect(stateAfterAIMove, isNotNull);
-      expect(
-        stateAfterAIMove!.currentPlayer.id,
-        '1',
-        reason: 'Current player should be P1',
-      );
-      expect(
-        stateAfterAIMove.grid[0][0].atomCount,
-        1,
-        reason: 'P1 move missing at 0,0',
-      ); // P1
-      expect(
-        stateAfterAIMove.grid[0][1].atomCount,
-        1,
-        reason: 'AI move missing at 0,1',
-      ); // AI
-
-      // Now UNDO.
-      notifier.undo();
-
-      final stateAfterUndo = container.read<GameState?>(gameProvider);
-      expect(stateAfterUndo!.currentPlayer.id, '1');
-      expect(stateAfterUndo.grid[0][0].atomCount, 0);
-      expect(stateAfterUndo.grid[0][1].atomCount, 0);
-
-      expect(notifier.canUndo, isFalse);
-    });
-
-    test('AI Exception is handled gracefully (turn skipped)', () async {
-      final notifier = container.read(gameProvider.notifier);
-      final players = [
-        Player(id: '1', name: 'P1', color: 0xFF000000),
-        Player(
-          id: '2',
-          name: 'Computer',
-          color: 0xFFFFFFFF,
-          type: PlayerType.ai,
-          difficulty: AIDifficulty.easy,
-        ),
-      ];
-
-      notifier.initGame(players);
-      fakeAIService.shouldFail = true;
-
-      // P1 moves
-      notifier.placeAtom(0, 0);
-
-      // Wait for P1 move AND FakeAI move (which will fail)
-      await Future<void>.delayed(aiDelay);
-
-      final stateAfterError = container.read<GameState?>(gameProvider);
-
-      // P1 moved -> P2 (AI) [Fail] -> Skipped -> P1.
-      // So current turn should be P1 again.
-      expect(stateAfterError, isNotNull);
-      expect(
-        stateAfterError!.currentPlayer.id,
-        '1',
-        reason: 'Turn should return to P1 after AI failure',
+    test('loadSavedGame lets the computer play when the save is on its '
+        'turn', () async {
+      repository.savedState = gameWith(
+        [human(1), computer(2)],
+        orbs: {(0, 0): ('player_1', 1)},
+        turnCount: 1,
+        currentPlayerIndex: 1,
       );
 
-      // Grid check:
-      // (0,0) has 1 atom (P1)
-      // (0,1) should be empty (AI failed to move)
-      expect(stateAfterError.grid[0][0].atomCount, 1);
-      expect(stateAfterError.grid[0][1].atomCount, 0);
+      notifier().loadSavedGame();
+      await settle();
+
+      expect(ai.calls, 1);
+      expect(game()!.grid[5][3].ownerId, 'player_2');
+      expect(game()!.currentPlayer.id, 'player_1');
+      expect(game()!.isProcessing, isFalse);
     });
 
-    test('Player switches correctly after move', () async {
-      final notifier = container.read(gameProvider.notifier);
-      final players = [
-        Player(id: '1', name: 'P1', color: 0xFF000000),
-        Player(id: '2', name: 'P2', color: 0xFFFFFFFF),
-        Player(id: '3', name: 'P3', color: 0xFFFF0000),
-      ];
-
-      notifier
-        ..initGame(players)
-        // P1 moves
+    test('restart starts over with the same players and board', () async {
+      notifier()
+        ..initGame([human(1), human(2)], gridSize: 'large')
         ..placeAtom(0, 0);
-      await Future<void>.delayed(logicDelay);
+      await settle();
 
-      var state = container.read<GameState?>(gameProvider);
-      expect(state!.currentPlayer.id, '2');
+      notifier().restart();
 
-      // P2 moves
-      notifier.placeAtom(0, 1);
-      await Future<void>.delayed(logicDelay);
+      expect(orbCount(game()!), 0);
+      expect(game()!.rows, 12);
+      expect(game()!.players.map((p) => p.id), ['player_1', 'player_2']);
+      expect(game()!.currentPlayer.id, 'player_1');
+      expect(notifier().canUndo, isFalse);
+    });
+  });
 
-      state = container.read<GameState?>(gameProvider);
-      expect(state!.currentPlayer.id, '3');
+  group('moves', () {
+    test('placeAtom places an orb and passes the turn', () async {
+      notifier()
+        ..initGame([human(1), human(2)])
+        ..placeAtom(0, 0);
+      await settle();
 
-      // P3 moves
-      notifier.placeAtom(0, 2);
-      await Future<void>.delayed(logicDelay);
-
-      state = container.read<GameState?>(gameProvider);
-      expect(state!.currentPlayer.id, '1');
+      expect(game()!.grid[0][0].atomCount, 1);
+      expect(game()!.grid[0][0].ownerId, 'player_1');
+      expect(game()!.currentPlayer.id, 'player_2');
+      expect(repository.savedState, game());
     });
 
-    test('Game Over condition is set when one player eliminates others', () async {
-      final notifier = container.read(gameProvider.notifier);
-      final players = [
-        Player(id: '1', name: 'P1', color: 0xFF000000),
-        Player(id: '2', name: 'P2', color: 0xFFFFFFFF),
-      ];
+    test('placeAtom blocks input at once, so a second tap in the same frame '
+        'is ignored', () async {
+      notifier()
+        ..initGame([human(1), human(2)])
+        ..placeAtom(0, 0);
+      expect(game()!.isProcessing, isTrue);
 
-      notifier.initGame(players, gridSize: 'Small'); // 8x5
+      notifier().placeAtom(1, 0);
+      await settle();
 
-      // Simulate state where P1 is about to win.
-      // Easiest is to manually construct a state and override the notifier's state,
-      // but GameNotifier.state is protected/state-derived.
-      // Instead, we can simulate a scenario or use a mocked grid injection if possible.
-      // Since we can't easily injection arbitrary state into the robust notifier logic without playing moves,
-      // we will rely on the unit testing of 'checkWinCondition' in pure logic tests (which doesn't exist yet but is ideal).
-      // However, here we can simulate a very small board or just 2 moves if we could force it.
-      //
-      // Alternative: Use a real move sequence on a tiny board to wipe P2.
-      // But we can't easily change board size to 2x1 via initGame without changing config constants.
-      //
-      // Strategy: Verify `checkGameOver` is called or behavior manifests.
-      // Actually, we can assume PlaceAtomUseCase works (tested elsewhere).
-      // Let's rely on PlaceAtomTest for logic and here just check basic property if possible.
-      //
-      // If "Game Over" logic is tight, let's skip a full simulation here unless we can inject state.
-      // We CAN inject state via `fakeRepository.saveGame` -> `loadGame`?
-      // No, `state` is held in Riverpod after init.
-      //
-      // Let's skip complex Game Over simulation here to avoid brittleness dependent on board size,
-      // and assume logic unit stats cover it. We added `Player Switching` above which is good.
+      expect(game()!.grid[0][0].ownerId, 'player_1');
+      expect(game()!.grid[0][1].atomCount, 0);
+      expect(game()!.currentPlayer.id, 'player_2');
+
+      notifier().undo();
+      expect(orbCount(game()!), 0);
+      expect(notifier().canUndo, isFalse);
+    });
+
+    test('placeAtom ignores a cell owned by another player', () async {
+      notifier()
+        ..initGame([human(1), human(2)])
+        ..placeAtom(0, 0);
+      await settle();
+
+      notifier().placeAtom(0, 0);
+      await settle();
+
+      expect(game()!.grid[0][0].atomCount, 1);
+      expect(game()!.currentPlayer.id, 'player_2');
+    });
+
+    test('turns cycle through three players', () async {
+      notifier().initGame([human(1), human(2), human(3)]);
+      final turns = <String>[];
+      for (var x = 0; x < 3; x++) {
+        notifier().placeAtom(x, 0);
+        await settle();
+        turns.add(game()!.currentPlayer.id);
+      }
+      expect(turns, ['player_2', 'player_3', 'player_1']);
+    });
+
+    test('a winning move ends the game and deletes the save', () async {
+      repository.savedState = gameWith(
+        [human(1), human(2)],
+        orbs: {(0, 0): ('player_1', 1), (1, 0): ('player_2', 1)},
+        turnCount: 2,
+      );
+      container.listen(savedGameProvider, (_, _) {});
+      notifier().loadSavedGame();
+      expect(container.read(savedGameProvider), isNotNull);
+
+      // The corner explodes into (1, 0), taking player 2's only cell.
+      notifier().placeAtom(0, 0);
+      await settle();
+
+      expect(game()!.isGameOver, isTrue);
+      expect(game()!.winner!.id, 'player_1');
+      expect(repository.savedState, isNull);
+      expect(container.read(savedGameProvider), isNull);
+    });
+
+    test('a failing human move gives the turn back', () async {
+      placeAtom.failWhen = (before) => true;
+      notifier()
+        ..initGame([human(1), human(2)])
+        ..placeAtom(0, 0);
+      await settle();
+
+      expect(game()!.currentPlayer.id, 'player_1');
+      expect(game()!.isProcessing, isFalse);
+      expect(orbCount(game()!), 0);
+      expect(notifier().canUndo, isFalse);
+    });
+
+    test('flight time is zero when motion is reduced', () async {
+      final orbs = {(0, 0): ('player_1', 1)};
+      repository.savedState = gameWith([human(1), human(2)], orbs: orbs);
+      notifier().loadSavedGame();
+
+      notifier()
+        ..reduceMotion = false
+        ..placeAtom(1, 1);
+      await settle();
+      notifier()
+        ..reduceMotion = true
+        ..placeAtom(3, 5);
+      await settle();
+
+      expect(placeAtom.flightDurations, [
+        const Duration(milliseconds: 250),
+        Duration.zero,
+      ]);
+    });
+  });
+
+  group('the computer', () {
+    test('plays right after the human', () async {
+      notifier()
+        ..initGame([human(1), computer(2)], gridSize: 'x_small')
+        ..placeAtom(0, 0);
+      await settle();
+
+      expect(game()!.grid[0][0].ownerId, 'player_1');
+      expect(game()!.grid[5][3].ownerId, 'player_2');
+      expect(game()!.currentPlayer.id, 'player_1');
+    });
+
+    test('that fails skips its turn', () async {
+      ai.chooseMove = failAIMove;
+      notifier()
+        ..initGame([human(1), computer(2)])
+        ..placeAtom(0, 0);
+      await settle();
+
+      expect(game()!.currentPlayer.id, 'player_1');
+      expect(game()!.isProcessing, isFalse);
+      expect(orbCount(game()!), 1);
+    });
+
+    test(
+      'whose move fails mid-chain skips its turn instead of stalling',
+      () async {
+        placeAtom.failWhen = (before) => before.currentPlayer.isAI;
+        notifier()
+          ..initGame([human(1), computer(2)])
+          ..placeAtom(0, 0);
+        await settle();
+
+        expect(game()!.currentPlayer.id, 'player_1');
+        expect(game()!.isProcessing, isFalse);
+      },
+    );
+
+    test('move that arrives after initGame is dropped', () async {
+      ai.gate = Completer<void>();
+      notifier()
+        ..initGame([human(1), computer(2)])
+        ..placeAtom(0, 0);
+      await settle();
+      expect(ai.calls, 1);
+
+      notifier().initGame([human(1), computer(2)]);
+      ai.gate!.complete();
+      await settle();
+
+      expect(orbCount(game()!), 0);
+      expect(game()!.currentPlayer.id, 'player_1');
+      expect(game()!.isProcessing, isFalse);
+    });
+
+    test('move that arrives after dispose is dropped', () async {
+      final own = ProviderContainer(
+        overrides: gameOverrides(repository: repository, ai: ai),
+      );
+      final ownSubscription = own.listen(gameProvider, (_, _) {});
+      ai.gate = Completer<void>();
+      own.read(gameProvider.notifier)
+        ..initGame([human(1), computer(2)])
+        ..placeAtom(0, 0);
+      await settle();
+      expect(ai.calls, 1);
+      final saves = repository.saveCount;
+
+      ownSubscription.close();
+      own.dispose();
+      ai.gate!.complete();
+      await settle();
+
+      expect(repository.saveCount, saves);
+    });
+
+    test('move is held while paused and played on resume', () async {
+      ai.gate = Completer<void>();
+      notifier()
+        ..initGame([human(1), computer(2)], gridSize: 'x_small')
+        ..placeAtom(0, 0);
+      await settle();
+
+      notifier().pause();
+      ai.gate!.complete();
+      await settle();
+
+      expect(game()!.currentPlayer.id, 'player_2');
+      expect(orbCount(game()!), 1);
+
+      notifier().resume();
+      await settle();
+
+      expect(game()!.grid[5][3].ownerId, 'player_2');
+      expect(game()!.currentPlayer.id, 'player_1');
+    });
+  });
+
+  test('pause stops a chain reaction until resume', () async {
+    repository.savedState = gameWith(
+      [human(1), human(2)],
+      orbs: {(0, 0): ('player_1', 1), (3, 5): ('player_2', 1)},
+      turnCount: 2,
+    );
+    notifier().loadSavedGame();
+
+    notifier()
+      ..placeAtom(0, 0)
+      ..pause();
+    await settle();
+
+    expect(game()!.grid[0][0].atomCount, 1);
+    expect(game()!.isProcessing, isTrue);
+
+    notifier().resume();
+    await settle();
+
+    expect(game()!.grid[0][0].atomCount, 0);
+    expect(game()!.grid[0][1].ownerId, 'player_1');
+    expect(game()!.grid[1][0].ownerId, 'player_1');
+    expect(game()!.currentPlayer.id, 'player_2');
+  });
+
+  group('undo', () {
+    test('restores the previous turn in a two-human game', () async {
+      notifier()
+        ..initGame([human(1), human(2)])
+        ..placeAtom(0, 0);
+      await settle();
+
+      notifier().undo();
+
+      expect(game()!.currentPlayer.id, 'player_1');
+      expect(orbCount(game()!), 0);
+      expect(repository.savedState, game());
+    });
+
+    test('against the computer takes back both moves', () async {
+      notifier()
+        ..initGame([human(1), computer(2)])
+        ..placeAtom(0, 0);
+      await settle();
+
+      notifier().undo();
+
+      expect(game()!.currentPlayer.id, 'player_1');
+      expect(orbCount(game()!), 0);
+      expect(notifier().canUndo, isFalse);
+    });
+
+    test('never strands the game on the computer turn', () async {
+      // One skipped computer turn, then enough moves to overflow the undo
+      // history: undoing everything must still land on a human turn.
+      ai.chooseMove = (state) =>
+          ai.calls == 10 ? failAIMove(state) : lastEmptyCell(state);
+      notifier().initGame([human(1), computer(2)], gridSize: 'x_large');
+      for (var move = 0; move < 30; move++) {
+        final cell = firstEmptyCell(game()!);
+        notifier().placeAtom(cell.x, cell.y);
+        await settle();
+      }
+
+      while (notifier().canUndo) {
+        notifier().undo();
+      }
+
+      expect(game()!.currentPlayer.isAI, isFalse);
+      expect(game()!.isProcessing, isFalse);
+    });
+  });
+
+  group('haptics', () {
+    test('play for human moves only', () async {
+      repository.savedState = gameWith(
+        [human(1), computer(2)],
+        orbs: {(0, 0): ('player_1', 1), (3, 5): ('player_2', 1)},
+        turnCount: 2,
+      );
+      // The computer's corner explodes too.
+      ai.chooseMove = (_) => const Point(3, 5);
+      notifier().loadSavedGame();
+
+      notifier().placeAtom(1, 1);
+      await settle();
+
+      expect(haptics.calls, ['light']);
+    });
+
+    test('stay off when disabled in settings', () async {
+      settings.hapticOn = false;
+      // Load the settings before the move.
+      container.read(isHapticOnProvider);
+      await settle();
+
+      notifier()
+        ..initGame([human(1), human(2)])
+        ..placeAtom(0, 0);
+      await settle();
+
+      expect(haptics.calls, isEmpty);
     });
   });
 }

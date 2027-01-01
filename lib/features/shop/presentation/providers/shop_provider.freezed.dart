@@ -14,7 +14,11 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$ShopState implements DiagnosticableTreeMixin {
 
- List<String> get ownedThemeIds; List<ProductDetails> get products;
+/// Whether this platform can make purchases at all.
+ bool get isSupported;/// Store products by ID; an ID missing here is not for sale right now.
+ Map<String, ProductDetails> get products;/// Products with a purchase in progress; every other product is idle.
+ Map<String, PurchaseFlowStatus> get flowStatuses;/// Whether a restore the user asked for is running.
+ bool get isRestoring;
 /// Create a copy of ShopState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -26,21 +30,21 @@ $ShopStateCopyWith<ShopState> get copyWith => _$ShopStateCopyWithImpl<ShopState>
 void debugFillProperties(DiagnosticPropertiesBuilder properties) {
   properties
     ..add(DiagnosticsProperty('type', 'ShopState'))
-    ..add(DiagnosticsProperty('ownedThemeIds', ownedThemeIds))..add(DiagnosticsProperty('products', products));
+    ..add(DiagnosticsProperty('isSupported', isSupported))..add(DiagnosticsProperty('products', products))..add(DiagnosticsProperty('flowStatuses', flowStatuses))..add(DiagnosticsProperty('isRestoring', isRestoring));
 }
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ShopState&&const DeepCollectionEquality().equals(other.ownedThemeIds, ownedThemeIds)&&const DeepCollectionEquality().equals(other.products, products));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ShopState&&(identical(other.isSupported, isSupported) || other.isSupported == isSupported)&&const DeepCollectionEquality().equals(other.products, products)&&const DeepCollectionEquality().equals(other.flowStatuses, flowStatuses)&&(identical(other.isRestoring, isRestoring) || other.isRestoring == isRestoring));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(ownedThemeIds),const DeepCollectionEquality().hash(products));
+int get hashCode => Object.hash(runtimeType,isSupported,const DeepCollectionEquality().hash(products),const DeepCollectionEquality().hash(flowStatuses),isRestoring);
 
 @override
 String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
-  return 'ShopState(ownedThemeIds: $ownedThemeIds, products: $products)';
+  return 'ShopState(isSupported: $isSupported, products: $products, flowStatuses: $flowStatuses, isRestoring: $isRestoring)';
 }
 
 
@@ -51,7 +55,7 @@ abstract mixin class $ShopStateCopyWith<$Res>  {
   factory $ShopStateCopyWith(ShopState value, $Res Function(ShopState) _then) = _$ShopStateCopyWithImpl;
 @useResult
 $Res call({
- List<String> ownedThemeIds, List<ProductDetails> products
+ bool isSupported, Map<String, ProductDetails> products, Map<String, PurchaseFlowStatus> flowStatuses, bool isRestoring
 });
 
 
@@ -68,11 +72,13 @@ class _$ShopStateCopyWithImpl<$Res>
 
 /// Create a copy of ShopState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? ownedThemeIds = null,Object? products = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? isSupported = null,Object? products = null,Object? flowStatuses = null,Object? isRestoring = null,}) {
   return _then(_self.copyWith(
-ownedThemeIds: null == ownedThemeIds ? _self.ownedThemeIds : ownedThemeIds // ignore: cast_nullable_to_non_nullable
-as List<String>,products: null == products ? _self.products : products // ignore: cast_nullable_to_non_nullable
-as List<ProductDetails>,
+isSupported: null == isSupported ? _self.isSupported : isSupported // ignore: cast_nullable_to_non_nullable
+as bool,products: null == products ? _self.products : products // ignore: cast_nullable_to_non_nullable
+as Map<String, ProductDetails>,flowStatuses: null == flowStatuses ? _self.flowStatuses : flowStatuses // ignore: cast_nullable_to_non_nullable
+as Map<String, PurchaseFlowStatus>,isRestoring: null == isRestoring ? _self.isRestoring : isRestoring // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 
@@ -157,10 +163,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<String> ownedThemeIds,  List<ProductDetails> products)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool isSupported,  Map<String, ProductDetails> products,  Map<String, PurchaseFlowStatus> flowStatuses,  bool isRestoring)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ShopState() when $default != null:
-return $default(_that.ownedThemeIds,_that.products);case _:
+return $default(_that.isSupported,_that.products,_that.flowStatuses,_that.isRestoring);case _:
   return orElse();
 
 }
@@ -178,10 +184,10 @@ return $default(_that.ownedThemeIds,_that.products);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<String> ownedThemeIds,  List<ProductDetails> products)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool isSupported,  Map<String, ProductDetails> products,  Map<String, PurchaseFlowStatus> flowStatuses,  bool isRestoring)  $default,) {final _that = this;
 switch (_that) {
 case _ShopState():
-return $default(_that.ownedThemeIds,_that.products);case _:
+return $default(_that.isSupported,_that.products,_that.flowStatuses,_that.isRestoring);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -198,10 +204,10 @@ return $default(_that.ownedThemeIds,_that.products);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<String> ownedThemeIds,  List<ProductDetails> products)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool isSupported,  Map<String, ProductDetails> products,  Map<String, PurchaseFlowStatus> flowStatuses,  bool isRestoring)?  $default,) {final _that = this;
 switch (_that) {
 case _ShopState() when $default != null:
-return $default(_that.ownedThemeIds,_that.products);case _:
+return $default(_that.isSupported,_that.products,_that.flowStatuses,_that.isRestoring);case _:
   return null;
 
 }
@@ -213,23 +219,31 @@ return $default(_that.ownedThemeIds,_that.products);case _:
 
 
 class _ShopState extends ShopState with DiagnosticableTreeMixin {
-  const _ShopState({final  List<String> ownedThemeIds = const [], final  List<ProductDetails> products = const []}): _ownedThemeIds = ownedThemeIds,_products = products,super._();
+  const _ShopState({this.isSupported = true, final  Map<String, ProductDetails> products = const <String, ProductDetails>{}, final  Map<String, PurchaseFlowStatus> flowStatuses = const <String, PurchaseFlowStatus>{}, this.isRestoring = false}): _products = products,_flowStatuses = flowStatuses,super._();
   
 
- final  List<String> _ownedThemeIds;
-@override@JsonKey() List<String> get ownedThemeIds {
-  if (_ownedThemeIds is EqualUnmodifiableListView) return _ownedThemeIds;
+/// Whether this platform can make purchases at all.
+@override@JsonKey() final  bool isSupported;
+/// Store products by ID; an ID missing here is not for sale right now.
+ final  Map<String, ProductDetails> _products;
+/// Store products by ID; an ID missing here is not for sale right now.
+@override@JsonKey() Map<String, ProductDetails> get products {
+  if (_products is EqualUnmodifiableMapView) return _products;
   // ignore: implicit_dynamic_type
-  return EqualUnmodifiableListView(_ownedThemeIds);
+  return EqualUnmodifiableMapView(_products);
 }
 
- final  List<ProductDetails> _products;
-@override@JsonKey() List<ProductDetails> get products {
-  if (_products is EqualUnmodifiableListView) return _products;
+/// Products with a purchase in progress; every other product is idle.
+ final  Map<String, PurchaseFlowStatus> _flowStatuses;
+/// Products with a purchase in progress; every other product is idle.
+@override@JsonKey() Map<String, PurchaseFlowStatus> get flowStatuses {
+  if (_flowStatuses is EqualUnmodifiableMapView) return _flowStatuses;
   // ignore: implicit_dynamic_type
-  return EqualUnmodifiableListView(_products);
+  return EqualUnmodifiableMapView(_flowStatuses);
 }
 
+/// Whether a restore the user asked for is running.
+@override@JsonKey() final  bool isRestoring;
 
 /// Create a copy of ShopState
 /// with the given fields replaced by the non-null parameter values.
@@ -242,21 +256,21 @@ _$ShopStateCopyWith<_ShopState> get copyWith => __$ShopStateCopyWithImpl<_ShopSt
 void debugFillProperties(DiagnosticPropertiesBuilder properties) {
   properties
     ..add(DiagnosticsProperty('type', 'ShopState'))
-    ..add(DiagnosticsProperty('ownedThemeIds', ownedThemeIds))..add(DiagnosticsProperty('products', products));
+    ..add(DiagnosticsProperty('isSupported', isSupported))..add(DiagnosticsProperty('products', products))..add(DiagnosticsProperty('flowStatuses', flowStatuses))..add(DiagnosticsProperty('isRestoring', isRestoring));
 }
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ShopState&&const DeepCollectionEquality().equals(other._ownedThemeIds, _ownedThemeIds)&&const DeepCollectionEquality().equals(other._products, _products));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ShopState&&(identical(other.isSupported, isSupported) || other.isSupported == isSupported)&&const DeepCollectionEquality().equals(other._products, _products)&&const DeepCollectionEquality().equals(other._flowStatuses, _flowStatuses)&&(identical(other.isRestoring, isRestoring) || other.isRestoring == isRestoring));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_ownedThemeIds),const DeepCollectionEquality().hash(_products));
+int get hashCode => Object.hash(runtimeType,isSupported,const DeepCollectionEquality().hash(_products),const DeepCollectionEquality().hash(_flowStatuses),isRestoring);
 
 @override
 String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
-  return 'ShopState(ownedThemeIds: $ownedThemeIds, products: $products)';
+  return 'ShopState(isSupported: $isSupported, products: $products, flowStatuses: $flowStatuses, isRestoring: $isRestoring)';
 }
 
 
@@ -267,7 +281,7 @@ abstract mixin class _$ShopStateCopyWith<$Res> implements $ShopStateCopyWith<$Re
   factory _$ShopStateCopyWith(_ShopState value, $Res Function(_ShopState) _then) = __$ShopStateCopyWithImpl;
 @override @useResult
 $Res call({
- List<String> ownedThemeIds, List<ProductDetails> products
+ bool isSupported, Map<String, ProductDetails> products, Map<String, PurchaseFlowStatus> flowStatuses, bool isRestoring
 });
 
 
@@ -284,11 +298,13 @@ class __$ShopStateCopyWithImpl<$Res>
 
 /// Create a copy of ShopState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? ownedThemeIds = null,Object? products = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? isSupported = null,Object? products = null,Object? flowStatuses = null,Object? isRestoring = null,}) {
   return _then(_ShopState(
-ownedThemeIds: null == ownedThemeIds ? _self._ownedThemeIds : ownedThemeIds // ignore: cast_nullable_to_non_nullable
-as List<String>,products: null == products ? _self._products : products // ignore: cast_nullable_to_non_nullable
-as List<ProductDetails>,
+isSupported: null == isSupported ? _self.isSupported : isSupported // ignore: cast_nullable_to_non_nullable
+as bool,products: null == products ? _self._products : products // ignore: cast_nullable_to_non_nullable
+as Map<String, ProductDetails>,flowStatuses: null == flowStatuses ? _self._flowStatuses : flowStatuses // ignore: cast_nullable_to_non_nullable
+as Map<String, PurchaseFlowStatus>,isRestoring: null == isRestoring ? _self.isRestoring : isRestoring // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 

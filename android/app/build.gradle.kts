@@ -3,6 +3,10 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+val signingEnv = listOf("KEYSTORE_PATH", "KEYSTORE_PASSWORD", "KEY_ALIAS", "KEY_PASSWORD")
+    .associateWith { System.getenv(it).orEmpty() }
+val hasReleaseSigning = signingEnv.values.all { it.isNotBlank() }
+
 android {
     namespace = "xyz.saatvik.chain_reaction_reborn"
     compileSdk = flutter.compileSdkVersion
@@ -16,37 +20,39 @@ android {
     defaultConfig {
         applicationId = "xyz.saatvik.chain_reaction_reborn"
         minSdk = flutter.minSdkVersion
-        targetSdk = 35
+        targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
     }
 
     signingConfigs {
         create("release") {
-            val keystorePath = System.getenv("KEYSTORE_PATH") ?: ""
-            val keyAlias = System.getenv("KEY_ALIAS") ?: ""
-            val keyPassword = System.getenv("KEY_PASSWORD") ?: ""
-            val storePassword = System.getenv("KEYSTORE_PASSWORD") ?: ""
-            
-            if (keystorePath.isNotBlank() && keyAlias.isNotBlank() && keyPassword.isNotBlank() && storePassword.isNotBlank()) {
-                storeFile = file(keystorePath)
-                this.storePassword = storePassword
-                this.keyAlias = keyAlias
-                this.keyPassword = keyPassword
-            } else {
-                storeFile = file("../debug.keystore")
-                this.storePassword = "android"
-                this.keyAlias = "androiddebugkey"
-                this.keyPassword = "android"
+            if (hasReleaseSigning) {
+                storeFile = file(signingEnv.getValue("KEYSTORE_PATH"))
+                storePassword = signingEnv.getValue("KEYSTORE_PASSWORD")
+                keyAlias = signingEnv.getValue("KEY_ALIAS")
+                keyPassword = signingEnv.getValue("KEY_PASSWORD")
             }
         }
     }
 
     buildTypes {
         release {
-            signingConfig = signingConfigs.getByName("release")
+            // Without the full signing environment, local release builds fall
+            // back to the debug key; CI release builds fail instead.
+            signingConfig = signingConfigs.getByName(if (hasReleaseSigning) "release" else "debug")
             isMinifyEnabled = false
             isShrinkResources = false
+        }
+    }
+}
+
+if (!hasReleaseSigning && System.getenv("CI") != null) {
+    gradle.taskGraph.whenReady {
+        if (allTasks.any { it.path.startsWith("${project.path}:") && it.name.contains("Release") }) {
+            throw GradleException(
+                "Release signing is incomplete: set ${signingEnv.keys.joinToString()} to build a release on CI.",
+            )
         }
     }
 }

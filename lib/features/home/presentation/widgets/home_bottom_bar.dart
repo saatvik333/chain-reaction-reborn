@@ -1,52 +1,46 @@
+import 'dart:async';
+
 import 'package:chain_reaction/core/constants/app_dimensions.dart';
-import 'package:chain_reaction/core/theme/providers/theme_provider.dart';
+import 'package:chain_reaction/core/design/design.dart';
 import 'package:chain_reaction/l10n/generated/app_localizations.dart';
 import 'package:chain_reaction/routing/routes.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-class HomeBottomBar extends ConsumerWidget {
+/// Shortcuts to the secondary pages: settings, shop and info, dim and evenly
+/// spaced. Each is pushed on top of Home, so back always returns here.
+class HomeBottomBar extends StatelessWidget {
   const HomeBottomBar({super.key});
 
+  /// The bar's height. Home reserves the same space above its content, which
+  /// keeps the content on the screen's centre line.
+  static const double height =
+      AppDimensions.minTapTarget + AppDimensions.paddingM;
+
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final theme = ref.watch(themeProvider);
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
 
-    return Padding(
-      padding: const EdgeInsets.only(bottom: AppDimensions.paddingL),
+    Widget destination(Glyph glyph, String label, String routeName) {
+      return GlyphButton(
+        glyph: glyph,
+        label: label,
+        onTap: () => unawaited(context.pushNamed(routeName)),
+      );
+    }
+
+    return SizedBox(
+      height: height,
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
+        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
         children: [
-          IconButton(
-            icon: Icon(Icons.settings, color: theme.fg),
-            tooltip: l10n.settingsTitle,
-            onPressed: () {
-              context.goNamed(AppRouteNames.settings);
-            },
+          destination(
+            Glyph.settings,
+            l10n.settingsTitle,
+            AppRouteNames.settings,
           ),
-          IconButton(
-            icon: Icon(Icons.shopping_cart, color: theme.fg),
-            tooltip: l10n.shopTitle,
-            onPressed: () {
-              context.goNamed(AppRouteNames.shop);
-            },
-          ),
-          IconButton(
-            icon: Icon(Icons.palette, color: theme.fg),
-            tooltip: l10n.themesTitle,
-            onPressed: () {
-              context.goNamed(AppRouteNames.palette);
-            },
-          ),
-          IconButton(
-            icon: Icon(Icons.info, color: theme.fg),
-            tooltip: l10n.infoTitle,
-            onPressed: () {
-              context.goNamed(AppRouteNames.info);
-            },
-          ),
+          destination(Glyph.bag, l10n.shopTitle, AppRouteNames.shop),
+          destination(Glyph.info, l10n.infoTitle, AppRouteNames.info),
         ],
       ),
     );

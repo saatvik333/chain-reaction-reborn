@@ -1,163 +1,141 @@
 import 'dart:math' as math;
 
 import 'package:chain_reaction/core/constants/app_dimensions.dart';
+import 'package:chain_reaction/core/design/design.dart';
 import 'package:flutter/material.dart';
 
-/// Efficiently draws atoms on a canvas with dynamic sizing.
+/// The thin ring drawn around every orb (on the board, in flight, the turn
+/// dot and the winner's disc), so an orb stays visible on any canvas.
+Color orbOutlineColor(Palette p) =>
+    p.fg.withValues(alpha: AppDimensions.orbOutlineOpacity);
+
+/// Draws the orbs of one cell, flat: one, two or three (cells never show
+/// more than their capacity).
+///
+/// Repaints on every tick of [animation], the board's shared motion loop.
 class AtomPainter extends CustomPainter {
   AtomPainter({
+    required this.animation,
     required this.color,
+    required this.outlineColor,
     required this.count,
     required this.isUnstable,
     required this.isCritical,
     required this.isRotationOn,
     required this.isVibrationOn,
     required this.isBreathingOn,
-    required this.animationValue,
     required this.angleOffset,
     required this.cellSize,
-  }) : super(repaint: null);
+  }) : super(repaint: animation);
 
+  /// The board's motion loop, 0.0 to 1.0.
+  final Animation<double> animation;
   final Color color;
+
+  /// Thin ring around each orb so it stays visible on any background.
+  final Color outlineColor;
   final int count;
-  final bool isUnstable; // Exploding
-  final bool isCritical; // Full
+
+  /// More orbs than the cell holds: it is about to explode.
+  final bool isUnstable;
+
+  /// The cell is full.
+  final bool isCritical;
   final bool isRotationOn;
   final bool isVibrationOn;
   final bool isBreathingOn;
-  final double animationValue; // 0.0 to 1.0 from master controller
-  final double angleOffset; // 0.0 to 1.0 phase shift
+
+  /// Phase shift (0.0 to 1.0) so neighbouring cells don't move in lockstep.
+  final double angleOffset;
   final double cellSize;
 
-  /// Base reference cell size for scaling calculations.
-  static const double _referenceCellSize = 60;
-
-  /// Calculate scale factor relative to reference cell size.
-  double get _scaleFactor => (cellSize / _referenceCellSize).clamp(0.5, 2.0);
-
-  /// Scaled orb radius.
-  double get _orbRadius => (AppDimensions.orbSizeSmall / 2) * _scaleFactor;
+  /// How much orb geometry is scaled for a cell of [cellSize].
+  static double scaleFor(double cellSize) =>
+      (cellSize / AppDimensions.atomReferenceCellSize).clamp(0.5, 2.0);
 
   @override
   void paint(Canvas canvas, Size size) {
     if (color == Colors.transparent || count == 0) return;
 
+    final scale = scaleFor(cellSize);
+    final phase = animation.value + angleOffset;
     final center = Offset(size.width / 2, size.height / 2);
-    final paint = Paint()..color = color;
 
-    // 1. Calculate Rotation
-    double rotationAngle = 0;
-    if (isRotationOn && count > 1) {
-      rotationAngle = (animationValue + angleOffset) * 2 * math.pi;
-    }
+    final rotationAngle = isRotationOn && count > 1 ? phase * 2 * math.pi : 0.0;
 
-    // 2. Calculate Vibration (scaled)
-    double vibrateX = 0;
-    double vibrateY = 0;
+    var vibrateX = 0.0;
+    var vibrateY = 0.0;
     if (isVibrationOn && (isCritical || isUnstable)) {
-      final vVal = math.sin(
-        animationValue * AppDimensions.atomVibrationFrequency * math.pi,
+      final v = math.sin(
+        animation.value * AppDimensions.atomVibrationFrequency * math.pi,
       );
-      final amplitude = AppDimensions.atomVibrationAmplitude * _scaleFactor;
-      vibrateX = vVal * amplitude;
-      vibrateY = (1 - vVal.abs()) * amplitude * (vVal > 0 ? 1 : -1);
+      final amplitude = AppDimensions.atomVibrationAmplitude * scale;
+      vibrateX = v * amplitude;
+      vibrateY = (1 - v.abs()) * amplitude * (v > 0 ? 1 : -1);
     }
 
-    // Apply transformations
+    // Breathing moves the orbs apart and back together.
+    final spread = isBreathingOn
+        ? 1.0 +
+              math.sin(phase * 4 * math.pi) * AppDimensions.atomBreathingScaleBy
+        : 1.0;
+
+    final radius = AppDimensions.orbSizeSmall / 2 * scale;
+    final fill = Paint()..color = color;
+    final outline = Paint()
+      ..color = outlineColor
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = AppDimensions.orbOutlineWidth;
+
+    void drawOrb(Offset offset) {
+      canvas
+        ..drawCircle(offset, radius, fill)
+        ..drawCircle(offset, radius, outline);
+    }
+
     canvas
       ..save()
       ..translate(center.dx + vibrateX, center.dy + vibrateY)
       ..rotate(rotationAngle);
 
-    // Draw Shadows (scaled blur)
-    final shadowPaint = Paint()
-      ..color = color.withAlpha(
-        ((color.a * 255.0).round().clamp(0, 255) *
-                AppDimensions.atomShadowOpacity)
-            .toInt(),
-      )
-      ..maskFilter = MaskFilter.blur(
-        BlurStyle.normal,
-        AppDimensions.atomShadowBlur * _scaleFactor,
-      );
-
-    // 3. Organic Breathing (Simulated Physics)
-    final breatheVal = math.sin(
-      (animationValue + angleOffset) * 4 * math.pi,
-    );
-    final breathingFactor =
-        1.0 + (breatheVal * AppDimensions.atomBreathingScaleBy);
-
-    // Scaled spacing values
-    final spacing2 = AppDimensions.atomSpacing2 * _scaleFactor;
-    final spacing4 = AppDimensions.atomSpacing4 * _scaleFactor;
-    final triangleTopY = AppDimensions.atomTriangleTopY * _scaleFactor;
-    final triangleBottomX = AppDimensions.atomTriangleBottomX * _scaleFactor;
-    final triangleBottomY = AppDimensions.atomTriangleBottomY * _scaleFactor;
-
-    // Draw based on count (Applying breathingFactor to spacing)
     switch (count) {
       case 1:
-        _drawAtom(canvas, Offset.zero, paint, shadowPaint);
+        drawOrb(Offset.zero);
       case 2:
-        final d = spacing2 * breathingFactor;
-        _drawAtom(canvas, Offset(-d, -d), paint, shadowPaint);
-        _drawAtom(canvas, Offset(d, d), paint, shadowPaint);
-      case 3:
-        final s = breathingFactor;
-        _drawAtom(
-          canvas,
-          Offset(0, -triangleTopY * s),
-          paint,
-          shadowPaint,
-        );
-        _drawAtom(
-          canvas,
-          Offset(-triangleBottomX * s, triangleBottomY * s),
-          paint,
-          shadowPaint,
-        );
-        _drawAtom(
-          canvas,
-          Offset(triangleBottomX * s, triangleBottomY * s),
-          paint,
-          shadowPaint,
-        );
-      case 4:
-        final d4 = spacing4 * breathingFactor;
-        _drawAtom(canvas, Offset(0, -d4), paint, shadowPaint);
-        _drawAtom(canvas, Offset(-d4, 0), paint, shadowPaint);
-        _drawAtom(canvas, Offset(d4, 0), paint, shadowPaint);
-        _drawAtom(canvas, Offset(0, d4), paint, shadowPaint);
+        final d = AppDimensions.atomSpacing2 * scale * spread;
+        drawOrb(Offset(-d, -d));
+        drawOrb(Offset(d, d));
       default:
-        if (count > 4) {
-          final d4 = spacing4 * breathingFactor;
-          _drawAtom(canvas, Offset(0, -d4), paint, shadowPaint);
-          _drawAtom(canvas, Offset(-d4, 0), paint, shadowPaint);
-          _drawAtom(canvas, Offset(d4, 0), paint, shadowPaint);
-          _drawAtom(canvas, Offset(0, d4), paint, shadowPaint);
-        }
+        final s = scale * spread;
+        drawOrb(Offset(0, -AppDimensions.atomTriangleTopY * s));
+        drawOrb(
+          Offset(
+            -AppDimensions.atomTriangleBottomX * s,
+            AppDimensions.atomTriangleBottomY * s,
+          ),
+        );
+        drawOrb(
+          Offset(
+            AppDimensions.atomTriangleBottomX * s,
+            AppDimensions.atomTriangleBottomY * s,
+          ),
+        );
     }
 
     canvas.restore();
   }
 
-  void _drawAtom(Canvas canvas, Offset offset, Paint paint, Paint shadowPaint) {
-    canvas
-      ..drawCircle(offset, _orbRadius, shadowPaint)
-      ..drawCircle(offset, _orbRadius, paint);
-  }
-
   @override
   bool shouldRepaint(covariant AtomPainter oldDelegate) {
-    return oldDelegate.color != color ||
+    return oldDelegate.animation != animation ||
+        oldDelegate.color != color ||
+        oldDelegate.outlineColor != outlineColor ||
         oldDelegate.count != count ||
         oldDelegate.isUnstable != isUnstable ||
         oldDelegate.isCritical != isCritical ||
         oldDelegate.isRotationOn != isRotationOn ||
         oldDelegate.isVibrationOn != isVibrationOn ||
         oldDelegate.isBreathingOn != isBreathingOn ||
-        oldDelegate.animationValue != animationValue ||
         oldDelegate.angleOffset != angleOffset ||
         oldDelegate.cellSize != cellSize;
   }

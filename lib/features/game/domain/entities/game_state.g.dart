@@ -36,17 +36,18 @@ _GameState _$GameStateFromJson(Map<String, dynamic> json) => _GameState(
       : DateTime.parse(json['endTime'] as String),
 );
 
-Map<String, dynamic> _$GameStateToJson(_GameState instance) =>
-    <String, dynamic>{
-      'grid': instance.grid,
-      'players': instance.players,
-      'startTime': instance.startTime.toIso8601String(),
-      'flyingAtoms': instance.flyingAtoms,
-      'currentPlayerIndex': instance.currentPlayerIndex,
-      'isGameOver': instance.isGameOver,
-      'winner': instance.winner,
-      'isProcessing': instance.isProcessing,
-      'turnCount': instance.turnCount,
-      'totalMoves': instance.totalMoves,
-      'endTime': instance.endTime?.toIso8601String(),
-    };
+Map<String, dynamic> _$GameStateToJson(
+  _GameState instance,
+) => <String, dynamic>{
+  'grid': instance.grid.map((e) => e.map((e) => e.toJson()).toList()).toList(),
+  'players': instance.players.map((e) => e.toJson()).toList(),
+  'startTime': instance.startTime.toIso8601String(),
+  'flyingAtoms': instance.flyingAtoms.map((e) => e.toJson()).toList(),
+  'currentPlayerIndex': instance.currentPlayerIndex,
+  'isGameOver': instance.isGameOver,
+  'winner': instance.winner?.toJson(),
+  'isProcessing': instance.isProcessing,
+  'turnCount': instance.turnCount,
+  'totalMoves': instance.totalMoves,
+  'endTime': instance.endTime?.toIso8601String(),
+};

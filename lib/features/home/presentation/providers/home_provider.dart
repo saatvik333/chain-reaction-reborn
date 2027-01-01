@@ -1,3 +1,4 @@
+import 'package:chain_reaction/core/constants/app_dimensions.dart';
 import 'package:chain_reaction/features/game/domain/entities/player.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -5,49 +6,41 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 part 'home_provider.freezed.dart';
 part 'home_provider.g.dart';
 
-enum HomeStep { modeSelection, configuration }
-
 enum GameMode { localMultiplayer, vsComputer }
 
+/// What Home would start: the mode, the settings of each mode and the board.
+///
+/// The settings of the mode that is not selected are kept, so switching back
+/// finds them as they were.
 @freezed
 abstract class HomeState with _$HomeState {
   const factory HomeState({
-    required HomeStep currentStep,
     required GameMode selectedMode,
     required int playerCount,
     required AIDifficulty aiDifficulty,
     required int gridSizeIndex,
-    required List<String> gridSizes,
   }) = _HomeState;
   const HomeState._();
 
   factory HomeState.initial() {
     return const HomeState(
-      currentStep: HomeStep.modeSelection,
       selectedMode: GameMode.localMultiplayer,
-      playerCount: 2,
+      playerCount: minPlayers,
       aiDifficulty: AIDifficulty.medium,
       gridSizeIndex: 2,
-      gridSizes: ['x_small', 'small', 'medium', 'large', 'x_large'],
     );
   }
 
-  String get currentGridSize => gridSizes[gridSizeIndex];
+  static const int minPlayers = 2;
+  static const int maxPlayers = 8;
 
-  String get difficultyLabel {
-    switch (aiDifficulty) {
-      case AIDifficulty.easy:
-        return 'Easy';
-      case AIDifficulty.medium:
-        return 'Medium';
-      case AIDifficulty.hard:
-        return 'Hard';
-      case AIDifficulty.extreme:
-        return 'Extreme';
-      case AIDifficulty.god:
-        return 'God';
-    }
-  }
+  /// Grid size keys in display order: the keys of [AppDimensions.gridSizes],
+  /// which is also what the game route expects.
+  static final List<String> gridSizeKeys = AppDimensions.gridSizes.keys.toList(
+    growable: false,
+  );
+
+  String get currentGridSize => gridSizeKeys[gridSizeIndex];
 }
 
 @riverpod
@@ -57,49 +50,27 @@ class HomeNotifier extends _$HomeNotifier {
     return HomeState.initial();
   }
 
-  void setStep(HomeStep step) {
-    state = state.copyWith(currentStep: step);
+  void setMode(GameMode mode) {
+    state = state.copyWith(selectedMode: mode);
   }
 
-  void toggleMode() {
-    final newMode = state.selectedMode == GameMode.localMultiplayer
-        ? GameMode.vsComputer
-        : GameMode.localMultiplayer;
-    state = state.copyWith(selectedMode: newMode);
+  /// Selects [count] players, kept within [HomeState.minPlayers] and
+  /// [HomeState.maxPlayers].
+  void setPlayerCount(int count) {
+    state = state.copyWith(
+      playerCount: count.clamp(HomeState.minPlayers, HomeState.maxPlayers),
+    );
   }
 
-  void incrementPlayers() {
-    if (state.playerCount < 8) {
-      state = state.copyWith(playerCount: state.playerCount + 1);
-    }
+  void setDifficulty(AIDifficulty difficulty) {
+    state = state.copyWith(aiDifficulty: difficulty);
   }
 
-  void decrementPlayers() {
-    if (state.playerCount > 2) {
-      state = state.copyWith(playerCount: state.playerCount - 1);
-    }
-  }
-
-  void checkPlayerCountForMode() {
-    if (state.selectedMode == GameMode.vsComputer && state.playerCount != 2) {
-      state = state.copyWith(playerCount: 2);
-    }
-  }
-
-  void cycleDifficulty({required bool forward}) {
-    const values = AIDifficulty.values;
-    final currentIndex = values.indexOf(state.aiDifficulty);
-    final nextIndex = forward
-        ? (currentIndex + 1) % values.length
-        : (currentIndex - 1 + values.length) % values.length;
-    state = state.copyWith(aiDifficulty: values[nextIndex]);
-  }
-
-  void cycleGridSize({required bool forward}) {
-    final nextIndex = forward
-        ? (state.gridSizeIndex + 1) % state.gridSizes.length
-        : (state.gridSizeIndex - 1 + state.gridSizes.length) %
-              state.gridSizes.length;
-    state = state.copyWith(gridSizeIndex: nextIndex);
+  /// Selects the grid size at [index] of [HomeState.gridSizeKeys], kept in
+  /// range.
+  void setGridSizeIndex(int index) {
+    state = state.copyWith(
+      gridSizeIndex: index.clamp(0, HomeState.gridSizeKeys.length - 1),
+    );
   }
 }

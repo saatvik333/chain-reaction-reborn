@@ -1,12 +1,10 @@
 import 'package:flutter/foundation.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
-// Required for code generation
 part 'flying_atom.freezed.dart';
 part 'flying_atom.g.dart';
 
 /// Represents an atom currently traveling between cells during an explosion.
-
 @freezed
 abstract class FlyingAtom with _$FlyingAtom {
   const factory FlyingAtom({

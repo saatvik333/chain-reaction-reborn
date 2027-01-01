@@ -55,13 +55,17 @@ extension ShopEventPatterns on ShopEvent {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( PurchaseCompleted value)?  purchaseCompleted,TResult Function( PurchaseError value)?  purchaseError,TResult Function( ValidationComplete value)?  validationComplete,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( PurchaseCompleted value)?  purchaseCompleted,TResult Function( PurchaseRestored value)?  purchaseRestored,TResult Function( PurchasePending value)?  purchasePending,TResult Function( PurchaseCancelled value)?  purchaseCancelled,TResult Function( PurchaseFailed value)?  purchaseFailed,TResult Function( RestoreCompleted value)?  restoreCompleted,TResult Function( RestoreFailed value)?  restoreFailed,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case PurchaseCompleted() when purchaseCompleted != null:
-return purchaseCompleted(_that);case PurchaseError() when purchaseError != null:
-return purchaseError(_that);case ValidationComplete() when validationComplete != null:
-return validationComplete(_that);case _:
+return purchaseCompleted(_that);case PurchaseRestored() when purchaseRestored != null:
+return purchaseRestored(_that);case PurchasePending() when purchasePending != null:
+return purchasePending(_that);case PurchaseCancelled() when purchaseCancelled != null:
+return purchaseCancelled(_that);case PurchaseFailed() when purchaseFailed != null:
+return purchaseFailed(_that);case RestoreCompleted() when restoreCompleted != null:
+return restoreCompleted(_that);case RestoreFailed() when restoreFailed != null:
+return restoreFailed(_that);case _:
   return orElse();
 
 }
@@ -79,13 +83,17 @@ return validationComplete(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( PurchaseCompleted value)  purchaseCompleted,required TResult Function( PurchaseError value)  purchaseError,required TResult Function( ValidationComplete value)  validationComplete,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( PurchaseCompleted value)  purchaseCompleted,required TResult Function( PurchaseRestored value)  purchaseRestored,required TResult Function( PurchasePending value)  purchasePending,required TResult Function( PurchaseCancelled value)  purchaseCancelled,required TResult Function( PurchaseFailed value)  purchaseFailed,required TResult Function( RestoreCompleted value)  restoreCompleted,required TResult Function( RestoreFailed value)  restoreFailed,}){
 final _that = this;
 switch (_that) {
 case PurchaseCompleted():
-return purchaseCompleted(_that);case PurchaseError():
-return purchaseError(_that);case ValidationComplete():
-return validationComplete(_that);}
+return purchaseCompleted(_that);case PurchaseRestored():
+return purchaseRestored(_that);case PurchasePending():
+return purchasePending(_that);case PurchaseCancelled():
+return purchaseCancelled(_that);case PurchaseFailed():
+return purchaseFailed(_that);case RestoreCompleted():
+return restoreCompleted(_that);case RestoreFailed():
+return restoreFailed(_that);}
 }
 /// A variant of `map` that fallback to returning `null`.
 ///
@@ -99,13 +107,17 @@ return validationComplete(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( PurchaseCompleted value)?  purchaseCompleted,TResult? Function( PurchaseError value)?  purchaseError,TResult? Function( ValidationComplete value)?  validationComplete,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( PurchaseCompleted value)?  purchaseCompleted,TResult? Function( PurchaseRestored value)?  purchaseRestored,TResult? Function( PurchasePending value)?  purchasePending,TResult? Function( PurchaseCancelled value)?  purchaseCancelled,TResult? Function( PurchaseFailed value)?  purchaseFailed,TResult? Function( RestoreCompleted value)?  restoreCompleted,TResult? Function( RestoreFailed value)?  restoreFailed,}){
 final _that = this;
 switch (_that) {
 case PurchaseCompleted() when purchaseCompleted != null:
-return purchaseCompleted(_that);case PurchaseError() when purchaseError != null:
-return purchaseError(_that);case ValidationComplete() when validationComplete != null:
-return validationComplete(_that);case _:
+return purchaseCompleted(_that);case PurchaseRestored() when purchaseRestored != null:
+return purchaseRestored(_that);case PurchasePending() when purchasePending != null:
+return purchasePending(_that);case PurchaseCancelled() when purchaseCancelled != null:
+return purchaseCancelled(_that);case PurchaseFailed() when purchaseFailed != null:
+return purchaseFailed(_that);case RestoreCompleted() when restoreCompleted != null:
+return restoreCompleted(_that);case RestoreFailed() when restoreFailed != null:
+return restoreFailed(_that);case _:
   return null;
 
 }
@@ -122,12 +134,16 @@ return validationComplete(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String productId)?  purchaseCompleted,TResult Function( String message)?  purchaseError,TResult Function( String productId,  bool isValid)?  validationComplete,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String productId)?  purchaseCompleted,TResult Function( String productId)?  purchaseRestored,TResult Function( String productId)?  purchasePending,TResult Function( String? productId)?  purchaseCancelled,TResult Function( String? productId,  ShopFailure reason)?  purchaseFailed,TResult Function( int restoredCount)?  restoreCompleted,TResult Function()?  restoreFailed,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case PurchaseCompleted() when purchaseCompleted != null:
-return purchaseCompleted(_that.productId);case PurchaseError() when purchaseError != null:
-return purchaseError(_that.message);case ValidationComplete() when validationComplete != null:
-return validationComplete(_that.productId,_that.isValid);case _:
+return purchaseCompleted(_that.productId);case PurchaseRestored() when purchaseRestored != null:
+return purchaseRestored(_that.productId);case PurchasePending() when purchasePending != null:
+return purchasePending(_that.productId);case PurchaseCancelled() when purchaseCancelled != null:
+return purchaseCancelled(_that.productId);case PurchaseFailed() when purchaseFailed != null:
+return purchaseFailed(_that.productId,_that.reason);case RestoreCompleted() when restoreCompleted != null:
+return restoreCompleted(_that.restoredCount);case RestoreFailed() when restoreFailed != null:
+return restoreFailed();case _:
   return orElse();
 
 }
@@ -145,12 +161,16 @@ return validationComplete(_that.productId,_that.isValid);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String productId)  purchaseCompleted,required TResult Function( String message)  purchaseError,required TResult Function( String productId,  bool isValid)  validationComplete,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String productId)  purchaseCompleted,required TResult Function( String productId)  purchaseRestored,required TResult Function( String productId)  purchasePending,required TResult Function( String? productId)  purchaseCancelled,required TResult Function( String? productId,  ShopFailure reason)  purchaseFailed,required TResult Function( int restoredCount)  restoreCompleted,required TResult Function()  restoreFailed,}) {final _that = this;
 switch (_that) {
 case PurchaseCompleted():
-return purchaseCompleted(_that.productId);case PurchaseError():
-return purchaseError(_that.message);case ValidationComplete():
-return validationComplete(_that.productId,_that.isValid);}
+return purchaseCompleted(_that.productId);case PurchaseRestored():
+return purchaseRestored(_that.productId);case PurchasePending():
+return purchasePending(_that.productId);case PurchaseCancelled():
+return purchaseCancelled(_that.productId);case PurchaseFailed():
+return purchaseFailed(_that.productId,_that.reason);case RestoreCompleted():
+return restoreCompleted(_that.restoredCount);case RestoreFailed():
+return restoreFailed();}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -164,12 +184,16 @@ return validationComplete(_that.productId,_that.isValid);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String productId)?  purchaseCompleted,TResult? Function( String message)?  purchaseError,TResult? Function( String productId,  bool isValid)?  validationComplete,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String productId)?  purchaseCompleted,TResult? Function( String productId)?  purchaseRestored,TResult? Function( String productId)?  purchasePending,TResult? Function( String? productId)?  purchaseCancelled,TResult? Function( String? productId,  ShopFailure reason)?  purchaseFailed,TResult? Function( int restoredCount)?  restoreCompleted,TResult? Function()?  restoreFailed,}) {final _that = this;
 switch (_that) {
 case PurchaseCompleted() when purchaseCompleted != null:
-return purchaseCompleted(_that.productId);case PurchaseError() when purchaseError != null:
-return purchaseError(_that.message);case ValidationComplete() when validationComplete != null:
-return validationComplete(_that.productId,_that.isValid);case _:
+return purchaseCompleted(_that.productId);case PurchaseRestored() when purchaseRestored != null:
+return purchaseRestored(_that.productId);case PurchasePending() when purchasePending != null:
+return purchasePending(_that.productId);case PurchaseCancelled() when purchaseCancelled != null:
+return purchaseCancelled(_that.productId);case PurchaseFailed() when purchaseFailed != null:
+return purchaseFailed(_that.productId,_that.reason);case RestoreCompleted() when restoreCompleted != null:
+return restoreCompleted(_that.restoredCount);case RestoreFailed() when restoreFailed != null:
+return restoreFailed();case _:
   return null;
 
 }
@@ -246,43 +270,43 @@ as String,
 /// @nodoc
 
 
-class PurchaseError implements ShopEvent {
-  const PurchaseError(this.message);
+class PurchaseRestored implements ShopEvent {
+  const PurchaseRestored(this.productId);
   
 
- final  String message;
+ final  String productId;
 
 /// Create a copy of ShopEvent
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
-$PurchaseErrorCopyWith<PurchaseError> get copyWith => _$PurchaseErrorCopyWithImpl<PurchaseError>(this, _$identity);
+$PurchaseRestoredCopyWith<PurchaseRestored> get copyWith => _$PurchaseRestoredCopyWithImpl<PurchaseRestored>(this, _$identity);
 
 
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PurchaseError&&(identical(other.message, message) || other.message == message));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PurchaseRestored&&(identical(other.productId, productId) || other.productId == productId));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,message);
+int get hashCode => Object.hash(runtimeType,productId);
 
 @override
 String toString() {
-  return 'ShopEvent.purchaseError(message: $message)';
+  return 'ShopEvent.purchaseRestored(productId: $productId)';
 }
 
 
 }
 
 /// @nodoc
-abstract mixin class $PurchaseErrorCopyWith<$Res> implements $ShopEventCopyWith<$Res> {
-  factory $PurchaseErrorCopyWith(PurchaseError value, $Res Function(PurchaseError) _then) = _$PurchaseErrorCopyWithImpl;
+abstract mixin class $PurchaseRestoredCopyWith<$Res> implements $ShopEventCopyWith<$Res> {
+  factory $PurchaseRestoredCopyWith(PurchaseRestored value, $Res Function(PurchaseRestored) _then) = _$PurchaseRestoredCopyWithImpl;
 @useResult
 $Res call({
- String message
+ String productId
 });
 
 
@@ -290,18 +314,18 @@ $Res call({
 
 }
 /// @nodoc
-class _$PurchaseErrorCopyWithImpl<$Res>
-    implements $PurchaseErrorCopyWith<$Res> {
-  _$PurchaseErrorCopyWithImpl(this._self, this._then);
+class _$PurchaseRestoredCopyWithImpl<$Res>
+    implements $PurchaseRestoredCopyWith<$Res> {
+  _$PurchaseRestoredCopyWithImpl(this._self, this._then);
 
-  final PurchaseError _self;
-  final $Res Function(PurchaseError) _then;
+  final PurchaseRestored _self;
+  final $Res Function(PurchaseRestored) _then;
 
 /// Create a copy of ShopEvent
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? message = null,}) {
-  return _then(PurchaseError(
-null == message ? _self.message : message // ignore: cast_nullable_to_non_nullable
+@pragma('vm:prefer-inline') $Res call({Object? productId = null,}) {
+  return _then(PurchaseRestored(
+null == productId ? _self.productId : productId // ignore: cast_nullable_to_non_nullable
 as String,
   ));
 }
@@ -312,44 +336,43 @@ as String,
 /// @nodoc
 
 
-class ValidationComplete implements ShopEvent {
-  const ValidationComplete(this.productId, {required this.isValid});
+class PurchasePending implements ShopEvent {
+  const PurchasePending(this.productId);
   
 
  final  String productId;
- final  bool isValid;
 
 /// Create a copy of ShopEvent
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
-$ValidationCompleteCopyWith<ValidationComplete> get copyWith => _$ValidationCompleteCopyWithImpl<ValidationComplete>(this, _$identity);
+$PurchasePendingCopyWith<PurchasePending> get copyWith => _$PurchasePendingCopyWithImpl<PurchasePending>(this, _$identity);
 
 
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ValidationComplete&&(identical(other.productId, productId) || other.productId == productId)&&(identical(other.isValid, isValid) || other.isValid == isValid));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PurchasePending&&(identical(other.productId, productId) || other.productId == productId));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,productId,isValid);
+int get hashCode => Object.hash(runtimeType,productId);
 
 @override
 String toString() {
-  return 'ShopEvent.validationComplete(productId: $productId, isValid: $isValid)';
+  return 'ShopEvent.purchasePending(productId: $productId)';
 }
 
 
 }
 
 /// @nodoc
-abstract mixin class $ValidationCompleteCopyWith<$Res> implements $ShopEventCopyWith<$Res> {
-  factory $ValidationCompleteCopyWith(ValidationComplete value, $Res Function(ValidationComplete) _then) = _$ValidationCompleteCopyWithImpl;
+abstract mixin class $PurchasePendingCopyWith<$Res> implements $ShopEventCopyWith<$Res> {
+  factory $PurchasePendingCopyWith(PurchasePending value, $Res Function(PurchasePending) _then) = _$PurchasePendingCopyWithImpl;
 @useResult
 $Res call({
- String productId, bool isValid
+ String productId
 });
 
 
@@ -357,24 +380,255 @@ $Res call({
 
 }
 /// @nodoc
-class _$ValidationCompleteCopyWithImpl<$Res>
-    implements $ValidationCompleteCopyWith<$Res> {
-  _$ValidationCompleteCopyWithImpl(this._self, this._then);
+class _$PurchasePendingCopyWithImpl<$Res>
+    implements $PurchasePendingCopyWith<$Res> {
+  _$PurchasePendingCopyWithImpl(this._self, this._then);
 
-  final ValidationComplete _self;
-  final $Res Function(ValidationComplete) _then;
+  final PurchasePending _self;
+  final $Res Function(PurchasePending) _then;
 
 /// Create a copy of ShopEvent
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? productId = null,Object? isValid = null,}) {
-  return _then(ValidationComplete(
+@pragma('vm:prefer-inline') $Res call({Object? productId = null,}) {
+  return _then(PurchasePending(
 null == productId ? _self.productId : productId // ignore: cast_nullable_to_non_nullable
-as String,isValid: null == isValid ? _self.isValid : isValid // ignore: cast_nullable_to_non_nullable
-as bool,
+as String,
   ));
 }
 
 
 }
+
+/// @nodoc
+
+
+class PurchaseCancelled implements ShopEvent {
+  const PurchaseCancelled(this.productId);
+  
+
+ final  String? productId;
+
+/// Create a copy of ShopEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$PurchaseCancelledCopyWith<PurchaseCancelled> get copyWith => _$PurchaseCancelledCopyWithImpl<PurchaseCancelled>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PurchaseCancelled&&(identical(other.productId, productId) || other.productId == productId));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,productId);
+
+@override
+String toString() {
+  return 'ShopEvent.purchaseCancelled(productId: $productId)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $PurchaseCancelledCopyWith<$Res> implements $ShopEventCopyWith<$Res> {
+  factory $PurchaseCancelledCopyWith(PurchaseCancelled value, $Res Function(PurchaseCancelled) _then) = _$PurchaseCancelledCopyWithImpl;
+@useResult
+$Res call({
+ String? productId
+});
+
+
+
+
+}
+/// @nodoc
+class _$PurchaseCancelledCopyWithImpl<$Res>
+    implements $PurchaseCancelledCopyWith<$Res> {
+  _$PurchaseCancelledCopyWithImpl(this._self, this._then);
+
+  final PurchaseCancelled _self;
+  final $Res Function(PurchaseCancelled) _then;
+
+/// Create a copy of ShopEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? productId = freezed,}) {
+  return _then(PurchaseCancelled(
+freezed == productId ? _self.productId : productId // ignore: cast_nullable_to_non_nullable
+as String?,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class PurchaseFailed implements ShopEvent {
+  const PurchaseFailed(this.productId, this.reason);
+  
+
+ final  String? productId;
+ final  ShopFailure reason;
+
+/// Create a copy of ShopEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$PurchaseFailedCopyWith<PurchaseFailed> get copyWith => _$PurchaseFailedCopyWithImpl<PurchaseFailed>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PurchaseFailed&&(identical(other.productId, productId) || other.productId == productId)&&(identical(other.reason, reason) || other.reason == reason));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,productId,reason);
+
+@override
+String toString() {
+  return 'ShopEvent.purchaseFailed(productId: $productId, reason: $reason)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $PurchaseFailedCopyWith<$Res> implements $ShopEventCopyWith<$Res> {
+  factory $PurchaseFailedCopyWith(PurchaseFailed value, $Res Function(PurchaseFailed) _then) = _$PurchaseFailedCopyWithImpl;
+@useResult
+$Res call({
+ String? productId, ShopFailure reason
+});
+
+
+
+
+}
+/// @nodoc
+class _$PurchaseFailedCopyWithImpl<$Res>
+    implements $PurchaseFailedCopyWith<$Res> {
+  _$PurchaseFailedCopyWithImpl(this._self, this._then);
+
+  final PurchaseFailed _self;
+  final $Res Function(PurchaseFailed) _then;
+
+/// Create a copy of ShopEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? productId = freezed,Object? reason = null,}) {
+  return _then(PurchaseFailed(
+freezed == productId ? _self.productId : productId // ignore: cast_nullable_to_non_nullable
+as String?,null == reason ? _self.reason : reason // ignore: cast_nullable_to_non_nullable
+as ShopFailure,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class RestoreCompleted implements ShopEvent {
+  const RestoreCompleted(this.restoredCount);
+  
+
+ final  int restoredCount;
+
+/// Create a copy of ShopEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$RestoreCompletedCopyWith<RestoreCompleted> get copyWith => _$RestoreCompletedCopyWithImpl<RestoreCompleted>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is RestoreCompleted&&(identical(other.restoredCount, restoredCount) || other.restoredCount == restoredCount));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,restoredCount);
+
+@override
+String toString() {
+  return 'ShopEvent.restoreCompleted(restoredCount: $restoredCount)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $RestoreCompletedCopyWith<$Res> implements $ShopEventCopyWith<$Res> {
+  factory $RestoreCompletedCopyWith(RestoreCompleted value, $Res Function(RestoreCompleted) _then) = _$RestoreCompletedCopyWithImpl;
+@useResult
+$Res call({
+ int restoredCount
+});
+
+
+
+
+}
+/// @nodoc
+class _$RestoreCompletedCopyWithImpl<$Res>
+    implements $RestoreCompletedCopyWith<$Res> {
+  _$RestoreCompletedCopyWithImpl(this._self, this._then);
+
+  final RestoreCompleted _self;
+  final $Res Function(RestoreCompleted) _then;
+
+/// Create a copy of ShopEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? restoredCount = null,}) {
+  return _then(RestoreCompleted(
+null == restoredCount ? _self.restoredCount : restoredCount // ignore: cast_nullable_to_non_nullable
+as int,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class RestoreFailed implements ShopEvent {
+  const RestoreFailed();
+  
+
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is RestoreFailed);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+  return 'ShopEvent.restoreFailed()';
+}
+
+
+}
+
+
+
 
 // dart format on

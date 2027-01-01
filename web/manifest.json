@@ -3,9 +3,9 @@
     "short_name": "Chain Reaction",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#121212",
-    "theme_color": "#121212",
-    "description": "A polished strategy game.",
+    "background_color": "#F5F5F5",
+    "theme_color": "#F5F5F5",
+    "description": "Chain Reaction Reborn - A polished strategy game.",
     "orientation": "any",
     "prefer_related_applications": false,
     "icons": [

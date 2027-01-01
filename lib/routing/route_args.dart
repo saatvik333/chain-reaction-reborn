@@ -1,17 +1,30 @@
 import 'package:chain_reaction/features/game/domain/entities/player.dart';
 
-class GameRouteArgs {
-  const GameRouteArgs({
+/// Arguments for the game route: start a new game or resume the saved one.
+sealed class GameRouteArgs {
+  const GameRouteArgs();
+}
+
+/// Starts a new game with the given configuration.
+final class NewGameArgs extends GameRouteArgs {
+  const NewGameArgs({
     required this.playerCount,
     required this.gridSize,
     this.aiDifficulty,
-    this.isResuming = false,
   });
 
   final int playerCount;
+
+  /// Key into `AppDimensions.gridSizes` (e.g. `'medium'`).
   final String gridSize;
+
+  /// Non-null when player 2 is the computer.
   final AIDifficulty? aiDifficulty;
-  final bool isResuming;
+}
+
+/// Resumes the game saved by `GameRepository`.
+final class ResumeGameArgs extends GameRouteArgs {
+  const ResumeGameArgs();
 }
 
 class WinnerRouteArgs {
@@ -21,9 +34,7 @@ class WinnerRouteArgs {
     required this.totalMoves,
     required this.gameDuration,
     required this.territoryPercentage,
-    required this.playerCount,
-    required this.gridSize,
-    this.aiDifficulty,
+    required this.playAgain,
   });
 
   final int winnerPlayerIndex;
@@ -31,7 +42,7 @@ class WinnerRouteArgs {
   final int totalMoves;
   final String gameDuration;
   final int territoryPercentage;
-  final int playerCount;
-  final String gridSize;
-  final AIDifficulty? aiDifficulty;
+
+  /// Configuration "Play again" starts.
+  final NewGameArgs playAgain;
 }

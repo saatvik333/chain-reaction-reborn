@@ -1,13 +1,12 @@
 import 'package:chain_reaction/features/game/presentation/widgets/atom_painter.dart';
 import 'package:flutter/material.dart';
 
-/// Renders the atoms within a cell using CustomPainter for performance.
-///
-/// This widget is purely stateless and driven by the [animation] passed from above.
-/// All drawing logic is handled by [AtomPainter].
+/// The orbs of one cell, painted by [AtomPainter] and animated by [animation]
+/// without rebuilding.
 class AtomWidget extends StatelessWidget {
   const AtomWidget({
     required this.color,
+    required this.outlineColor,
     required this.count,
     required this.animation,
     required this.cellSize,
@@ -20,6 +19,7 @@ class AtomWidget extends StatelessWidget {
     this.isAtomBreathingOn = true,
   });
   final Color color;
+  final Color outlineColor;
   final int count;
   final bool isUnstable;
   final bool isCritical;
@@ -36,30 +36,26 @@ class AtomWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (color == Colors.transparent || count == 0) {
-      return const SizedBox();
+      return const SizedBox.shrink();
     }
 
-    return AnimatedBuilder(
-      animation: animation,
-      builder: (context, child) {
-        return RepaintBoundary(
-          child: CustomPaint(
-            size: Size(cellSize, cellSize),
-            painter: AtomPainter(
-              color: color,
-              count: count,
-              isUnstable: isUnstable,
-              isCritical: isCritical,
-              isRotationOn: isAtomRotationOn,
-              isVibrationOn: isAtomVibrationOn,
-              isBreathingOn: isAtomBreathingOn,
-              animationValue: animation.value,
-              angleOffset: angleOffset,
-              cellSize: cellSize,
-            ),
-          ),
-        );
-      },
+    return RepaintBoundary(
+      child: CustomPaint(
+        size: Size.square(cellSize),
+        painter: AtomPainter(
+          animation: animation,
+          color: color,
+          outlineColor: outlineColor,
+          count: count,
+          isUnstable: isUnstable,
+          isCritical: isCritical,
+          isRotationOn: isAtomRotationOn,
+          isVibrationOn: isAtomVibrationOn,
+          isBreathingOn: isAtomBreathingOn,
+          angleOffset: angleOffset,
+          cellSize: cellSize,
+        ),
+      ),
     );
   }
 }

@@ -1,5 +1,6 @@
 import 'package:chain_reaction/core/services/haptic/haptic_service.dart';
 import 'package:chain_reaction/features/game/domain/ai/ai_service.dart';
+import 'package:chain_reaction/features/game/domain/entities/game_state.dart';
 import 'package:chain_reaction/features/game/domain/logic/game_rules.dart';
 import 'package:chain_reaction/features/game/domain/repositories/game_repository.dart';
 import 'package:chain_reaction/features/game/domain/usecases/usecases.dart';
@@ -19,6 +20,20 @@ final gameRulesProvider = Provider<GameRules>((ref) {
 /// It MUST be overridden in the root [ProviderScope] with a valid implementation.
 final gameRepositoryProvider = Provider<GameRepository>((ref) {
   throw UnimplementedError('gameRepositoryProvider must be overridden');
+});
+
+/// Whether [game] can be resumed: it exists, is not finished and is on one of
+/// the preset boards (so "Play again" can recreate it).
+bool isResumableGame(GameState? game) =>
+    game != null && !game.isGameOver && game.gridSizeKey != null;
+
+/// The saved game that can be resumed (see [isResumableGame]), or null. Read
+/// synchronously, so the first frame that needs it has it.
+///
+/// `GameNotifier` invalidates this after every save and every clear.
+final Provider<GameState?> savedGameProvider = Provider.autoDispose((ref) {
+  final saved = ref.watch(gameRepositoryProvider).loadGame();
+  return isResumableGame(saved) ? saved : null;
 });
 
 // --- Service Providers ---

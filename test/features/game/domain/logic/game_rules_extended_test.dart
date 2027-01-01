@@ -1,90 +1,113 @@
-import 'package:chain_reaction/features/game/domain/entities/cell.dart';
-import 'package:chain_reaction/features/game/domain/entities/game_state.dart';
-import 'package:chain_reaction/features/game/domain/entities/player.dart';
 import 'package:chain_reaction/features/game/domain/logic/game_rules.dart';
-
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../../utils/test_helpers.dart';
+
 void main() {
-  final players = [
-    Player(id: 'p1', name: 'Player 1', color: 0xFF2196F3), // Colors.blue
-    Player(id: 'p2', name: 'Player 2', color: 0xFFF44336), // Colors.red
-  ];
+  const rules = GameRules();
 
-  group('NextTurnUseCase', () {
-    test('should rotate through players correctly', () {
-      const rules = GameRules();
-      // Mock state: p1 active
-      // Fix: Grid cannot be empty
-      var state = GameState(
-        grid: [
-          [const Cell(x: 0, y: 0, capacity: 1)],
-        ],
-        players: players,
-        startTime: DateTime.now(),
-      );
+  group('GameRules.nextTurn', () {
+    test('rotates through players', () {
+      var state = createTestState(rows: 1, cols: 2);
 
-      // p1 -> p2
       state = rules.nextTurn(state);
       expect(state.currentPlayer.id, 'p2');
       expect(state.turnCount, 1);
 
-      // p2 -> p1
       state = rules.nextTurn(state);
       expect(state.currentPlayer.id, 'p1');
       expect(state.turnCount, 2);
     });
 
-    test('should skip eliminated players', () {
-      const rules = GameRules();
-      final p3 = Player(
-        id: 'p3',
-        name: 'P3',
-        color: 0xFF4CAF50,
-      ); // Colors.green
-      final activePlayers = [...players, p3]; // p1, p2, p3
-
-      // Create grid where p1 and p2 have cells, but p3 does not
-      final grid = [
-        [
-          const Cell(x: 0, y: 0, capacity: 1, atomCount: 1, ownerId: 'p1'),
-          const Cell(x: 1, y: 0, capacity: 1, atomCount: 1, ownerId: 'p2'),
-        ],
-      ];
-
-      var state = GameState(
-        grid: grid,
-        players: activePlayers,
-        currentPlayerIndex: 1, // Currently p2's turn
-        turnCount: 10, // Late game (> player count)
-        startTime: DateTime.now(),
+    test('skips eliminated players', () {
+      // p3 owns nothing and the opening round is long over.
+      final state = boardState(
+        ['1a 1b'],
+        playerCount: 3,
+        currentPlayerId: 'p2',
       );
 
-      // p2 -> p3 (no cells, eliminated) -> p1 (has cells)
-      state = rules.nextTurn(state);
-      expect(state.currentPlayer.id, 'p1');
+      expect(rules.nextTurn(state).currentPlayer.id, 'p1');
+    });
+
+    test('gives every player a turn in the opening round', () {
+      // p1 alone has an orb, but p2 and p3 have yet to place theirs.
+      final state = boardState(
+        ['1a . .'],
+        playerCount: 3,
+        turnCount: 0,
+      );
+
+      final second = rules.nextTurn(state);
+      expect(second.currentPlayer.id, 'p2');
+      expect(second.isGameOver, isFalse);
+
+      final third = rules.nextTurn(second);
+      expect(third.currentPlayer.id, 'p3');
+      expect(third.isGameOver, isFalse);
+    });
+
+    test('ends the game when one owner remains after the opening round', () {
+      final end = DateTime(2025, 1, 1, 0, 5);
+      final state = boardState(['1a 1a'], turnCount: 5);
+
+      final next = rules.nextTurn(state, now: end);
+
+      expect(next.isGameOver, isTrue);
+      expect(next.winner?.id, 'p1');
+      expect(next.endTime, end);
+      expect(next.turnCount, 6);
+      expect(next.isProcessing, isFalse);
+    });
+
+    test('does not end the game on a sole owner in the opening round', () {
+      final state = boardState(['1a 1a'], turnCount: 1);
+
+      final next = rules.nextTurn(state, now: testStartTime);
+
+      expect(next.isGameOver, isFalse);
+      expect(next.winner, isNull);
+      expect(next.currentPlayer.id, 'p2');
+    });
+
+    test('ends the game with the mover as winner when nobody owns a cell', () {
+      final state = boardState(['. .']);
+
+      final next = rules.nextTurn(state, now: testStartTime);
+
+      expect(next.isGameOver, isTrue);
+      expect(next.winner?.id, 'p1');
+      expect(next.endTime, testStartTime);
     });
   });
 
-  group('CheckWinnerUseCase', () {
-    test('should return null if multiple players have atoms', () {
-      const rules = GameRules();
+  group('GameRules.checkWinner', () {
+    test('returns null while several players have orbs', () {
+      final state = boardState(['1a 1b']);
+      expect(rules.checkWinner(state), isNull);
+    });
 
-      final grid = [
-        [
-          const Cell(x: 0, y: 0, capacity: 1, atomCount: 1, ownerId: 'p1'),
-          const Cell(x: 1, y: 0, capacity: 1, atomCount: 1, ownerId: 'p2'),
-        ],
-      ];
+    test('returns the only player with orbs after the opening round', () {
+      final state = boardState(['1b 2b'], turnCount: 3);
+      expect(rules.checkWinner(state)?.id, 'p2');
+    });
 
-      final state = GameState(
-        grid: grid,
-        players: players,
-        turnCount: 10,
-        startTime: DateTime.now(),
+    test('returns null while the opening round is still running', () {
+      final state = boardState(['1a 1a'], turnCount: 2);
+      expect(rules.checkWinner(state), isNull);
+    });
+
+    test('returns null on an empty board', () {
+      expect(rules.checkWinner(boardState(['. .'])), isNull);
+    });
+
+    test('returns the recorded winner of a finished game', () {
+      final state = boardState(['1a 1b']);
+      final finished = state.copyWith(
+        isGameOver: true,
+        winner: state.players.last,
       );
-
-      expect(rules.checkWinner(state), null);
+      expect(rules.checkWinner(finished)?.id, 'p2');
     });
   });
 }

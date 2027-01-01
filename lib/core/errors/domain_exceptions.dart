@@ -14,19 +14,3 @@ class AIException extends DomainException {
   @override
   String toString() => 'AIException: $message';
 }
-
-/// Thrown when a move is invalid (e.g., out of bounds, wrong player).
-class InvalidMoveException extends DomainException {
-  const InvalidMoveException(super.message);
-
-  @override
-  String toString() => 'InvalidMoveException: $message';
-}
-
-/// Thrown when the game state is corrupted or invalid.
-class GameStateException extends DomainException {
-  const GameStateException(super.message);
-
-  @override
-  String toString() => 'GameStateException: $message';
-}

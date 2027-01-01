@@ -118,40 +118,28 @@ abstract class AppLocalizations {
   /// **'Save'**
   String get save;
 
-  /// No description provided for @back.
-  ///
-  /// In en, this message translates to:
-  /// **'Back'**
-  String get back;
-
   /// No description provided for @playersLabel.
   ///
   /// In en, this message translates to:
-  /// **'PLAYERS'**
+  /// **'Players'**
   String get playersLabel;
 
   /// No description provided for @gridSizeLabel.
   ///
   /// In en, this message translates to:
-  /// **'GRID SIZE'**
+  /// **'Grid size'**
   String get gridSizeLabel;
-
-  /// No description provided for @orbsLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'ORBS'**
-  String get orbsLabel;
 
   /// No description provided for @startGame.
   ///
   /// In en, this message translates to:
-  /// **'Start Game'**
+  /// **'Start game'**
   String get startGame;
 
   /// No description provided for @gridSizeXSmall.
   ///
   /// In en, this message translates to:
-  /// **'X Small'**
+  /// **'Extra small'**
   String get gridSizeXSmall;
 
   /// No description provided for @gridSizeSmall.
@@ -175,7 +163,7 @@ abstract class AppLocalizations {
   /// No description provided for @gridSizeXLarge.
   ///
   /// In en, this message translates to:
-  /// **'X Large'**
+  /// **'Extra large'**
   String get gridSizeXLarge;
 
   /// No description provided for @paused.
@@ -193,37 +181,37 @@ abstract class AppLocalizations {
   /// No description provided for @newGame.
   ///
   /// In en, this message translates to:
-  /// **'New Game'**
+  /// **'New game'**
   String get newGame;
 
   /// No description provided for @exitGame.
   ///
   /// In en, this message translates to:
-  /// **'Exit Game'**
+  /// **'Exit game'**
   String get exitGame;
 
   /// No description provided for @winner.
   ///
   /// In en, this message translates to:
-  /// **'Winner!'**
+  /// **'Winner'**
   String get winner;
 
   /// No description provided for @playAgain.
   ///
   /// In en, this message translates to:
-  /// **'Play Again'**
+  /// **'Play again'**
   String get playAgain;
 
   /// No description provided for @mainMenu.
   ///
   /// In en, this message translates to:
-  /// **'Main Menu'**
+  /// **'Main menu'**
   String get mainMenu;
 
   /// No description provided for @totalMoves.
   ///
   /// In en, this message translates to:
-  /// **'Total Moves'**
+  /// **'Total moves'**
   String get totalMoves;
 
   /// No description provided for @duration.
@@ -244,137 +232,131 @@ abstract class AppLocalizations {
   /// **'Settings'**
   String get settingsTitle;
 
-  /// No description provided for @preferencesHeader.
+  /// No description provided for @themeModeTitle.
   ///
   /// In en, this message translates to:
-  /// **'PREFERENCES'**
-  String get preferencesHeader;
+  /// **'Appearance'**
+  String get themeModeTitle;
 
-  /// No description provided for @playerSettingsHeader.
+  /// No description provided for @themeModeSystem.
   ///
   /// In en, this message translates to:
-  /// **'PLAYER SETTINGS'**
-  String get playerSettingsHeader;
+  /// **'System'**
+  String get themeModeSystem;
+
+  /// No description provided for @themeModeLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get themeModeLight;
+
+  /// No description provided for @themeModeDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get themeModeDark;
 
   /// No description provided for @hapticFeedback.
   ///
   /// In en, this message translates to:
-  /// **'Haptic Feedback'**
+  /// **'Haptic feedback'**
   String get hapticFeedback;
 
   /// No description provided for @hapticFeedbackSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Vibration on touch'**
+  /// **'Vibrate when orbs are placed or burst'**
   String get hapticFeedbackSubtitle;
-
-  /// No description provided for @darkMode.
-  ///
-  /// In en, this message translates to:
-  /// **'Dark Mode'**
-  String get darkMode;
-
-  /// No description provided for @darkModeSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Switch between light and dark'**
-  String get darkModeSubtitle;
 
   /// No description provided for @resetSettings.
   ///
   /// In en, this message translates to:
-  /// **'Reset Settings'**
+  /// **'Reset settings'**
   String get resetSettings;
 
-  /// No description provided for @on.
+  /// No description provided for @resetSettingsConfirm.
   ///
   /// In en, this message translates to:
-  /// **'ON'**
-  String get on;
+  /// **'Reset'**
+  String get resetSettingsConfirm;
 
-  /// No description provided for @off.
+  /// No description provided for @settingsResetDone.
   ///
   /// In en, this message translates to:
-  /// **'OFF'**
-  String get off;
+  /// **'Settings reset'**
+  String get settingsResetDone;
 
-  /// No description provided for @atomRotation.
+  /// No description provided for @resetSettingsQuestion.
   ///
   /// In en, this message translates to:
-  /// **'Atom Rotation'**
-  String get atomRotation;
+  /// **'Reset appearance, haptic feedback, orb animations, cell highlight and player names? Your color theme is kept.'**
+  String get resetSettingsQuestion;
 
-  /// No description provided for @atomRotationSubtitle.
+  /// No description provided for @keepSettings.
   ///
   /// In en, this message translates to:
-  /// **'Spinning animation'**
-  String get atomRotationSubtitle;
+  /// **'Keep'**
+  String get keepSettings;
 
-  /// No description provided for @atomVibration.
+  /// No description provided for @themeSettingLabel.
   ///
   /// In en, this message translates to:
-  /// **'Atom Vibration'**
-  String get atomVibration;
+  /// **'Theme'**
+  String get themeSettingLabel;
 
-  /// No description provided for @atomVibrationSubtitle.
+  /// No description provided for @orbSpin.
   ///
   /// In en, this message translates to:
-  /// **'Critical mass shake'**
-  String get atomVibrationSubtitle;
+  /// **'Orb spin'**
+  String get orbSpin;
 
-  /// No description provided for @atomBreathing.
+  /// No description provided for @orbSpinSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Atom Breathing'**
-  String get atomBreathing;
+  /// **'Orbs slowly turn inside their cell'**
+  String get orbSpinSubtitle;
 
-  /// No description provided for @atomBreathingSubtitle.
+  /// No description provided for @orbShake.
   ///
   /// In en, this message translates to:
-  /// **'Pulse animation'**
-  String get atomBreathingSubtitle;
+  /// **'Orb shake'**
+  String get orbShake;
+
+  /// No description provided for @orbShakeSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Orbs that are about to burst tremble'**
+  String get orbShakeSubtitle;
+
+  /// No description provided for @orbPulse.
+  ///
+  /// In en, this message translates to:
+  /// **'Orb pulse'**
+  String get orbPulse;
+
+  /// No description provided for @orbPulseSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Orbs gently grow and shrink'**
+  String get orbPulseSubtitle;
 
   /// No description provided for @cellHighlight.
   ///
   /// In en, this message translates to:
-  /// **'Cell Highlight'**
+  /// **'Cell highlight'**
   String get cellHighlight;
 
   /// No description provided for @cellHighlightSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Tint occupied cells'**
+  /// **'Tint cells that hold orbs'**
   String get cellHighlightSubtitle;
 
   /// No description provided for @editPlayerTitle.
   ///
   /// In en, this message translates to:
-  /// **'Edit Player'**
-  String get editPlayerTitle;
-
-  /// No description provided for @nameLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Name'**
-  String get nameLabel;
-
-  /// No description provided for @themesTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Themes'**
-  String get themesTitle;
-
-  /// No description provided for @availableThemesHeader.
-  ///
-  /// In en, this message translates to:
-  /// **'AVAILABLE THEMES'**
-  String get availableThemesHeader;
-
-  /// No description provided for @getMoreThemes.
-  ///
-  /// In en, this message translates to:
-  /// **'Get More Themes'**
-  String get getMoreThemes;
+  /// **'Edit player {index}'**
+  String editPlayerTitle(int index);
 
   /// No description provided for @shopTitle.
   ///
@@ -382,83 +364,17 @@ abstract class AppLocalizations {
   /// **'Shop'**
   String get shopTitle;
 
-  /// No description provided for @removeAdsHeader.
-  ///
-  /// In en, this message translates to:
-  /// **'REMOVE ADS'**
-  String get removeAdsHeader;
-
-  /// No description provided for @themePacksHeader.
-  ///
-  /// In en, this message translates to:
-  /// **'THEME PACKS'**
-  String get themePacksHeader;
-
-  /// No description provided for @purchasesHeader.
-  ///
-  /// In en, this message translates to:
-  /// **'PURCHASES'**
-  String get purchasesHeader;
-
-  /// No description provided for @adFreeTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Ad-Free Experience'**
-  String get adFreeTitle;
-
-  /// No description provided for @adFreeSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Play without interruptions'**
-  String get adFreeSubtitle;
-
   /// No description provided for @restorePurchasesText.
   ///
   /// In en, this message translates to:
-  /// **'Already bought items? Restore your previous purchases.'**
+  /// **'Bought theme packs before, or on another device? Restore them here.'**
   String get restorePurchasesText;
 
   /// No description provided for @restorePurchasesButton.
   ///
   /// In en, this message translates to:
-  /// **'Restore Purchases'**
+  /// **'Restore purchases'**
   String get restorePurchasesButton;
-
-  /// No description provided for @retroThemeTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Retro Theme'**
-  String get retroThemeTitle;
-
-  /// No description provided for @retroThemeSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'8-bit style graphics'**
-  String get retroThemeSubtitle;
-
-  /// No description provided for @neonThemeTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Neon Nights'**
-  String get neonThemeTitle;
-
-  /// No description provided for @neonThemeSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'High contrast glow'**
-  String get neonThemeSubtitle;
-
-  /// No description provided for @pastelThemeTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Pastel Dream'**
-  String get pastelThemeTitle;
-
-  /// No description provided for @pastelThemeSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Soft color palette'**
-  String get pastelThemeSubtitle;
 
   /// No description provided for @infoTitle.
   ///
@@ -469,20 +385,8 @@ abstract class AppLocalizations {
   /// No description provided for @howToPlayHeader.
   ///
   /// In en, this message translates to:
-  /// **'HOW TO PLAY'**
+  /// **'How to play'**
   String get howToPlayHeader;
-
-  /// No description provided for @aboutHeader.
-  ///
-  /// In en, this message translates to:
-  /// **'ABOUT'**
-  String get aboutHeader;
-
-  /// No description provided for @supportHeader.
-  ///
-  /// In en, this message translates to:
-  /// **'SUPPORT'**
-  String get supportHeader;
 
   /// No description provided for @versionLabel.
   ///
@@ -499,37 +403,37 @@ abstract class AppLocalizations {
   /// No description provided for @privacyPolicy.
   ///
   /// In en, this message translates to:
-  /// **'Privacy Policy'**
+  /// **'Privacy policy'**
   String get privacyPolicy;
 
-  /// No description provided for @contactMe.
+  /// No description provided for @contactLabel.
   ///
   /// In en, this message translates to:
-  /// **'Contact Me'**
-  String get contactMe;
+  /// **'Contact'**
+  String get contactLabel;
 
-  /// No description provided for @supportMessage.
+  /// No description provided for @linkOpenFailed.
   ///
   /// In en, this message translates to:
-  /// **'Experiencing issues or have a suggestion? I\'d love to hear from you.'**
-  String get supportMessage;
+  /// **'Couldn\'t open it. Copied to the clipboard.'**
+  String get linkOpenFailed;
 
   /// No description provided for @htpBullet1.
   ///
   /// In en, this message translates to:
-  /// **'Players take turns placing orbs in their cells. Once a cell reaches critical mass, it explodes into surrounding cells.'**
+  /// **'Take turns placing an orb in an empty cell or one you already own. When a cell reaches critical mass, it bursts and sends one orb to each neighboring cell.'**
   String get htpBullet1;
 
   /// No description provided for @htpBullet2.
   ///
   /// In en, this message translates to:
-  /// **'Explosions can cause chain reactions. Opponent cells captured by explosions change color to yours.'**
+  /// **'Bursts can set off chain reactions. Every cell an orb lands in becomes yours, along with all the orbs in it.'**
   String get htpBullet2;
 
   /// No description provided for @htpBullet3.
   ///
   /// In en, this message translates to:
-  /// **'Critical Mass: Corner = 2, Edge = 3, Center = 4. The winner is the last player with orbs on the board.'**
+  /// **'Critical mass: corner 2, edge 3, center 4. Once everyone has moved, a player with no orbs left is out. The last player with orbs on the board wins.'**
   String get htpBullet3;
 
   /// No description provided for @developerName.
@@ -543,12 +447,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'saatvik333sharma@gmail.com'**
   String get supportEmail;
-
-  /// No description provided for @menuLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Chain Reaction'**
-  String get menuLabel;
 
   /// No description provided for @aboutLabel.
   ///
@@ -571,37 +469,73 @@ abstract class AppLocalizations {
   /// No description provided for @appLegalese.
   ///
   /// In en, this message translates to:
-  /// **'2026 Saatvik'**
+  /// **'© 2026 Saatvik Sharma. Licensed under GPLv3.'**
   String get appLegalese;
 
   /// No description provided for @computerThinking.
   ///
   /// In en, this message translates to:
-  /// **'Computer Thinking...'**
+  /// **'Computer is thinking…'**
   String get computerThinking;
 
-  /// No description provided for @unknownGrid.
+  /// Announced to screen readers when it becomes this player's turn.
   ///
   /// In en, this message translates to:
-  /// **'Unknown'**
-  String get unknownGrid;
+  /// **'{name}\'s turn'**
+  String playerTurn(String name);
+
+  /// Name of a player who has not set a custom name.
+  ///
+  /// In en, this message translates to:
+  /// **'Player {index}'**
+  String defaultPlayerName(int index);
+
+  /// No description provided for @pauseGame.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause game'**
+  String get pauseGame;
+
+  /// No description provided for @undoMove.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo move'**
+  String get undoMove;
+
+  /// No description provided for @newGameQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard this game and start over?'**
+  String get newGameQuestion;
+
+  /// No description provided for @keepPlaying.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep playing'**
+  String get keepPlaying;
+
+  /// No description provided for @startOver.
+  ///
+  /// In en, this message translates to:
+  /// **'Start over'**
+  String get startOver;
 
   /// No description provided for @gameModeLabel.
   ///
   /// In en, this message translates to:
-  /// **'GAME MODE'**
+  /// **'Game mode'**
   String get gameModeLabel;
 
   /// No description provided for @localMultiplayer.
   ///
   /// In en, this message translates to:
-  /// **'Local Multiplayer'**
+  /// **'With friends'**
   String get localMultiplayer;
 
   /// No description provided for @vsComputer.
   ///
   /// In en, this message translates to:
-  /// **'Vs Computer'**
+  /// **'Vs computer'**
   String get vsComputer;
 
   /// No description provided for @next.
@@ -610,28 +544,16 @@ abstract class AppLocalizations {
   /// **'Next'**
   String get next;
 
-  /// No description provided for @supportDevelopmentHeader.
-  ///
-  /// In en, this message translates to:
-  /// **'SUPPORT DEVELOPMENT'**
-  String get supportDevelopmentHeader;
-
   /// No description provided for @continueGame.
   ///
   /// In en, this message translates to:
-  /// **'Continue Game'**
+  /// **'Continue game'**
   String get continueGame;
-
-  /// No description provided for @noSavedGameFound.
-  ///
-  /// In en, this message translates to:
-  /// **'No saved game found.'**
-  String get noSavedGameFound;
 
   /// No description provided for @difficultyLabel.
   ///
   /// In en, this message translates to:
-  /// **'DIFFICULTY'**
+  /// **'Difficulty'**
   String get difficultyLabel;
 
   /// No description provided for @computerPlayer.
@@ -640,11 +562,99 @@ abstract class AppLocalizations {
   /// **'Computer'**
   String get computerPlayer;
 
-  /// No description provided for @backToModeSelection.
+  /// No description provided for @difficultyEasy.
   ///
   /// In en, this message translates to:
-  /// **'Back to mode selection'**
-  String get backToModeSelection;
+  /// **'Easy'**
+  String get difficultyEasy;
+
+  /// No description provided for @difficultyMedium.
+  ///
+  /// In en, this message translates to:
+  /// **'Medium'**
+  String get difficultyMedium;
+
+  /// No description provided for @difficultyHard.
+  ///
+  /// In en, this message translates to:
+  /// **'Hard'**
+  String get difficultyHard;
+
+  /// No description provided for @difficultyExtreme.
+  ///
+  /// In en, this message translates to:
+  /// **'Extreme'**
+  String get difficultyExtreme;
+
+  /// No description provided for @difficultyGod.
+  ///
+  /// In en, this message translates to:
+  /// **'God'**
+  String get difficultyGod;
+
+  /// No description provided for @previousPlayerCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous player count'**
+  String get previousPlayerCount;
+
+  /// No description provided for @nextPlayerCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Next player count'**
+  String get nextPlayerCount;
+
+  /// No description provided for @previousDifficulty.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous difficulty'**
+  String get previousDifficulty;
+
+  /// No description provided for @nextDifficulty.
+  ///
+  /// In en, this message translates to:
+  /// **'Next difficulty'**
+  String get nextDifficulty;
+
+  /// No description provided for @previousGridSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous grid size'**
+  String get previousGridSize;
+
+  /// No description provided for @nextGridSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Next grid size'**
+  String get nextGridSize;
+
+  /// Summary of the saved game shown under the Continue game button for a local multiplayer game.
+  ///
+  /// In en, this message translates to:
+  /// **'{playerCount, plural, =1{1 player} other{{playerCount} players}} · {gridSize} grid'**
+  String savedGameSummaryLocal(int playerCount, String gridSize);
+
+  /// Summary of the saved game shown under the Continue game button for a game against the computer.
+  ///
+  /// In en, this message translates to:
+  /// **'{mode} · {difficulty} · {gridSize} grid'**
+  String savedGameSummaryComputer(
+    String mode,
+    String difficulty,
+    String gridSize,
+  );
+
+  /// No description provided for @versionUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown'**
+  String get versionUnknown;
+
+  /// No description provided for @linkCopiedToClipboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open the link. Copied it to the clipboard instead.'**
+  String get linkCopiedToClipboard;
 
   /// No description provided for @gameBoardLabel.
   ///
@@ -658,47 +668,23 @@ abstract class AppLocalizations {
   /// **'Select a cell to place an orb'**
   String get gameBoardHint;
 
-  /// No description provided for @emptyCellOwner.
+  /// Accessibility label for an empty game board cell.
   ///
   /// In en, this message translates to:
-  /// **'Empty'**
-  String get emptyCellOwner;
+  /// **'Row {row}, column {column}, empty'**
+  String cellEmpty(int row, int column);
 
-  /// No description provided for @orb.
+  /// Accessibility label for a game board cell holding orbs of the player named owner.
   ///
   /// In en, this message translates to:
-  /// **'orb'**
-  String get orb;
+  /// **'Row {row}, column {column}, {owner}, {count, plural, =1{1 orb} other{{count} orbs}}'**
+  String cellOwned(int row, int column, String owner, int count);
 
-  /// No description provided for @orbs.
+  /// No description provided for @editPlayerNameHint.
   ///
   /// In en, this message translates to:
-  /// **'orbs'**
-  String get orbs;
-
-  /// No description provided for @cellHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Tap to place an orb'**
-  String get cellHint;
-
-  /// Accessibility label for a game board cell.
-  ///
-  /// In en, this message translates to:
-  /// **'Row {row}, column {column}, owned by {owner}, {atomCount} {orbOrOrbs}'**
-  String cellSemanticLabel(
-    int row,
-    int column,
-    Object owner,
-    int atomCount,
-    Object orbOrOrbs,
-  );
-
-  /// No description provided for @editPlayerName.
-  ///
-  /// In en, this message translates to:
-  /// **'Edit player {index} name'**
-  String editPlayerName(Object index);
+  /// **'Edit name'**
+  String get editPlayerNameHint;
 
   /// No description provided for @ownedLabel.
   ///
@@ -706,34 +692,16 @@ abstract class AppLocalizations {
   /// **'Owned'**
   String get ownedLabel;
 
-  /// No description provided for @currentlyOwned.
-  ///
-  /// In en, this message translates to:
-  /// **'Currently owned'**
-  String get currentlyOwned;
-
-  /// No description provided for @unlockTheme.
-  ///
-  /// In en, this message translates to:
-  /// **'Unlock {themeName}'**
-  String unlockTheme(Object themeName);
-
   /// No description provided for @buyCoffee.
   ///
   /// In en, this message translates to:
-  /// **'Buy Coffee'**
+  /// **'Buy me a coffee'**
   String get buyCoffee;
-
-  /// No description provided for @supportDeveloperExternal.
-  ///
-  /// In en, this message translates to:
-  /// **'Open support link'**
-  String get supportDeveloperExternal;
 
   /// No description provided for @supportDeveloper.
   ///
   /// In en, this message translates to:
-  /// **'Support developer'**
+  /// **'A one-off tip to support development'**
   String get supportDeveloper;
 
   /// No description provided for @openLabel.
@@ -742,22 +710,10 @@ abstract class AppLocalizations {
   /// **'Open'**
   String get openLabel;
 
-  /// No description provided for @supportLinkCopied.
-  ///
-  /// In en, this message translates to:
-  /// **'Support link copied'**
-  String get supportLinkCopied;
-
-  /// No description provided for @visitSupportLink.
-  ///
-  /// In en, this message translates to:
-  /// **'Visit support link: {link}'**
-  String visitSupportLink(Object link);
-
   /// No description provided for @restoringPurchases.
   ///
   /// In en, this message translates to:
-  /// **'Restoring purchases...'**
+  /// **'Restoring…'**
   String get restoringPurchases;
 
   /// No description provided for @lockedThemeLabel.
@@ -772,23 +728,11 @@ abstract class AppLocalizations {
   /// **'{themeName} theme'**
   String themeLabel(Object themeName);
 
-  /// No description provided for @shopError.
-  ///
-  /// In en, this message translates to:
-  /// **'Shop error: {error}'**
-  String shopError(Object error);
-
   /// No description provided for @themePackTitle.
   ///
   /// In en, this message translates to:
-  /// **'{themeName} Theme'**
+  /// **'{themeName} theme pack'**
   String themePackTitle(Object themeName);
-
-  /// No description provided for @unlockThemeForPrice.
-  ///
-  /// In en, this message translates to:
-  /// **'Unlock this theme for {price}'**
-  String unlockThemeForPrice(Object price);
 
   /// No description provided for @buy.
   ///
@@ -796,11 +740,173 @@ abstract class AppLocalizations {
   /// **'Buy'**
   String get buy;
 
-  /// No description provided for @routeError.
+  /// No description provided for @purchasesUnsupported.
   ///
   /// In en, this message translates to:
-  /// **'Route error: {error}'**
-  String routeError(Object error);
+  /// **'Purchases are available in the Android app.'**
+  String get purchasesUnsupported;
+
+  /// No description provided for @shopLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading…'**
+  String get shopLoading;
+
+  /// No description provided for @shopLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the shop. Check your connection and try again.'**
+  String get shopLoadFailed;
+
+  /// No description provided for @shopRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get shopRetry;
+
+  /// No description provided for @shopItemLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load'**
+  String get shopItemLoadFailed;
+
+  /// No description provided for @themePackLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Locked'**
+  String get themePackLocked;
+
+  /// No description provided for @themeInUse.
+  ///
+  /// In en, this message translates to:
+  /// **'In use'**
+  String get themeInUse;
+
+  /// No description provided for @useTheme.
+  ///
+  /// In en, this message translates to:
+  /// **'Use'**
+  String get useTheme;
+
+  /// No description provided for @restoreButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore'**
+  String get restoreButton;
+
+  /// No description provided for @productUnavailableLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Unavailable'**
+  String get productUnavailableLabel;
+
+  /// No description provided for @purchasingLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchasing…'**
+  String get purchasingLabel;
+
+  /// No description provided for @purchasePendingLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get purchasePendingLabel;
+
+  /// No description provided for @themeUnlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'{themeName} theme pack unlocked'**
+  String themeUnlocked(Object themeName);
+
+  /// No description provided for @coffeeThanks.
+  ///
+  /// In en, this message translates to:
+  /// **'Thanks for the coffee!'**
+  String get coffeeThanks;
+
+  /// No description provided for @purchasePending.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment pending. Your purchase unlocks once the payment clears.'**
+  String get purchasePending;
+
+  /// No description provided for @purchaseCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase cancelled'**
+  String get purchaseCancelled;
+
+  /// No description provided for @purchaseFailedAlreadyOwned.
+  ///
+  /// In en, this message translates to:
+  /// **'You already own this. Restoring your purchases…'**
+  String get purchaseFailedAlreadyOwned;
+
+  /// No description provided for @purchaseFailedNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t reach the store. Check your connection and try again.'**
+  String get purchaseFailedNetwork;
+
+  /// No description provided for @purchaseFailedStoreUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The store isn\'t available on this device.'**
+  String get purchaseFailedStoreUnavailable;
+
+  /// No description provided for @purchaseFailedProductUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This item isn\'t available right now.'**
+  String get purchaseFailedProductUnavailable;
+
+  /// No description provided for @purchaseFailedVerification.
+  ///
+  /// In en, this message translates to:
+  /// **'This purchase couldn\'t be verified, so it wasn\'t completed.'**
+  String get purchaseFailedVerification;
+
+  /// No description provided for @purchaseFailedNotSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save this purchase on your device. It will be restored the next time you open the app.'**
+  String get purchaseFailedNotSaved;
+
+  /// No description provided for @purchaseFailedNotStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open the store. Try again.'**
+  String get purchaseFailedNotStarted;
+
+  /// No description provided for @purchaseFailedUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'The purchase didn\'t go through. Try again.'**
+  String get purchaseFailedUnknown;
+
+  /// Result of a restore the user asked for: how many theme packs the store confirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Nothing to restore} =1{Restored 1 theme pack} other{Restored {count} theme packs}}'**
+  String restoreCompleted(int count);
+
+  /// No description provided for @restoreFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t restore purchases. Check your connection and try again.'**
+  String get restoreFailed;
+
+  /// No description provided for @routeErrorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Page not found'**
+  String get routeErrorTitle;
+
+  /// No description provided for @routeErrorMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This page doesn\'t exist or can no longer be opened.'**
+  String get routeErrorMessage;
 }
 
 class _AppLocalizationsDelegate

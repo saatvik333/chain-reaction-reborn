@@ -21,22 +21,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get save => 'Save';
 
   @override
-  String get back => 'Back';
+  String get playersLabel => 'Players';
 
   @override
-  String get playersLabel => 'PLAYERS';
+  String get gridSizeLabel => 'Grid size';
 
   @override
-  String get gridSizeLabel => 'GRID SIZE';
+  String get startGame => 'Start game';
 
   @override
-  String get orbsLabel => 'ORBS';
-
-  @override
-  String get startGame => 'Start Game';
-
-  @override
-  String get gridSizeXSmall => 'X Small';
+  String get gridSizeXSmall => 'Extra small';
 
   @override
   String get gridSizeSmall => 'Small';
@@ -48,7 +42,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get gridSizeLarge => 'Large';
 
   @override
-  String get gridSizeXLarge => 'X Large';
+  String get gridSizeXLarge => 'Extra large';
 
   @override
   String get paused => 'Paused';
@@ -57,22 +51,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get resume => 'Resume';
 
   @override
-  String get newGame => 'New Game';
+  String get newGame => 'New game';
 
   @override
-  String get exitGame => 'Exit Game';
+  String get exitGame => 'Exit game';
 
   @override
-  String get winner => 'Winner!';
+  String get winner => 'Winner';
 
   @override
-  String get playAgain => 'Play Again';
+  String get playAgain => 'Play again';
 
   @override
-  String get mainMenu => 'Main Menu';
+  String get mainMenu => 'Main menu';
 
   @override
-  String get totalMoves => 'Total Moves';
+  String get totalMoves => 'Total moves';
 
   @override
   String get duration => 'Duration';
@@ -84,125 +78,86 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsTitle => 'Settings';
 
   @override
-  String get preferencesHeader => 'PREFERENCES';
+  String get themeModeTitle => 'Appearance';
 
   @override
-  String get playerSettingsHeader => 'PLAYER SETTINGS';
+  String get themeModeSystem => 'System';
 
   @override
-  String get hapticFeedback => 'Haptic Feedback';
+  String get themeModeLight => 'Light';
 
   @override
-  String get hapticFeedbackSubtitle => 'Vibration on touch';
+  String get themeModeDark => 'Dark';
 
   @override
-  String get darkMode => 'Dark Mode';
+  String get hapticFeedback => 'Haptic feedback';
 
   @override
-  String get darkModeSubtitle => 'Switch between light and dark';
+  String get hapticFeedbackSubtitle => 'Vibrate when orbs are placed or burst';
 
   @override
-  String get resetSettings => 'Reset Settings';
+  String get resetSettings => 'Reset settings';
 
   @override
-  String get on => 'ON';
+  String get resetSettingsConfirm => 'Reset';
 
   @override
-  String get off => 'OFF';
+  String get settingsResetDone => 'Settings reset';
 
   @override
-  String get atomRotation => 'Atom Rotation';
+  String get resetSettingsQuestion =>
+      'Reset appearance, haptic feedback, orb animations, cell highlight and player names? Your color theme is kept.';
 
   @override
-  String get atomRotationSubtitle => 'Spinning animation';
+  String get keepSettings => 'Keep';
 
   @override
-  String get atomVibration => 'Atom Vibration';
+  String get themeSettingLabel => 'Theme';
 
   @override
-  String get atomVibrationSubtitle => 'Critical mass shake';
+  String get orbSpin => 'Orb spin';
 
   @override
-  String get atomBreathing => 'Atom Breathing';
+  String get orbSpinSubtitle => 'Orbs slowly turn inside their cell';
 
   @override
-  String get atomBreathingSubtitle => 'Pulse animation';
+  String get orbShake => 'Orb shake';
 
   @override
-  String get cellHighlight => 'Cell Highlight';
+  String get orbShakeSubtitle => 'Orbs that are about to burst tremble';
 
   @override
-  String get cellHighlightSubtitle => 'Tint occupied cells';
+  String get orbPulse => 'Orb pulse';
 
   @override
-  String get editPlayerTitle => 'Edit Player';
+  String get orbPulseSubtitle => 'Orbs gently grow and shrink';
 
   @override
-  String get nameLabel => 'Name';
+  String get cellHighlight => 'Cell highlight';
 
   @override
-  String get themesTitle => 'Themes';
+  String get cellHighlightSubtitle => 'Tint cells that hold orbs';
 
   @override
-  String get availableThemesHeader => 'AVAILABLE THEMES';
-
-  @override
-  String get getMoreThemes => 'Get More Themes';
+  String editPlayerTitle(int index) {
+    return 'Edit player $index';
+  }
 
   @override
   String get shopTitle => 'Shop';
 
   @override
-  String get removeAdsHeader => 'REMOVE ADS';
-
-  @override
-  String get themePacksHeader => 'THEME PACKS';
-
-  @override
-  String get purchasesHeader => 'PURCHASES';
-
-  @override
-  String get adFreeTitle => 'Ad-Free Experience';
-
-  @override
-  String get adFreeSubtitle => 'Play without interruptions';
-
-  @override
   String get restorePurchasesText =>
-      'Already bought items? Restore your previous purchases.';
+      'Bought theme packs before, or on another device? Restore them here.';
 
   @override
-  String get restorePurchasesButton => 'Restore Purchases';
-
-  @override
-  String get retroThemeTitle => 'Retro Theme';
-
-  @override
-  String get retroThemeSubtitle => '8-bit style graphics';
-
-  @override
-  String get neonThemeTitle => 'Neon Nights';
-
-  @override
-  String get neonThemeSubtitle => 'High contrast glow';
-
-  @override
-  String get pastelThemeTitle => 'Pastel Dream';
-
-  @override
-  String get pastelThemeSubtitle => 'Soft color palette';
+  String get restorePurchasesButton => 'Restore purchases';
 
   @override
   String get infoTitle => 'Info';
 
   @override
-  String get howToPlayHeader => 'HOW TO PLAY';
-
-  @override
-  String get aboutHeader => 'ABOUT';
-
-  @override
-  String get supportHeader => 'SUPPORT';
+  String get howToPlayHeader => 'How to play';
 
   @override
   String get versionLabel => 'Version';
@@ -211,35 +166,31 @@ class AppLocalizationsEn extends AppLocalizations {
   String get developerLabel => 'Developer';
 
   @override
-  String get privacyPolicy => 'Privacy Policy';
+  String get privacyPolicy => 'Privacy policy';
 
   @override
-  String get contactMe => 'Contact Me';
+  String get contactLabel => 'Contact';
 
   @override
-  String get supportMessage =>
-      'Experiencing issues or have a suggestion? I\'d love to hear from you.';
+  String get linkOpenFailed => 'Couldn\'t open it. Copied to the clipboard.';
 
   @override
   String get htpBullet1 =>
-      'Players take turns placing orbs in their cells. Once a cell reaches critical mass, it explodes into surrounding cells.';
+      'Take turns placing an orb in an empty cell or one you already own. When a cell reaches critical mass, it bursts and sends one orb to each neighboring cell.';
 
   @override
   String get htpBullet2 =>
-      'Explosions can cause chain reactions. Opponent cells captured by explosions change color to yours.';
+      'Bursts can set off chain reactions. Every cell an orb lands in becomes yours, along with all the orbs in it.';
 
   @override
   String get htpBullet3 =>
-      'Critical Mass: Corner = 2, Edge = 3, Center = 4. The winner is the last player with orbs on the board.';
+      'Critical mass: corner 2, edge 3, center 4. Once everyone has moved, a player with no orbs left is out. The last player with orbs on the board wins.';
 
   @override
   String get developerName => 'saatvik333';
 
   @override
   String get supportEmail => 'saatvik333sharma@gmail.com';
-
-  @override
-  String get menuLabel => 'Chain Reaction';
 
   @override
   String get aboutLabel => 'About';
@@ -251,43 +202,116 @@ class AppLocalizationsEn extends AppLocalizations {
   String get toggleFullscreen => 'Toggle Fullscreen';
 
   @override
-  String get appLegalese => '2026 Saatvik';
+  String get appLegalese => '© 2026 Saatvik Sharma. Licensed under GPLv3.';
 
   @override
-  String get computerThinking => 'Computer Thinking...';
+  String get computerThinking => 'Computer is thinking…';
 
   @override
-  String get unknownGrid => 'Unknown';
+  String playerTurn(String name) {
+    return '$name\'s turn';
+  }
 
   @override
-  String get gameModeLabel => 'GAME MODE';
+  String defaultPlayerName(int index) {
+    return 'Player $index';
+  }
 
   @override
-  String get localMultiplayer => 'Local Multiplayer';
+  String get pauseGame => 'Pause game';
 
   @override
-  String get vsComputer => 'Vs Computer';
+  String get undoMove => 'Undo move';
+
+  @override
+  String get newGameQuestion => 'Discard this game and start over?';
+
+  @override
+  String get keepPlaying => 'Keep playing';
+
+  @override
+  String get startOver => 'Start over';
+
+  @override
+  String get gameModeLabel => 'Game mode';
+
+  @override
+  String get localMultiplayer => 'With friends';
+
+  @override
+  String get vsComputer => 'Vs computer';
 
   @override
   String get next => 'Next';
 
   @override
-  String get supportDevelopmentHeader => 'SUPPORT DEVELOPMENT';
+  String get continueGame => 'Continue game';
 
   @override
-  String get continueGame => 'Continue Game';
-
-  @override
-  String get noSavedGameFound => 'No saved game found.';
-
-  @override
-  String get difficultyLabel => 'DIFFICULTY';
+  String get difficultyLabel => 'Difficulty';
 
   @override
   String get computerPlayer => 'Computer';
 
   @override
-  String get backToModeSelection => 'Back to mode selection';
+  String get difficultyEasy => 'Easy';
+
+  @override
+  String get difficultyMedium => 'Medium';
+
+  @override
+  String get difficultyHard => 'Hard';
+
+  @override
+  String get difficultyExtreme => 'Extreme';
+
+  @override
+  String get difficultyGod => 'God';
+
+  @override
+  String get previousPlayerCount => 'Previous player count';
+
+  @override
+  String get nextPlayerCount => 'Next player count';
+
+  @override
+  String get previousDifficulty => 'Previous difficulty';
+
+  @override
+  String get nextDifficulty => 'Next difficulty';
+
+  @override
+  String get previousGridSize => 'Previous grid size';
+
+  @override
+  String get nextGridSize => 'Next grid size';
+
+  @override
+  String savedGameSummaryLocal(int playerCount, String gridSize) {
+    String _temp0 = intl.Intl.pluralLogic(
+      playerCount,
+      locale: localeName,
+      other: '$playerCount players',
+      one: '1 player',
+    );
+    return '$_temp0 · $gridSize grid';
+  }
+
+  @override
+  String savedGameSummaryComputer(
+    String mode,
+    String difficulty,
+    String gridSize,
+  ) {
+    return '$mode · $difficulty · $gridSize grid';
+  }
+
+  @override
+  String get versionUnknown => 'Unknown';
+
+  @override
+  String get linkCopiedToClipboard =>
+      'Couldn\'t open the link. Copied it to the clipboard instead.';
 
   @override
   String get gameBoardLabel => 'Game board';
@@ -296,66 +320,38 @@ class AppLocalizationsEn extends AppLocalizations {
   String get gameBoardHint => 'Select a cell to place an orb';
 
   @override
-  String get emptyCellOwner => 'Empty';
-
-  @override
-  String get orb => 'orb';
-
-  @override
-  String get orbs => 'orbs';
-
-  @override
-  String get cellHint => 'Tap to place an orb';
-
-  @override
-  String cellSemanticLabel(
-    int row,
-    int column,
-    Object owner,
-    int atomCount,
-    Object orbOrOrbs,
-  ) {
-    return 'Row $row, column $column, owned by $owner, $atomCount $orbOrOrbs';
+  String cellEmpty(int row, int column) {
+    return 'Row $row, column $column, empty';
   }
 
   @override
-  String editPlayerName(Object index) {
-    return 'Edit player $index name';
+  String cellOwned(int row, int column, String owner, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count orbs',
+      one: '1 orb',
+    );
+    return 'Row $row, column $column, $owner, $_temp0';
   }
+
+  @override
+  String get editPlayerNameHint => 'Edit name';
 
   @override
   String get ownedLabel => 'Owned';
 
   @override
-  String get currentlyOwned => 'Currently owned';
+  String get buyCoffee => 'Buy me a coffee';
 
   @override
-  String unlockTheme(Object themeName) {
-    return 'Unlock $themeName';
-  }
-
-  @override
-  String get buyCoffee => 'Buy Coffee';
-
-  @override
-  String get supportDeveloperExternal => 'Open support link';
-
-  @override
-  String get supportDeveloper => 'Support developer';
+  String get supportDeveloper => 'A one-off tip to support development';
 
   @override
   String get openLabel => 'Open';
 
   @override
-  String get supportLinkCopied => 'Support link copied';
-
-  @override
-  String visitSupportLink(Object link) {
-    return 'Visit support link: $link';
-  }
-
-  @override
-  String get restoringPurchases => 'Restoring purchases...';
+  String get restoringPurchases => 'Restoring…';
 
   @override
   String lockedThemeLabel(Object themeName) {
@@ -368,25 +364,117 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String shopError(Object error) {
-    return 'Shop error: $error';
-  }
-
-  @override
   String themePackTitle(Object themeName) {
-    return '$themeName Theme';
-  }
-
-  @override
-  String unlockThemeForPrice(Object price) {
-    return 'Unlock this theme for $price';
+    return '$themeName theme pack';
   }
 
   @override
   String get buy => 'Buy';
 
   @override
-  String routeError(Object error) {
-    return 'Route error: $error';
+  String get purchasesUnsupported =>
+      'Purchases are available in the Android app.';
+
+  @override
+  String get shopLoading => 'Loading…';
+
+  @override
+  String get shopLoadFailed =>
+      'Couldn\'t load the shop. Check your connection and try again.';
+
+  @override
+  String get shopRetry => 'Retry';
+
+  @override
+  String get shopItemLoadFailed => 'Couldn\'t load';
+
+  @override
+  String get themePackLocked => 'Locked';
+
+  @override
+  String get themeInUse => 'In use';
+
+  @override
+  String get useTheme => 'Use';
+
+  @override
+  String get restoreButton => 'Restore';
+
+  @override
+  String get productUnavailableLabel => 'Unavailable';
+
+  @override
+  String get purchasingLabel => 'Purchasing…';
+
+  @override
+  String get purchasePendingLabel => 'Pending';
+
+  @override
+  String themeUnlocked(Object themeName) {
+    return '$themeName theme pack unlocked';
   }
+
+  @override
+  String get coffeeThanks => 'Thanks for the coffee!';
+
+  @override
+  String get purchasePending =>
+      'Payment pending. Your purchase unlocks once the payment clears.';
+
+  @override
+  String get purchaseCancelled => 'Purchase cancelled';
+
+  @override
+  String get purchaseFailedAlreadyOwned =>
+      'You already own this. Restoring your purchases…';
+
+  @override
+  String get purchaseFailedNetwork =>
+      'Couldn\'t reach the store. Check your connection and try again.';
+
+  @override
+  String get purchaseFailedStoreUnavailable =>
+      'The store isn\'t available on this device.';
+
+  @override
+  String get purchaseFailedProductUnavailable =>
+      'This item isn\'t available right now.';
+
+  @override
+  String get purchaseFailedVerification =>
+      'This purchase couldn\'t be verified, so it wasn\'t completed.';
+
+  @override
+  String get purchaseFailedNotSaved =>
+      'Couldn\'t save this purchase on your device. It will be restored the next time you open the app.';
+
+  @override
+  String get purchaseFailedNotStarted => 'Couldn\'t open the store. Try again.';
+
+  @override
+  String get purchaseFailedUnknown =>
+      'The purchase didn\'t go through. Try again.';
+
+  @override
+  String restoreCompleted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Restored $count theme packs',
+      one: 'Restored 1 theme pack',
+      zero: 'Nothing to restore',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get restoreFailed =>
+      'Couldn\'t restore purchases. Check your connection and try again.';
+
+  @override
+  String get routeErrorTitle => 'Page not found';
+
+  @override
+  String get routeErrorMessage =>
+      'This page doesn\'t exist or can no longer be opened.';
 }

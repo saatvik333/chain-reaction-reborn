@@ -1,288 +1,343 @@
-import 'dart:async';
 import 'package:chain_reaction/core/constants/app_dimensions.dart';
-import 'package:chain_reaction/core/presentation/widgets/edit_player_dialog.dart';
-import 'package:chain_reaction/core/presentation/widgets/pill_button.dart';
-import 'package:chain_reaction/core/presentation/widgets/responsive_container.dart';
+import 'package:chain_reaction/core/design/design.dart';
+import 'package:chain_reaction/core/presentation/widgets/segmented_pill.dart';
+import 'package:chain_reaction/core/services/haptic/haptic_service.dart';
+import 'package:chain_reaction/core/theme/app_theme.dart';
 import 'package:chain_reaction/core/theme/providers/theme_provider.dart';
-import 'package:chain_reaction/core/utils/fluid_dialog.dart';
 import 'package:chain_reaction/features/game/presentation/providers/player_names_provider.dart';
+import 'package:chain_reaction/features/shop/presentation/providers/shop_provider.dart';
 import 'package:chain_reaction/l10n/generated/app_localizations.dart';
+import 'package:chain_reaction/routing/routes.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
+/// Appearance, feedback and orb animations, the players' names, reset, and
+/// the colour theme, as one ruled column.
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final themeState = ref.watch(themeProvider);
-    final themeNotifier = ref.read(themeProvider.notifier);
-    final playerNamesState = ref.watch(playerNamesProvider);
+    final theme = ref.watch(themeProvider);
+    final notifier = ref.read(themeProvider.notifier);
+    final names = ref.watch(playerNamesProvider);
     final l10n = AppLocalizations.of(context)!;
 
-    return ColoredBox(
-      color: themeState.bg,
-      child: ResponsiveContainer(
-        child: Scaffold(
-          backgroundColor: themeState.bg,
-          appBar: AppBar(
-            backgroundColor: Colors.transparent,
-            elevation: 0,
-            centerTitle: true,
-            leading: IconButton(
-              icon: Icon(
-                Icons.arrow_back,
-                color: themeState.fg,
-                size: AppDimensions.iconM,
-              ),
-              onPressed: () => Navigator.of(context).pop(),
-            ),
-            title: Text(
-              l10n.settingsTitle,
-              style: TextStyle(
-                color: themeState.fg,
-                fontSize: AppDimensions.fontXL,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
-          body: SafeArea(
-            child: SingleChildScrollView(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppDimensions.paddingL,
-                  vertical: AppDimensions.paddingM,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _buildSectionHeader('GENERAL', themeState),
-                    const SizedBox(height: AppDimensions.paddingL),
-                    _buildToggleRow(
-                      l10n.darkMode,
-                      l10n.darkModeSubtitle,
-                      value: themeState.isDarkMode,
-                      onChanged: themeNotifier.setDarkMode,
-                      theme: themeState,
-                    ),
-
-                    const SizedBox(height: AppDimensions.paddingL),
-                    _buildToggleRow(
-                      l10n.hapticFeedback,
-                      l10n.hapticFeedbackSubtitle,
-                      value: themeState.isHapticOn,
-                      onChanged: themeNotifier.setHapticOn,
-                      theme: themeState,
-                    ),
-
-                    const SizedBox(height: AppDimensions.paddingXL),
-                    Divider(color: themeState.border, thickness: 1),
-                    const SizedBox(height: AppDimensions.paddingXL),
-
-                    _buildSectionHeader('VISUALS & ANIMATION', themeState),
-                    const SizedBox(height: AppDimensions.paddingL),
-                    _buildToggleRow(
-                      l10n.atomRotation,
-                      l10n.atomRotationSubtitle,
-                      value: themeState.isAtomRotationOn,
-                      onChanged: themeNotifier.setAtomRotationOn,
-                      theme: themeState,
-                    ),
-                    const SizedBox(height: AppDimensions.paddingL),
-                    _buildToggleRow(
-                      l10n.atomVibration,
-                      l10n.atomVibrationSubtitle,
-                      value: themeState.isAtomVibrationOn,
-                      onChanged: themeNotifier.setAtomVibrationOn,
-                      theme: themeState,
-                    ),
-                    const SizedBox(height: AppDimensions.paddingL),
-                    _buildToggleRow(
-                      l10n.atomBreathing,
-                      l10n.atomBreathingSubtitle,
-                      value: themeState.isAtomBreathingOn,
-                      onChanged: themeNotifier.setAtomBreathingOn,
-                      theme: themeState,
-                    ),
-                    const SizedBox(height: AppDimensions.paddingL),
-                    _buildToggleRow(
-                      l10n.cellHighlight,
-                      l10n.cellHighlightSubtitle,
-                      value: themeState.isCellHighlightOn,
-                      onChanged: themeNotifier.setCellHighlightOn,
-                      theme: themeState,
-                    ),
-
-                    const SizedBox(height: AppDimensions.paddingXL),
-                    Divider(color: themeState.border, thickness: 1),
-                    const SizedBox(height: AppDimensions.paddingXL),
-
-                    _buildSectionHeader(l10n.playerSettingsHeader, themeState),
-                    const SizedBox(height: AppDimensions.paddingL),
-
-                    LayoutBuilder(
-                      builder: (context, constraints) {
-                        final crossAxisCount = constraints.maxWidth < 480
-                            ? 1
-                            : 2;
-                        final childAspectRatio = crossAxisCount == 1
-                            ? 4.0
-                            : 2.5;
-
-                        return GridView.builder(
-                          shrinkWrap: true,
-                          physics: const NeverScrollableScrollPhysics(),
-                          gridDelegate:
-                              SliverGridDelegateWithFixedCrossAxisCount(
-                                crossAxisCount: crossAxisCount,
-                                crossAxisSpacing: AppDimensions.paddingM,
-                                mainAxisSpacing: AppDimensions.paddingM,
-                                childAspectRatio: childAspectRatio,
-                              ),
-                          itemCount: themeState.playerColors.length,
-                          itemBuilder: (context, index) {
-                            final playerIndex = index + 1;
-                            return _buildPlayerSettingItem(
-                              playerIndex,
-                              themeState.playerColors[index],
-                              themeState,
-                              playerNamesState.getName(playerIndex),
-                              context,
-                              l10n,
-                            );
-                          },
-                        );
-                      },
-                    ),
-
-                    const SizedBox(height: AppDimensions.paddingXL),
-                    PillButton(
-                      text: l10n.resetSettings,
-                      onTap: () async {
-                        // Reset player names
-                        ref.read(playerNamesProvider.notifier).resetNames();
-                        // Reset all app settings (theme, visuals)
-                        await ref.read(themeProvider.notifier).resetSettings();
-                      },
-                      width: double.infinity,
-                      type: PillButtonType.destructive,
-                    ),
-                    const SizedBox(height: AppDimensions.paddingL),
-                  ],
-                ),
-              ),
-            ),
-          ),
+    return AppPage(
+      title: l10n.settingsTitle,
+      rows: [
+        _AppearanceRow(
+          mode: theme.themeMode,
+          onChanged: notifier.setThemeMode,
         ),
-      ),
-    );
-  }
-
-  Widget _buildSectionHeader(String title, ThemeState theme) {
-    return Text(
-      title,
-      style: TextStyle(
-        color: theme.subtitle,
-        fontSize: AppDimensions.fontXS,
-        fontWeight: FontWeight.bold,
-        letterSpacing: AppDimensions.letterSpacingHeader,
-      ),
-    );
-  }
-
-  Widget _buildToggleRow(
-    String title,
-    String subtitle, {
-    required bool value,
-    required void Function({required bool value}) onChanged,
-    required ThemeState theme,
-  }) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                title,
-                style: TextStyle(
-                  color: theme.fg,
-                  fontSize: AppDimensions.fontM,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              const SizedBox(height: AppDimensions.paddingXS),
-              Text(
-                subtitle,
-                style: TextStyle(
-                  color: theme.subtitle,
-                  fontSize: AppDimensions.fontS,
-                ),
-              ),
-            ],
+        if (HapticService.isSupported)
+          SwitchRow(
+            label: l10n.hapticFeedback,
+            sub: l10n.hapticFeedbackSubtitle,
+            value: theme.isHapticOn,
+            onChanged: (value) => notifier.setHapticOn(value: value),
           ),
+        SwitchRow(
+          label: l10n.orbSpin,
+          sub: l10n.orbSpinSubtitle,
+          value: theme.isAtomRotationOn,
+          onChanged: (value) => notifier.setAtomRotationOn(value: value),
         ),
-        Switch(
-          value: value,
-          onChanged: (newValue) => onChanged(value: newValue),
-          activeColor: theme.fg,
+        SwitchRow(
+          label: l10n.orbShake,
+          sub: l10n.orbShakeSubtitle,
+          value: theme.isAtomVibrationOn,
+          onChanged: (value) => notifier.setAtomVibrationOn(value: value),
         ),
+        SwitchRow(
+          label: l10n.orbPulse,
+          sub: l10n.orbPulseSubtitle,
+          value: theme.isAtomBreathingOn,
+          onChanged: (value) => notifier.setAtomBreathingOn(value: value),
+        ),
+        SwitchRow(
+          label: l10n.cellHighlight,
+          sub: l10n.cellHighlightSubtitle,
+          value: theme.isCellHighlightOn,
+          onChanged: (value) => notifier.setCellHighlightOn(value: value),
+        ),
+        for (final (i, color) in theme.playerColors.indexed)
+          _PlayerRow(
+            index: i + 1,
+            name: names.displayName(i + 1, l10n),
+            color: color,
+          ),
+        ConfirmRow(
+          label: l10n.resetSettings,
+          actionLabel: l10n.resetSettingsConfirm,
+          question: l10n.resetSettingsQuestion,
+          keepLabel: l10n.keepSettings,
+          confirmLabel: l10n.resetSettingsConfirm,
+          doneMessage: l10n.settingsResetDone,
+          onConfirm: () async {
+            ref.read(playerNamesProvider.notifier).resetNames();
+            await notifier.resetSettings();
+          },
+        ),
+        const _ThemeRow(),
       ],
     );
   }
+}
 
-  Widget _buildPlayerSettingItem(
-    int playerIndex,
-    Color color,
-    ThemeState theme,
-    String playerName,
-    BuildContext context,
-    AppLocalizations l10n,
-  ) {
-    return Semantics(
-      button: true,
-      label: l10n.editPlayerName(playerName),
-      child: GestureDetector(
-        onTap: () {
-          unawaited(
-            showFluidDialog<void>(
-              context: context,
-              barrierColor: Colors.black.withValues(alpha: 0.8),
-              builder: (context) => EditPlayerDialog(playerIndex: playerIndex),
+/// Follow the OS, always light, or always dark. The choice itself carries
+/// the row's name, so assistive technology hears it once, as the group.
+class _AppearanceRow extends StatelessWidget {
+  const _AppearanceRow({required this.mode, required this.onChanged});
+
+  final ThemeMode mode;
+  final ValueChanged<ThemeMode> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ExcludeSemantics(child: SettingRow(label: l10n.themeModeTitle)),
+        SegmentedPill<ThemeMode>(
+          semanticLabel: l10n.themeModeTitle,
+          selected: mode,
+          onChanged: onChanged,
+          options: [
+            SegmentedPillOption(
+              value: ThemeMode.system,
+              label: l10n.themeModeSystem,
             ),
-          );
+            SegmentedPillOption(
+              value: ThemeMode.light,
+              label: l10n.themeModeLight,
+            ),
+            SegmentedPillOption(
+              value: ThemeMode.dark,
+              label: l10n.themeModeDark,
+            ),
+          ],
+        ),
+        const SizedBox(height: AppDimensions.paddingM),
+      ],
+    );
+  }
+}
+
+/// One player: their colour and name. Pressed, the name becomes a text
+/// field in the same place; Enter or leaving the field saves, Escape keeps
+/// the old name.
+class _PlayerRow extends ConsumerStatefulWidget {
+  const _PlayerRow({
+    required this.index,
+    required this.name,
+    required this.color,
+  });
+
+  /// 1-based player index.
+  final int index;
+  final String name;
+  final Color color;
+
+  @override
+  ConsumerState<_PlayerRow> createState() => _PlayerRowState();
+}
+
+class _PlayerRowState extends ConsumerState<_PlayerRow> {
+  final _rowFocus = FocusNode();
+  final _fieldFocus = FocusNode();
+  final _controller = TextEditingController();
+  bool _editing = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _fieldFocus.addListener(_onFieldFocusChange);
+  }
+
+  @override
+  void dispose() {
+    _fieldFocus.dispose();
+    _rowFocus.dispose();
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _edit() {
+    final name = widget.name;
+    // Everything selected, so typing replaces the current name.
+    _controller.value = TextEditingValue(
+      text: name,
+      selection: TextSelection(baseOffset: 0, extentOffset: name.length),
+    );
+    setState(() => _editing = true);
+  }
+
+  void _onFieldFocusChange() {
+    if (!_fieldFocus.hasFocus) _finish(save: true);
+  }
+
+  /// Ends editing. A keyboard ending ([refocus]) puts focus back on the row;
+  /// leaving the field leaves focus where the user moved it.
+  void _finish({required bool save, bool refocus = false}) {
+    if (!_editing) return;
+    if (save) _save();
+    setState(() => _editing = false);
+    if (refocus) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _rowFocus.requestFocus();
+      });
+    }
+  }
+
+  void _save() {
+    final text = _controller.text.trim();
+    if (text == widget.name) return;
+    final defaultName = AppLocalizations.of(
+      context,
+    )!.defaultPlayerName(widget.index);
+    // Typing the default name back is the same as clearing it.
+    ref
+        .read(playerNamesProvider.notifier)
+        .updateName(widget.index, text == defaultName ? '' : text);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final l10n = AppLocalizations.of(context)!;
+    final style = AppType.label.copyWith(color: p.fg);
+
+    final Widget name;
+    if (_editing) {
+      name = CallbackShortcuts(
+        bindings: {
+          const SingleActivator(LogicalKeyboardKey.escape): () =>
+              _finish(save: false, refocus: true),
         },
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          decoration: BoxDecoration(
-            color: theme.surface,
-            borderRadius: BorderRadius.circular(AppDimensions.radiusS),
-            border: Border.all(color: theme.border),
+        child: Semantics(
+          label: l10n.editPlayerTitle(widget.index),
+          child: TextField(
+            controller: _controller,
+            focusNode: _fieldFocus,
+            autofocus: true,
+            maxLength: kMaxPlayerNameLength,
+            buildCounter: _noCounter,
+            textCapitalization: TextCapitalization.sentences,
+            textInputAction: TextInputAction.done,
+            style: style,
+            cursorColor: p.accent,
+            // Keeps focus until onSubmitted has saved, so the save is not
+            // mistaken for leaving the field.
+            onEditingComplete: () {},
+            onSubmitted: (_) => _finish(save: true, refocus: true),
+            onTapOutside: (_) => _fieldFocus.unfocus(),
+            decoration: InputDecoration(
+              isCollapsed: true,
+              hintText: l10n.defaultPlayerName(widget.index),
+              hintStyle: AppType.label.copyWith(color: p.dim),
+              border: InputBorder.none,
+            ),
           ),
+        ),
+      );
+    } else {
+      name = Text(widget.name, style: style);
+    }
+
+    // The same frame as a SettingRow, so the row keeps its height while the
+    // name is edited.
+    final row = ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: SettingRow.minHeight),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: AppDimensions.paddingSM),
+        child: Align(
+          alignment: AlignmentDirectional.centerStart,
           child: Row(
             children: [
-              Container(
-                width: AppDimensions.colorCircleSize,
-                height: AppDimensions.colorCircleSize,
-                decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  playerName,
-                  style: TextStyle(
-                    color: theme.fg,
-                    fontSize: AppDimensions.fontM,
-                    fontWeight: FontWeight.w500,
+              SizedBox.square(
+                dimension: AppDimensions.playerIndicatorSize,
+                child: DecoratedBox(
+                  decoration: ShapeDecoration(
+                    shape: const CircleBorder(),
+                    color: widget.color,
                   ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
                 ),
               ),
+              const SizedBox(width: AppDimensions.paddingSM),
+              Expanded(child: name),
             ],
           ),
         ),
+      ),
+    );
+
+    if (_editing) return row;
+    return Pressable(
+      shape: PressShape.box,
+      focusNode: _rowFocus,
+      onTap: _edit,
+      label: widget.name,
+      hint: l10n.editPlayerNameHint,
+      child: row,
+    );
+  }
+
+  static Widget? _noCounter(
+    BuildContext context, {
+    required int currentLength,
+    required int? maxLength,
+    required bool isFocused,
+  }) => null;
+}
+
+/// The colour theme: its name, and every theme as a swatch. A locked premium
+/// swatch opens the Shop.
+class _ThemeRow extends ConsumerWidget {
+  const _ThemeRow();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    final state = ref.watch(themeProvider);
+    final owned = ref.watch(ownedThemesProvider).value ?? const <String>{};
+    final unlockAll = ref.watch(debugUnlockAllThemesProvider);
+    final current = state.currentTheme;
+    final isDark = state.isDarkMode;
+
+    Widget swatch(AppTheme theme) {
+      final selected = theme.name == current.name;
+      // The theme in use is never shown locked, even before ownership loads.
+      final locked =
+          theme.isPremium &&
+          !selected &&
+          !unlockAll &&
+          !owned.contains(theme.productId);
+      return ThemeSwatch(
+        bg: theme.bg(isDark: isDark),
+        orbs: theme.playerColors(isDark: isDark).take(3).toList(),
+        ink: theme.fg(isDark: isDark),
+        selected: selected,
+        locked: locked,
+        label: locked
+            ? l10n.lockedThemeLabel(theme.name)
+            : l10n.themeLabel(theme.name),
+        onTap: locked
+            ? () => context.pushNamed(AppRouteNames.shop)
+            : () => ref.read(themeProvider.notifier).setTheme(theme),
+      );
+    }
+
+    return SettingRow(
+      label: l10n.themeSettingLabel,
+      sub: current.name,
+      below: Wrap(
+        spacing: AppDimensions.paddingS,
+        runSpacing: AppDimensions.paddingS,
+        children: [for (final theme in AppThemes.all) swatch(theme)],
       ),
     );
   }

@@ -1,227 +1,145 @@
 import 'dart:math';
 
-import 'package:chain_reaction/core/errors/domain_exceptions.dart';
 import 'package:chain_reaction/features/game/domain/ai/ai_strategy.dart';
-import 'package:chain_reaction/features/game/domain/entities/cell.dart';
 import 'package:chain_reaction/features/game/domain/entities/game_state.dart';
 import 'package:chain_reaction/features/game/domain/entities/player.dart';
-import 'package:chain_reaction/features/game/domain/logic/game_rules.dart';
+import 'package:flutter/foundation.dart';
 
 /// Strongest AI tier.
 ///
-/// Uses depth-limited minimax with alpha-beta pruning and deterministic
-/// move ordering for high tactical strength.
+/// Uses depth-limited minimax with alpha-beta pruning and score-based move
+/// ordering for high tactical strength.
 class GodStrategy extends AIStrategy {
-  GodStrategy(this._rules);
-  final GameRules _rules;
+  const GodStrategy(super.rules);
 
   static const double _winScore = 100000;
+
+  static const int _minDepth = 2;
   static const int _maxDepth = 3;
 
-  @override
-  Future<Point<int>> getMove(
-    GameState state,
-    Player player,
-    Random random,
-  ) async {
-    // Keep response time human-like while still strong.
-    final thinkingTime = 350 + random.nextInt(351); // 350 to 700ms
-    await Future<void>.delayed(Duration(milliseconds: thinkingTime));
+  /// Roughly the number of positions a search may visit before it gets too
+  /// slow for a turn: 20 moves per side at depth 3.
+  static const int _searchBudget = 8000;
 
-    final validMoves = getValidMoves(state, player);
-    if (validMoves.isEmpty) throw const AIException('No valid moves');
+  @override
+  Point<int> getMove(GameState state, Player player, Random random) {
+    final validMoves = requireValidMoves(state, player);
     if (validMoves.length == 1) return validMoves.first;
 
-    final depth = _chooseDepth(validMoves.length);
-    final orderedMoves = _orderedMoves(
-      state: state,
-      moves: validMoves,
-      mover: player,
-      maximizing: true,
-      aiPlayer: player,
-    );
-
-    Point<int>? bestMove;
-    var bestScore = double.negativeInfinity;
-    var alpha = double.negativeInfinity;
-    const beta = double.infinity;
-
-    for (final candidate in orderedMoves) {
-      // Always take immediate wins.
-      if (_isWin(candidate.nextState, player)) {
+    final depth = _chooseDepth(state);
+    final best = BestMoves();
+    for (final candidate in _orderedMoves(state, validMoves, player.id, true)) {
+      // Always take an immediate win.
+      if (candidate.state.isGameOver &&
+          candidate.state.winner?.id == player.id) {
         return candidate.move;
       }
-
-      final nextPlayer = _getNextPlayer(
-        candidate.nextState,
-        player,
-        nextTurnCount: state.turnCount + 1,
+      best.offer(
+        candidate.move,
+        _score(candidate, player.id, depth - 1, best.score, double.infinity),
       );
+    }
+    return best.pick(random);
+  }
 
-      final score = nextPlayer == null
-          ? _evaluateState(candidate.nextState, player)
-          : _search(
-              state: candidate.nextState,
-              activePlayer: nextPlayer,
-              aiPlayer: player,
-              depth: depth - 1,
-              alpha: alpha,
-              beta: beta,
-              turnCount: state.turnCount + 1,
-            );
+  /// The exact search value of every legal move of [player], without pruning
+  /// across moves.
+  @visibleForTesting
+  Map<Point<int>, double> rootScores(GameState state, Player player) {
+    final moves = requireValidMoves(state, player);
+    final depth = _chooseDepth(state);
+    return {
+      for (final candidate in _orderedMoves(state, moves, player.id, true))
+        candidate.move: _score(
+          candidate,
+          player.id,
+          depth - 1,
+          double.negativeInfinity,
+          double.infinity,
+        ),
+    };
+  }
 
-      if (score > bestScore) {
-        bestScore = score;
-        bestMove = candidate.move;
-        alpha = max(alpha, bestScore);
+  /// Search depth in moves: deeper when few moves are available, so the
+  /// expected number of positions stays within [_searchBudget].
+  ///
+  /// The branching factor is the average number of legal moves per player
+  /// still in the game, the empty cells plus their share of the occupied
+  /// ones, not just the mover's.
+  int _chooseDepth(GameState state) {
+    var empty = 0;
+    final occupied = <String, int>{};
+    for (final row in state.grid) {
+      for (final cell in row) {
+        final owner = cell.ownerId;
+        if (owner == null) {
+          empty++;
+        } else {
+          occupied[owner] = (occupied[owner] ?? 0) + 1;
+        }
       }
     }
+    final players = max(occupied.length, 1);
+    final branching =
+        empty + occupied.values.fold(0, (a, b) => a + b) / players;
 
-    return bestMove ?? orderedMoves.first.move;
-  }
-
-  int _chooseDepth(int moveCount) {
-    // Adaptive depth keeps "God" strong without pathological slow turns.
-    if (moveCount <= 10) return _maxDepth;
-    if (moveCount <= 20) return _maxDepth;
-    return 2;
-  }
-
-  double _search({
-    required GameState state,
-    required Player activePlayer,
-    required Player aiPlayer,
-    required int depth,
-    required double alpha,
-    required double beta,
-    required int turnCount,
-  }) {
-    if (depth <= 0) return _evaluateState(state, aiPlayer);
-
-    if (_isWin(state, aiPlayer)) return _winScore + depth;
-    if (state.cellCountForPlayer(aiPlayer.id) == 0) return -_winScore - depth;
-
-    final validMoves = getValidMoves(state, activePlayer);
-    if (validMoves.isEmpty) {
-      final next = _getNextPlayer(
-        state,
-        activePlayer,
-        nextTurnCount: turnCount + 1,
-      );
-      if (next == null) return _evaluateState(state, aiPlayer);
-      return _search(
-        state: state,
-        activePlayer: next,
-        aiPlayer: aiPlayer,
-        depth: depth - 1,
-        alpha: alpha,
-        beta: beta,
-        turnCount: turnCount + 1,
-      );
+    var depth = _minDepth;
+    while (depth < _maxDepth && pow(branching, depth + 1) <= _searchBudget) {
+      depth++;
     }
+    return depth;
+  }
 
-    final maximizing = activePlayer.id == aiPlayer.id;
-    final ordered = _orderedMoves(
-      state: state,
-      moves: validMoves,
-      mover: activePlayer,
-      maximizing: maximizing,
-      aiPlayer: aiPlayer,
+  /// Value for [aiId] of the position after [candidate] was played, with
+  /// [depth] more moves to look ahead, inside the window ([alpha], [beta]).
+  ///
+  /// Pruning only cuts on strictly worse values, so a value inside the window,
+  /// including one equal to [alpha], is exact.
+  double _score(
+    _Candidate candidate,
+    String aiId,
+    int depth,
+    double alpha,
+    double beta,
+  ) {
+    final after = candidate.state;
+    if (after.isGameOver) {
+      return after.winner?.id == aiId ? _winScore + depth : -_winScore - depth;
+    }
+    // The leaf value was already computed when the moves were ordered.
+    if (depth <= 0) return candidate.score;
+    if (after.cellCountForPlayer(aiId) == 0) return -_winScore - depth;
+
+    final mover = after.currentPlayer;
+    final maximizing = mover.id == aiId;
+    final children = _orderedMoves(
+      after,
+      rules.getValidMoves(after, mover.id),
+      aiId,
+      maximizing,
     );
 
-    if (maximizing) {
-      var value = double.negativeInfinity;
-      var localAlpha = alpha;
-
-      for (final candidate in ordered) {
-        if (_isWin(candidate.nextState, aiPlayer)) {
-          return _winScore + depth;
-        }
-
-        final next = _getNextPlayer(
-          candidate.nextState,
-          activePlayer,
-          nextTurnCount: turnCount + 1,
-        );
-        final score = next == null
-            ? _evaluateState(candidate.nextState, aiPlayer)
-            : _search(
-                state: candidate.nextState,
-                activePlayer: next,
-                aiPlayer: aiPlayer,
-                depth: depth - 1,
-                alpha: localAlpha,
-                beta: beta,
-                turnCount: turnCount + 1,
-              );
-
+    var value = maximizing ? double.negativeInfinity : double.infinity;
+    var lower = alpha;
+    var upper = beta;
+    for (final child in children) {
+      final score = _score(child, aiId, depth - 1, lower, upper);
+      if (maximizing) {
         value = max(value, score);
-        localAlpha = max(localAlpha, value);
-        if (localAlpha >= beta) break;
+        lower = max(lower, value);
+      } else {
+        value = min(value, score);
+        upper = min(upper, value);
       }
-      return value;
+      if (lower > upper) break;
     }
-
-    var value = double.infinity;
-    var localBeta = beta;
-
-    for (final candidate in ordered) {
-      if (_isWin(candidate.nextState, activePlayer)) {
-        return -_winScore - depth;
-      }
-
-      final next = _getNextPlayer(
-        candidate.nextState,
-        activePlayer,
-        nextTurnCount: turnCount + 1,
-      );
-      final score = next == null
-          ? _evaluateState(candidate.nextState, aiPlayer)
-          : _search(
-              state: candidate.nextState,
-              activePlayer: next,
-              aiPlayer: aiPlayer,
-              depth: depth - 1,
-              alpha: alpha,
-              beta: localBeta,
-              turnCount: turnCount + 1,
-            );
-
-      value = min(value, score);
-      localBeta = min(localBeta, value);
-      if (alpha >= localBeta) break;
-    }
-
     return value;
   }
 
-  bool _isWin(GameState state, Player player) {
-    return state.activeOwnerIds.length == 1 &&
-        state.activeOwnerIds.first == player.id;
-  }
-
-  Player? _getNextPlayer(
-    GameState state,
-    Player current, {
-    required int nextTurnCount,
-  }) {
-    final startIdx = state.players.indexWhere((p) => p.id == current.id);
-    if (startIdx == -1) return null;
-
-    final count = state.players.length;
-    for (var i = 1; i < count; i++) {
-      final nextIdx = (startIdx + i) % count;
-      final candidate = state.players[nextIdx];
-      final hasCells = state.cellCountForPlayer(candidate.id) > 0;
-      final isEarlyRound = nextTurnCount <= count;
-      if (hasCells || isEarlyRound) return candidate;
+  double _evaluate(GameState state, String aiId) {
+    if (state.isGameOver) {
+      return state.winner?.id == aiId ? _winScore : -_winScore;
     }
-    return null;
-  }
-
-  double _evaluateState(GameState state, Player aiPlayer) {
-    if (_isWin(state, aiPlayer)) return _winScore;
-    if (state.cellCountForPlayer(aiPlayer.id) == 0) return -_winScore;
 
     var myAtoms = 0;
     var enemyAtoms = 0;
@@ -234,16 +152,16 @@ class GodStrategy extends AIStrategy {
     for (var y = 0; y < state.rows; y++) {
       for (var x = 0; x < state.cols; x++) {
         final cell = state.grid[y][x];
-        if (cell.ownerId == aiPlayer.id) {
+        if (cell.ownerId == aiId) {
           myAtoms += cell.atomCount;
           myCells++;
           if (cell.atomCount >= cell.capacity) myPrimed++;
 
-          for (final n in _neighbors(state, Point(x, y))) {
-            final nCell = state.grid[n.y][n.x];
-            if (nCell.ownerId != null &&
-                nCell.ownerId != aiPlayer.id &&
-                nCell.atomCount >= nCell.capacity) {
+          for (final n in rules.getNeighbors(x, y, state.rows, state.cols)) {
+            final neighbor = state.grid[n.y][n.x];
+            if (neighbor.ownerId != null &&
+                neighbor.ownerId != aiId &&
+                neighbor.atomCount >= neighbor.capacity) {
               vulnerableCells++;
               break;
             }
@@ -255,37 +173,27 @@ class GodStrategy extends AIStrategy {
         }
       }
     }
+    if (myCells == 0) return -_winScore;
 
-    var score = 0.0;
-    score += (myCells - enemyCells) * 8.0;
-    score += (myAtoms - enemyAtoms) * 2.0;
-    score += (myPrimed - enemyPrimed) * 3.0;
-    score -= vulnerableCells * 5.0;
-
-    return score;
+    return (myCells - enemyCells) * 8.0 +
+        (myAtoms - enemyAtoms) * 2.0 +
+        (myPrimed - enemyPrimed) * 3.0 -
+        vulnerableCells * 5.0;
   }
 
-  List<_CandidateMove> _orderedMoves({
-    required GameState state,
-    required List<Point<int>> moves,
-    required Player mover,
-    required bool maximizing,
-    required Player aiPlayer,
-  }) {
-    final candidates = <_CandidateMove>[];
-    for (final move in moves) {
-      final nextState = _simulateMove(state, move, mover);
-      final tacticalScore = _evaluateState(nextState, aiPlayer);
-      candidates.add(
-        _CandidateMove(
-          move: move,
-          nextState: nextState,
-          score: tacticalScore,
-        ),
-      );
-    }
-
-    candidates.sort((a, b) {
+  /// Every move of the current player in [state], simulated and scored, best
+  /// first for the side that is [maximizing]. Ties fall back to board order so
+  /// the search is deterministic.
+  List<_Candidate> _orderedMoves(
+    GameState state,
+    List<Point<int>> moves,
+    String aiId,
+    bool maximizing,
+  ) {
+    return <_Candidate>[
+      for (final move in moves)
+        _scored(rules.simulateMove(state, move), move, aiId),
+    ]..sort((a, b) {
       final byScore = maximizing
           ? b.score.compareTo(a.score)
           : a.score.compareTo(b.score);
@@ -293,59 +201,24 @@ class GodStrategy extends AIStrategy {
       if (a.move.y != b.move.y) return a.move.y.compareTo(b.move.y);
       return a.move.x.compareTo(b.move.x);
     });
-    return candidates;
   }
 
-  GameState _simulateMove(GameState state, Point<int> move, Player player) {
-    final grid = state.grid.map(List<Cell>.from).toList();
-    final queue = <Cell>[];
-
-    final cell = grid[move.y][move.x];
-    grid[move.y][move.x] = cell.copyWith(
-      atomCount: cell.atomCount + 1,
-      ownerId: player.id,
-    );
-
-    if (grid[move.y][move.x].isAtCriticalMass) {
-      queue.add(grid[move.y][move.x]);
-    }
-
-    var safetyCounter = 0;
-    while (queue.isNotEmpty && safetyCounter < 2500) {
-      safetyCounter++;
-      final explodingCell = queue.removeAt(0);
-      final currentCell = grid[explodingCell.y][explodingCell.x];
-      if (!currentCell.isAtCriticalMass) continue;
-
-      final result = _rules.processExplosion(
-        grid: grid,
-        explodingCell: currentCell,
-        playerId: player.id,
-      );
-      queue.addAll(result.newlyCriticalCells);
-    }
-
-    return state.copyWith(grid: grid);
-  }
-
-  List<Point<int>> _neighbors(GameState state, Point<int> point) {
-    final neighbors = <Point<int>>[];
-    if (point.x > 0) neighbors.add(Point(point.x - 1, point.y));
-    if (point.x < state.cols - 1) neighbors.add(Point(point.x + 1, point.y));
-    if (point.y > 0) neighbors.add(Point(point.x, point.y - 1));
-    if (point.y < state.rows - 1) neighbors.add(Point(point.x, point.y + 1));
-    return neighbors;
-  }
+  _Candidate _scored(GameState after, Point<int> move, String aiId) =>
+      _Candidate(move: move, state: after, score: _evaluate(after, aiId));
 }
 
-class _CandidateMove {
-  _CandidateMove({
+class _Candidate {
+  const _Candidate({
     required this.move,
-    required this.nextState,
+    required this.state,
     required this.score,
   });
 
   final Point<int> move;
-  final GameState nextState;
+
+  /// The position after [move], with the turn already advanced.
+  final GameState state;
+
+  /// Heuristic value of [state] for the AI player.
   final double score;
 }

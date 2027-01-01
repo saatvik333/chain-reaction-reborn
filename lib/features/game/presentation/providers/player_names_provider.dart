@@ -1,62 +1,67 @@
-import 'package:flutter/foundation.dart';
+import 'dart:async';
+
+import 'package:chain_reaction/features/settings/presentation/providers/settings_providers.dart';
+import 'package:chain_reaction/l10n/generated/app_localizations.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// Immutable state for player names.
+/// Longest custom player name, in characters (grapheme clusters).
+const kMaxPlayerNameLength = 16;
+
+/// Custom player names, keyed by 1-based player index.
 @immutable
 class PlayerNamesState {
   const PlayerNamesState([Map<int, String>? names])
     : _names = names ?? const {};
   final Map<int, String> _names;
 
-  /// Get the name for a player (1-indexed).
-  /// Returns "Player X" if no custom name is set.
-  String getName(int index) {
-    return _names[index] ?? 'Player $index';
-  }
+  /// The custom names, keyed by 1-based player index.
+  Map<int, String> get names => Map.unmodifiable(_names);
 
-  /// Get all custom names.
-  Map<int, String> get allNames => Map.unmodifiable(_names);
+  /// The name shown for player [index] (1-based): the custom name, or the
+  /// localized default ("Player 2").
+  String displayName(int index, AppLocalizations l10n) =>
+      _names[index] ?? l10n.defaultPlayerName(index);
 
-  PlayerNamesState copyWith({Map<int, String>? names}) {
-    return PlayerNamesState(names ?? _names);
-  }
-
-  /// Creates a new state with an updated name.
-  PlayerNamesState withUpdatedName(int index, String newName) {
+  /// A copy where player [index] is called [name] (see
+  /// [PlayerNamesNotifier.updateName]).
+  PlayerNamesState withUpdatedName(int index, String name) {
     final newNames = Map<int, String>.from(_names);
-    if (newName.trim().isEmpty) {
+    final trimmed = name.trim();
+    if (trimmed.isEmpty) {
       newNames.remove(index);
     } else {
-      newNames[index] = newName.trim();
+      newNames[index] = trimmed.characters
+          .take(kMaxPlayerNameLength)
+          .toString()
+          .trimRight();
     }
     return PlayerNamesState(newNames);
   }
-
-  /// Creates a cleared state.
-  PlayerNamesState cleared() => const PlayerNamesState();
 }
 
-/// Notifier for managing player names.
+/// Notifier for managing player names; names persist across launches.
 class PlayerNamesNotifier extends Notifier<PlayerNamesState> {
   @override
-  PlayerNamesState build() {
-    return const PlayerNamesState();
+  PlayerNamesState build() =>
+      PlayerNamesState(ref.watch(settingsRepositoryProvider).getPlayerNames());
+
+  /// Names player [index] (1-based). The name is trimmed and cut to
+  /// [kMaxPlayerNameLength] characters; an empty name restores the default.
+  void updateName(int index, String name) {
+    state = state.withUpdatedName(index, name);
+    _save();
   }
 
-  /// Update the name for a specific player (1-indexed).
-  void updateName(int index, String newName) {
-    state = state.withUpdatedName(index, newName);
-  }
-
-  /// Reset all player names to default.
+  /// Restores every player's default name.
   void resetNames() {
-    state = state.cleared();
+    state = const PlayerNamesState();
+    _save();
   }
 
-  /// Set multiple names at once.
-  void setNames(Map<int, String> names) {
-    state = PlayerNamesState(names);
-  }
+  void _save() => unawaited(
+    ref.read(settingsRepositoryProvider).setPlayerNames(state.names),
+  );
 }
 
 /// Main player names provider.
@@ -64,10 +69,3 @@ final playerNamesProvider =
     NotifierProvider<PlayerNamesNotifier, PlayerNamesState>(
       PlayerNamesNotifier.new,
     );
-
-/// Helper provider to get a specific player's name.
-/// Usage: ref.watch(playerNameProvider(1)) for player 1's name.
-// ignore: specify_nonobvious_property_types
-final playerNameProvider = Provider.family<String, int>((ref, index) {
-  return ref.watch(playerNamesProvider.select((s) => s.getName(index)));
-});

@@ -9,8 +9,6 @@ part 'cell.g.dart';
 /// Cells are immutable and contain position, capacity, atom count, and owner.
 @freezed
 abstract class Cell with _$Cell {
-  // Added for custom getters
-
   @Assert('capacity > 0', 'Capacity must be positive')
   @Assert('atomCount >= 0', 'Atom count cannot be negative')
   const factory Cell({
