@@ -139,6 +139,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cellHighlightSubtitle => 'Tint cells that hold orbs';
 
   @override
+  String get playerNamesLabel => 'Player names';
+
+  @override
   String editPlayerTitle(int index) {
     return 'Edit player $index';
   }

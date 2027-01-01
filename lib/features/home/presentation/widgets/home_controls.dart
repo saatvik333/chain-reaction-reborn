@@ -12,7 +12,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hairline/hairline.dart';
 
-/// Everything Home asks before a game, in one column.
+/// Match setup for the lobby: mode, a compact option strip, then Play.
 ///
 /// Continue appears only when a saved game exists. Switching mode swaps the
 /// stepper value, not the layout.
@@ -39,8 +39,6 @@ class HomeControls extends ConsumerWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        HairlineRowText(label: l10n.gameModeLabel),
-        const SizedBox(height: HairlineTokens.labelControlGap),
         HairlineTabs(
           options: [l10n.localMultiplayer, l10n.vsComputer],
           selected: modeIndex,
@@ -49,68 +47,87 @@ class HomeControls extends ConsumerWidget {
           ),
         ),
         const SizedBox(height: HairlineTokens.pad),
-        HairlineRowText(
-          label: isVsComputer ? l10n.difficultyLabel : l10n.playersLabel,
-        ),
-        const SizedBox(height: HairlineTokens.labelControlGap),
-        Align(
-          child: HairlineStepper(
-            value: isVsComputer
-                ? state.aiDifficulty.label(l10n)
-                : '${state.playerCount}',
-            onDecrease: isVsComputer
-                ? (state.aiDifficulty.index > 0
-                      ? () => notifier.setDifficulty(
-                          difficulties[state.aiDifficulty.index - 1],
-                        )
-                      : null)
-                : (state.playerCount > HomeState.minPlayers
-                      ? () => notifier.setPlayerCount(state.playerCount - 1)
-                      : null),
-            onIncrease: isVsComputer
-                ? (state.aiDifficulty.index < difficulties.length - 1
-                      ? () => notifier.setDifficulty(
-                          difficulties[state.aiDifficulty.index + 1],
-                        )
-                      : null)
-                : (state.playerCount < HomeState.maxPlayers
-                      ? () => notifier.setPlayerCount(state.playerCount + 1)
-                      : null),
-            decreaseLabel: isVsComputer
-                ? l10n.previousDifficulty
-                : l10n.previousPlayerCount,
-            increaseLabel: isVsComputer
-                ? l10n.nextDifficulty
-                : l10n.nextPlayerCount,
-          ),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final first = _OptionStepper(
+              label: isVsComputer ? l10n.difficultyLabel : l10n.playersLabel,
+              stepper: HairlineStepper(
+                value: isVsComputer
+                    ? state.aiDifficulty.label(l10n)
+                    : '${state.playerCount}',
+                onDecrease: isVsComputer
+                    ? (state.aiDifficulty.index > 0
+                          ? () => notifier.setDifficulty(
+                              difficulties[state.aiDifficulty.index - 1],
+                            )
+                          : null)
+                    : (state.playerCount > HomeState.minPlayers
+                          ? () => notifier.setPlayerCount(state.playerCount - 1)
+                          : null),
+                onIncrease: isVsComputer
+                    ? (state.aiDifficulty.index < difficulties.length - 1
+                          ? () => notifier.setDifficulty(
+                              difficulties[state.aiDifficulty.index + 1],
+                            )
+                          : null)
+                    : (state.playerCount < HomeState.maxPlayers
+                          ? () => notifier.setPlayerCount(state.playerCount + 1)
+                          : null),
+                decreaseLabel: isVsComputer
+                    ? l10n.previousDifficulty
+                    : l10n.previousPlayerCount,
+                increaseLabel: isVsComputer
+                    ? l10n.nextDifficulty
+                    : l10n.nextPlayerCount,
+              ),
+            );
+            final second = _OptionStepper(
+              label: l10n.gridSizeLabel,
+              stepper: HairlineStepper(
+                value: localizedGridSize(l10n, state.currentGridSize),
+                onDecrease: state.gridSizeIndex > 0
+                    ? () => notifier.setGridSizeIndex(state.gridSizeIndex - 1)
+                    : null,
+                onIncrease:
+                    state.gridSizeIndex < HomeState.gridSizeKeys.length - 1
+                    ? () => notifier.setGridSizeIndex(state.gridSizeIndex + 1)
+                    : null,
+                decreaseLabel: l10n.previousGridSize,
+                increaseLabel: l10n.nextGridSize,
+              ),
+            );
+            final stacked =
+                constraints.maxWidth < 340 ||
+                MediaQuery.textScalerOf(context).scale(HairlineTokens.control) >
+                    16;
+            if (stacked) {
+              return Column(
+                children: [
+                  first,
+                  const SizedBox(height: HairlineTokens.pad),
+                  second,
+                ],
+              );
+            }
+            return Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(child: first),
+                const SizedBox(width: HairlineTokens.gap),
+                Expanded(child: second),
+              ],
+            );
+          },
         ),
         const SizedBox(height: HairlineTokens.pad),
-        HairlineRowText(label: l10n.gridSizeLabel),
-        const SizedBox(height: HairlineTokens.labelControlGap),
-        Align(
-          child: HairlineStepper(
-            value: localizedGridSize(l10n, state.currentGridSize),
-            onDecrease: state.gridSizeIndex > 0
-                ? () => notifier.setGridSizeIndex(state.gridSizeIndex - 1)
-                : null,
-            onIncrease: state.gridSizeIndex < HomeState.gridSizeKeys.length - 1
-                ? () => notifier.setGridSizeIndex(state.gridSizeIndex + 1)
-                : null,
-            decreaseLabel: l10n.previousGridSize,
-            increaseLabel: l10n.nextGridSize,
-          ),
-        ),
         if (hasSave) ...[
-          const SizedBox(height: HairlineTokens.pad),
-          Align(
-            child: HairlinePill(
-              label: l10n.continueGame,
-              filled: true,
-              onTap: () => unawaited(
-                context.pushNamed(
-                  AppRouteNames.game,
-                  extra: const ResumeGameArgs(),
-                ),
+          _PlayPill(
+            label: l10n.continueGame,
+            filled: true,
+            onTap: () => unawaited(
+              context.pushNamed(
+                AppRouteNames.game,
+                extra: const ResumeGameArgs(),
               ),
             ),
           ),
@@ -123,24 +140,68 @@ class HomeControls extends ConsumerWidget {
               color: context.hairline.dim,
             ),
           ),
+          const SizedBox(height: HairlineTokens.gap),
         ],
-        const SizedBox(height: HairlineTokens.pad),
-        Align(
-          child: HairlinePill(
-            label: l10n.startGame,
-            filled: !hasSave,
-            onTap: () => unawaited(
-              context.pushNamed(
-                AppRouteNames.game,
-                extra: NewGameArgs(
-                  playerCount: isVsComputer ? 2 : state.playerCount,
-                  gridSize: state.currentGridSize,
-                  aiDifficulty: isVsComputer ? state.aiDifficulty : null,
-                ),
+        _PlayPill(
+          label: l10n.startGame,
+          filled: !hasSave,
+          onTap: () => unawaited(
+            context.pushNamed(
+              AppRouteNames.game,
+              extra: NewGameArgs(
+                playerCount: isVsComputer ? 2 : state.playerCount,
+                gridSize: state.currentGridSize,
+                aiDifficulty: isVsComputer ? state.aiDifficulty : null,
               ),
             ),
           ),
         ),
+      ],
+    );
+  }
+}
+
+/// Full-width play action: the control a player reaches for first.
+class _PlayPill extends StatelessWidget {
+  const _PlayPill({
+    required this.label,
+    required this.filled,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool filled;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        return HairlinePill(
+          label: label,
+          filled: filled,
+          maxWidth: constraints.maxWidth,
+          onTap: onTap,
+        );
+      },
+    );
+  }
+}
+
+/// Caption above a centred stepper: a match option, not a settings row.
+class _OptionStepper extends StatelessWidget {
+  const _OptionStepper({required this.label, required this.stepper});
+
+  final String label;
+  final HairlineStepper stepper;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        HairlineCaption(label),
+        const SizedBox(height: HairlineTokens.gap),
+        stepper,
       ],
     );
   }

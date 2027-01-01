@@ -352,6 +352,12 @@ abstract class AppLocalizations {
   /// **'Tint cells that hold orbs'**
   String get cellHighlightSubtitle;
 
+  /// No description provided for @playerNamesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Player names'**
+  String get playerNamesLabel;
+
   /// No description provided for @editPlayerTitle.
   ///
   /// In en, this message translates to:

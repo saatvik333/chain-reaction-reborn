@@ -102,7 +102,7 @@ class HairlineInstrumentPage extends StatelessWidget {
     return HairlineSurface(
       child: Column(
         children: [
-          Expanded(child: Center(child: instrument)),
+          Expanded(child: instrument),
           HairlineSlot(
             minHeight:
                 HairlineTokens.bottomBarAboveInset + HairlineTokens.touch,

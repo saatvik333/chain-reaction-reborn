@@ -7,7 +7,11 @@ import 'package:hairline/hairline.dart';
 /// the orb itself. Flat and still (no shadow, nothing animates), and purely
 /// decorative, so hidden from semantics.
 class HomeOrb extends StatelessWidget {
-  const HomeOrb({super.key});
+  const HomeOrb({this.maxSize = _maxSize, super.key});
+
+  /// Upper bound when the parent offers a tight square, as on the home
+  /// instrument. Loose parents keep the original 80–180 dp range.
+  final double maxSize;
 
   static const double _minSize = 80;
   static const double _maxSize = 180;
@@ -19,8 +23,16 @@ class HomeOrb extends StatelessWidget {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final available = math.min(constraints.maxWidth, constraints.maxHeight);
-        final size = (available * _sizeFactor).clamp(_minSize, _maxSize);
+        final maxW = constraints.maxWidth;
+        final maxH = constraints.maxHeight;
+        final available = math.min(
+          maxW.isFinite ? maxW : maxSize,
+          maxH.isFinite ? maxH : maxSize,
+        );
+        final tight = constraints.hasTightWidth && constraints.hasTightHeight;
+        final size = tight
+            ? available.clamp(_minSize, maxSize)
+            : (available * _sizeFactor).clamp(_minSize, maxSize);
 
         return ExcludeSemantics(
           child: CustomPaint(

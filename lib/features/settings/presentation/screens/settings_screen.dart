@@ -94,6 +94,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     theme.isCellHighlightOn,
                     (v) => notifier.setCellHighlightOn(value: v),
                   ),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      vertical: HairlineTokens.pad,
+                    ),
+                    child: HairlineRowText(label: l10n.playerNamesLabel),
+                  ),
                   for (final (i, color) in theme.playerColors.indexed)
                     _PlayerNameRow(
                       index: i + 1,
@@ -192,28 +198,32 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               ),
             ),
             const SizedBox(height: HairlineTokens.labelControlGap),
-            Wrap(
-              spacing: HairlineTokens.gap,
-              runSpacing: HairlineTokens.gap,
-              children: [
-                HairlinePill(
-                  label: l10n.keepSettings,
-                  onTap: () => setState(() => _askingReset = false),
-                ),
-                HairlinePill(
-                  label: l10n.resetSettingsConfirm,
-                  filled: true,
-                  onTap: () async {
-                    ref.read(playerNamesProvider.notifier).resetNames();
-                    await notifier.resetSettings();
-                    if (!mounted) return;
-                    setState(() {
-                      _askingReset = false;
-                      _resetDone = true;
-                    });
-                  },
-                ),
-              ],
+            Align(
+              alignment: Alignment.centerRight,
+              child: Wrap(
+                spacing: HairlineTokens.gap,
+                runSpacing: HairlineTokens.gap,
+                alignment: WrapAlignment.end,
+                children: [
+                  HairlinePill(
+                    label: l10n.keepSettings,
+                    onTap: () => setState(() => _askingReset = false),
+                  ),
+                  HairlinePill(
+                    label: l10n.resetSettingsConfirm,
+                    filled: true,
+                    onTap: () async {
+                      ref.read(playerNamesProvider.notifier).resetNames();
+                      await notifier.resetSettings();
+                      if (!mounted) return;
+                      setState(() {
+                        _askingReset = false;
+                        _resetDone = true;
+                      });
+                    },
+                  ),
+                ],
+              ),
             ),
           ],
         ),

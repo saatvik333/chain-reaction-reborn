@@ -97,36 +97,29 @@ class _PauseMenuState extends State<PauseMenu> {
     _newGame.requestFocus();
   }
 
-  /// Shared width so New game / Keep playing and Exit / Start over keep
-  /// the same rects when the question appears.
-  double _actionWidth(BuildContext context, AppLocalizations l10n) {
-    final style = HairlineType.control.copyWith(
-      fontSize: context.hairlineSp(HairlineTokens.control),
-    );
-    final scaler = MediaQuery.textScalerOf(context);
-    var widest = 0.0;
-    for (final label in [
-      l10n.resume,
-      l10n.newGame,
-      l10n.keepPlaying,
-      l10n.exitGame,
-      l10n.startOver,
-    ]) {
-      final w =
-          hairlineMeasure(label, style, scaler) +
-          HairlineTokens.pillHorizontalPad * 2;
-      if (w > widest) widest = w;
-    }
-    if (widest < HairlineTokens.pillMinWidth) {
-      widest = HairlineTokens.pillMinWidth;
-    }
-    return widest;
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final actionWidth = _actionWidth(context, l10n);
+
+    Widget action({
+      required String label,
+      required VoidCallback onTap,
+      bool filled = false,
+      FocusNode? focusNode,
+    }) {
+      return LayoutBuilder(
+        builder: (context, constraints) {
+          final pill = HairlinePill(
+            label: label,
+            filled: filled,
+            maxWidth: constraints.maxWidth,
+            onTap: onTap,
+          );
+          if (focusNode == null) return pill;
+          return Focus(focusNode: focusNode, child: pill);
+        },
+      );
+    }
 
     return CallbackShortcuts(
       bindings: {const SingleActivator(LogicalKeyboardKey.escape): _close},
@@ -138,63 +131,45 @@ class _PauseMenuState extends State<PauseMenu> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                HairlineHud(
-                  caption: '',
-                  value: l10n.paused,
-                  status: '',
-                  state: _asking
-                      ? HairlineUiState.active
-                      : HairlineUiState.idle,
-                  valueSize: HairlineTokens.valuePage,
+                HairlineValue(
+                  l10n.paused,
+                  size: HairlineTokens.valuePage,
                 ),
                 const SizedBox(height: HairlineTokens.pad),
                 HairlineSlot(
                   state: _asking
                       ? HairlineUiState.active
                       : HairlineUiState.idle,
-                  child: Center(
-                    child: _asking
-                        ? Text(
-                            l10n.newGameQuestion,
-                            textAlign: TextAlign.center,
-                            style: HairlineType.sub.copyWith(
-                              fontSize: context.hairlineSp(
-                                HairlineTokens.sub,
-                              ),
-                              color: context.hairline.accentText,
+                  child: _asking
+                      ? Text(
+                          l10n.newGameQuestion,
+                          textAlign: TextAlign.center,
+                          style: HairlineType.sub.copyWith(
+                            fontSize: context.hairlineSp(
+                              HairlineTokens.sub,
                             ),
-                          )
-                        : Focus(
-                            focusNode: _resume,
-                            child: HairlinePill(
-                              label: l10n.resume,
-                              filled: true,
-                              maxWidth: actionWidth,
-                              onTap: _close,
-                            ),
+                            color: context.hairline.accentText,
                           ),
-                  ),
+                        )
+                      : action(
+                          label: l10n.resume,
+                          filled: true,
+                          focusNode: _resume,
+                          onTap: _close,
+                        ),
                 ),
                 const SizedBox(height: HairlineTokens.pad),
-                Align(
-                  child: Focus(
-                    focusNode: _newGame,
-                    child: HairlinePill(
-                      label: _asking ? l10n.keepPlaying : l10n.newGame,
-                      maxWidth: actionWidth,
-                      onTap: () => _setAsking(asking: !_asking),
-                    ),
-                  ),
+                action(
+                  label: _asking ? l10n.keepPlaying : l10n.newGame,
+                  focusNode: _newGame,
+                  onTap: () => _setAsking(asking: !_asking),
                 ),
                 const SizedBox(height: HairlineTokens.pad),
-                Align(
-                  child: HairlinePill(
-                    label: _asking ? l10n.startOver : l10n.exitGame,
-                    filled: _asking,
-                    maxWidth: actionWidth,
-                    onTap: () => _close(
-                      _asking ? PauseMenuAction.newGame : PauseMenuAction.exit,
-                    ),
+                action(
+                  label: _asking ? l10n.startOver : l10n.exitGame,
+                  filled: _asking,
+                  onTap: () => _close(
+                    _asking ? PauseMenuAction.newGame : PauseMenuAction.exit,
                   ),
                 ),
               ],

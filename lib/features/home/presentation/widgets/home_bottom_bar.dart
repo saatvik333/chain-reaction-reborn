@@ -20,7 +20,7 @@ class HomeBottomBar extends StatelessWidget {
       rest: [
         HairlineBottomBarItem(
           label: l10n.infoTitle,
-          icon: HairlineChevron(dir: 1, color: p.dim),
+          icon: HairlineInfoIcon(color: p.dim),
           onTap: () => unawaited(context.pushNamed(AppRouteNames.info)),
         ),
       ],

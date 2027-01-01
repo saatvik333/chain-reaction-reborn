@@ -130,6 +130,53 @@ class _SettingsIconPainter extends CustomPainter {
       old.color != color || old.hole != hole;
 }
 
+/// Info glyph: a hairline circle with a stem and dot, same 24 dp as the bar.
+class HairlineInfoIcon extends StatelessWidget {
+  const HairlineInfoIcon({this.color, super.key});
+
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.hairline;
+    final themed = IconTheme.of(context).color;
+    return CustomPaint(
+      size: const Size(24, 24),
+      painter: _InfoIconPainter(color: color ?? themed ?? p.dim),
+    );
+  }
+}
+
+class _InfoIconPainter extends CustomPainter {
+  _InfoIconPainter({required this.color});
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final stroke = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = HairlineTokens.iconStroke
+      ..strokeCap = StrokeCap.round;
+    final c = size.center(Offset.zero);
+    canvas.drawCircle(c, 9, stroke);
+    canvas.drawLine(
+      c + const Offset(0, -1.5),
+      c + const Offset(0, 4.5),
+      stroke,
+    );
+    canvas.drawCircle(
+      c + const Offset(0, -5),
+      1.1,
+      Paint()..color = color,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_InfoIconPainter old) => old.color != color;
+}
+
 /// Pause glyph: two hairline bars, same stroke as the other bar icons.
 class HairlinePauseIcon extends StatelessWidget {
   const HairlinePauseIcon({this.color, super.key});

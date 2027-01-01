@@ -59,12 +59,20 @@ class InfoScreen extends ConsumerWidget {
                         HairlineRowText(label: l10n.howToPlayHeader),
                         const SizedBox(height: HairlineTokens.labelControlGap),
                         _HowToPlayText(l10n.htpBullet1),
-                        const SizedBox(height: HairlineTokens.gap),
-                        _HowToPlayText(l10n.htpBullet2),
-                        const SizedBox(height: HairlineTokens.gap),
-                        _HowToPlayText(l10n.htpBullet3),
                       ],
                     ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      vertical: HairlineTokens.pad,
+                    ),
+                    child: _HowToPlayText(l10n.htpBullet2),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      vertical: HairlineTokens.pad,
+                    ),
+                    child: _HowToPlayText(l10n.htpBullet3),
                   ),
                   HairlineStatus(
                     label: l10n.versionLabel,

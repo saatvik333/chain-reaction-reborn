@@ -182,16 +182,23 @@ void main() {
     });
   }
 
-  testWidgets('the setup column sits on the instrument centre', (tester) async {
+  testWidgets('the orb sits above the setup list and the bar', (tester) async {
     await pumpHome(tester);
     final orb = tester.getRect(find.byType(HomeOrb));
     final start = tester.getRect(pill('Start game'));
+    final bar = tester.getRect(find.byType(HairlineBottomBar));
     final page = tester.getRect(find.byType(HairlineInstrumentPage));
-    final groupMid = (orb.top + start.bottom) / 2;
-    expect(groupMid, closeTo(page.center.dy, 48));
+    expect(orb.bottom, lessThan(start.top));
+    expect(start.bottom, lessThan(bar.top));
+    expect(orb.center.dx, closeTo(page.center.dx, 2));
+    expect(start.center.dx, closeTo(page.center.dx, 2));
     expect(
       tester.getSize(find.byType(HairlineStepper).first).width,
       greaterThanOrEqualTo(152),
+    );
+    expect(
+      tester.getRect(find.text('Players')).bottom,
+      lessThan(tester.getRect(find.byType(HairlineStepper).first).top + 4),
     );
   });
 

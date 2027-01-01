@@ -43,6 +43,7 @@
   "orbPulseSubtitle": "Orbs gently grow and shrink",
   "cellHighlight": "Cell highlight",
   "cellHighlightSubtitle": "Tint cells that hold orbs",
+  "playerNamesLabel": "Player names",
   "editPlayerTitle": "Edit player {index}",
   "@editPlayerTitle": {
     "placeholders": {

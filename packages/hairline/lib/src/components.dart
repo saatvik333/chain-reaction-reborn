@@ -434,8 +434,8 @@ class _HairlineStepperState extends State<HairlineStepper> {
       builder: (context, constraints) {
         final maxW = constraints.maxWidth;
         final touchH = h < HairlineTokens.touch ? HairlineTokens.touch : h;
-        if (!maxW.isFinite || maxW <= 0) return SizedBox(height: touchH);
-        if (w > maxW) w = maxW;
+        if (maxW.isFinite && maxW <= 0) return SizedBox(height: touchH);
+        if (maxW.isFinite && w > maxW) w = maxW;
         final valueMax = w > 2 * end ? w - 2 * end : 0.0;
         return SizedBox(
           width: w,

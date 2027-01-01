@@ -148,7 +148,12 @@ class _GameScreenState extends ConsumerState<GameScreen> {
               const HairlineColumn(child: _GameHud()),
               Expanded(
                 child: Padding(
-                  padding: const EdgeInsets.all(HairlineTokens.pad),
+                  padding: const EdgeInsets.fromLTRB(
+                    HairlineTokens.gap,
+                    HairlineTokens.gap,
+                    HairlineTokens.gap,
+                    HairlineTokens.pad,
+                  ),
                   child: GameGrid(isPaused: _isMenuOpen),
                 ),
               ),
@@ -188,19 +193,65 @@ class _GameHud extends ConsumerWidget {
       Player(isAI: true) => l10n.computerThinking,
       Player(:final name) => l10n.playerTurn(name),
     };
+    final caption = switch (player) {
+      null => l10n.gameBoardLabel,
+      Player(isAI: true) => l10n.computerThinking,
+      Player(:final name) => l10n.playerTurn(name),
+    };
+
+    final color = player == null ? context.hairline.line : Color(player.color);
+    final paint = HairlineStatePaint.of(hudState);
+    final p = context.hairline;
 
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: HairlineTokens.gap),
+      padding: const EdgeInsets.fromLTRB(
+        HairlineTokens.pad,
+        HairlineTokens.gap,
+        HairlineTokens.pad,
+        0,
+      ),
       child: Semantics(
         liveRegion: true,
         label: turnLabel,
         excludeSemantics: true,
-        child: HairlineHud(
-          caption: '',
-          value: player?.name ?? '—',
-          status: player?.isAI ?? false ? l10n.computerThinking : '',
+        child: HairlineState(
           state: hudState,
-          valueSize: HairlineTokens.valueHud,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  ExcludeSemantics(
+                    child: SizedBox.square(
+                      dimension: HairlineTokens.controlH,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: color,
+                          shape: BoxShape.circle,
+                          border: Border.all(color: p.line),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: HairlineTokens.gap),
+                  Flexible(
+                    child: HairlineValue(
+                      player?.name ?? '—',
+                      size: HairlineTokens.valueHud,
+                      color: paint.enabled ? p.fg : p.dim,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: HairlineTokens.subGap),
+              HairlineSlot(
+                minHeight:
+                    HairlineTokens.caption * HairlineTokens.captionLineHeight,
+                child: HairlineCaption(caption),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -223,17 +274,18 @@ class _GameBar extends ConsumerWidget {
         !game.isProcessing &&
         !game.isGameOver &&
         notifier.canUndo;
+    final p = context.hairline;
 
     return HairlineBottomBar(
       items: [
         HairlineBottomBarItem(
           label: l10n.pauseGame,
-          icon: const HairlinePauseIcon(),
+          icon: HairlinePauseIcon(color: p.fg),
           onTap: onPause,
         ),
         HairlineBottomBarItem(
           label: l10n.undoMove,
-          icon: const HairlineUndoIcon(),
+          icon: HairlineUndoIcon(color: canUndo ? p.fg : p.line),
           onTap: canUndo ? notifier.undo : null,
           state: canUndo ? HairlineUiState.idle : HairlineUiState.disabled,
         ),
