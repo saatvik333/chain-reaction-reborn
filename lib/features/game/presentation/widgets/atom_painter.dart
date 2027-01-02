@@ -20,7 +20,6 @@ class AtomPainter extends CustomPainter {
     required this.isBreathingOn,
     required this.angleOffset,
     required this.cellSize,
-    this.seatLabel,
   }) : super(repaint: animation);
 
   /// The board's motion loop, 0.0 to 1.0.
@@ -30,10 +29,6 @@ class AtomPainter extends CustomPainter {
   /// Thin ring around each orb so it stays visible on any background.
   final Color outlineColor;
   final int count;
-
-  /// Optional player numeral (1..8) drawn inside each orb for colorblind /
-  /// high-contrast play (WCAG 2.2 SC 1.4.1).
-  final int? seatLabel;
 
   /// More orbs than the cell holds: it is about to explode.
   final bool isUnstable;
@@ -86,34 +81,10 @@ class AtomPainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = AppDimensions.orbOutlineWidth;
 
-    final labelText = seatLabel?.toString();
-    final labelPainter = labelText == null
-        ? null
-        : (TextPainter(
-            text: TextSpan(
-              text: labelText,
-              style: TextStyle(
-                color: color.computeLuminance() > 0.35
-                    ? Colors.black
-                    : Colors.white,
-                fontSize: (radius * 1.15).clamp(8.0, 14.0),
-                fontWeight: FontWeight.w500,
-                height: 1,
-              ),
-            ),
-            textDirection: TextDirection.ltr,
-          )..layout());
-
     void drawOrb(Offset offset) {
       canvas
         ..drawCircle(offset, radius, fill)
         ..drawCircle(offset, radius, outline);
-      if (labelPainter != null) {
-        labelPainter.paint(
-          canvas,
-          offset - Offset(labelPainter.width / 2, labelPainter.height / 2),
-        );
-      }
     }
 
     canvas
@@ -160,7 +131,6 @@ class AtomPainter extends CustomPainter {
         oldDelegate.isVibrationOn != isVibrationOn ||
         oldDelegate.isBreathingOn != isBreathingOn ||
         oldDelegate.angleOffset != angleOffset ||
-        oldDelegate.cellSize != cellSize ||
-        oldDelegate.seatLabel != seatLabel;
+        oldDelegate.cellSize != cellSize;
   }
 }

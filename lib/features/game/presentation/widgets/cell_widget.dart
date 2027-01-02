@@ -29,10 +29,8 @@ class CellWidget extends StatefulWidget {
     this.isAtomBreathingOn = true,
     this.isCellHighlightOn = true,
     this.isKeyboardSelected = false,
-    this.seatLabel,
   });
   final Cell cell;
-  final int? seatLabel;
 
   /// The owner's colour, or transparent for an empty cell.
   final Color cellColor;
@@ -118,7 +116,6 @@ class _CellWidgetState extends State<CellWidget> {
           animation: widget.animation,
           angleOffset: widget.angleOffset,
           cellSize: widget.atomSize,
-          seatLabel: widget.seatLabel,
         ),
       ),
     );

@@ -59,7 +59,6 @@ class ScopedCellWidget extends ConsumerWidget {
         return (
           player: game.players[idx],
           seat: idx + 1,
-          showSeat: game.players.length >= 3,
         );
       }),
     );
@@ -68,9 +67,6 @@ class ScopedCellWidget extends ConsumerWidget {
         : ref.watch(
             themeProvider.select((t) => t.getPlayerColor(ownerInfo.seat)),
           );
-    final showSeatLabel =
-        ownerInfo != null &&
-        (ownerInfo.showSeat || MediaQuery.highContrastOf(context));
     final l10n = AppLocalizations.of(context)!;
 
     return CellWidget(
@@ -97,7 +93,6 @@ class ScopedCellWidget extends ConsumerWidget {
       isAtomBreathingOn: isAtomBreathingOn,
       isCellHighlightOn: isCellHighlightOn,
       isKeyboardSelected: isKeyboardSelected,
-      seatLabel: showSeatLabel ? ownerInfo.seat : null,
     );
   }
 }

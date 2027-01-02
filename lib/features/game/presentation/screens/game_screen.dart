@@ -235,9 +235,6 @@ class _GameTopBar extends ConsumerWidget {
     final seatIndex = game == null || player == null
         ? 1
         : game.players.indexOf(player) + 1;
-    final showSeat =
-        game != null &&
-        (game.players.length >= 3 || MediaQuery.highContrastOf(context));
     final color = player == null
         ? context.hairline.line
         : theme.getPlayerColor(seatIndex);
@@ -286,28 +283,13 @@ class _GameTopBar extends ConsumerWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               SizedBox.square(
-                dimension: 18,
+                dimension: 12,
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     color: color,
                     shape: BoxShape.circle,
                     border: Border.all(color: orbOutlineColor(p)),
                   ),
-                  child: showSeat
-                      ? Center(
-                          child: Text(
-                            '$seatIndex',
-                            style: TextStyle(
-                              fontSize: 10,
-                              fontWeight: FontWeight.w500,
-                              height: 1,
-                              color: color.computeLuminance() > 0.35
-                                  ? Colors.black
-                                  : Colors.white,
-                            ),
-                          ),
-                        )
-                      : null,
                 ),
               ),
               const SizedBox(width: HairlineTokens.gap),

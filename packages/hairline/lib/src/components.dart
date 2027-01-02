@@ -55,15 +55,17 @@ class HairlineHeader extends StatelessWidget {
           if (onBack != null)
             Positioned(
               left: HairlineTokens.gap,
-              child: SizedBox(
-                width: HairlineTokens.touch + HairlineTokens.gap,
-                height: HairlineTokens.touch,
-                child: HairlinePressable(
-                  shape: HairlineHitShape.circle,
-                  onTap: onBack,
-                  label: backLabel,
-                  visualPadding: const EdgeInsets.only(right: HairlineTokens.gap),
-                  child: const Center(child: HairlineChevron()),
+              top: 0,
+              bottom: 0,
+              child: Center(
+                child: SizedBox.square(
+                  dimension: HairlineTokens.touch,
+                  child: HairlinePressable(
+                    shape: HairlineHitShape.circle,
+                    onTap: onBack,
+                    label: backLabel,
+                    child: const Center(child: HairlineBackIcon()),
+                  ),
                 ),
               ),
             ),
@@ -118,9 +120,19 @@ class HairlineTopBar extends StatelessWidget {
                   ),
             ),
           if (leading != null)
-            Positioned(left: HairlineTokens.gap, child: leading!),
+            Positioned(
+              left: HairlineTokens.gap,
+              top: 0,
+              bottom: 0,
+              child: Center(child: leading!),
+            ),
           if (trailing != null)
-            Positioned(right: HairlineTokens.gap, child: trailing!),
+            Positioned(
+              right: HairlineTokens.gap,
+              top: 0,
+              bottom: 0,
+              child: Center(child: trailing!),
+            ),
         ],
       ),
     );

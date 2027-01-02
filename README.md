@@ -52,7 +52,7 @@ Place orbs, trigger chain reactions, capture enemy cells, and eliminate all oppo
 - **Accessibility**
   - screen-reader labels for every control, cell and turn change, with live regions instead of off-screen announcements
   - 48 dp tap targets, text scaling up to 200% on scrolling pages (capped at 130% on fixed instrument surfaces), visible keyboard focus, and in-place Cancel/Reset confirmation
-  - orbs carry a contrasting outline, player colours stay visible against the theme background, and 3+ player / high-contrast games display seat numerals inside each orb
+  - orbs carry a contrasting outline and player colours stay visible against the theme background
   - reduced motion: when the system asks to reduce animations, orb animation stops, chain reactions resolve without flight time and page transitions are instant
 - **Keyboard controls**
   - game board: arrow keys move the selection, Enter or Space places an orb

@@ -49,6 +49,22 @@ class HairlineChevron extends StatelessWidget {
   }
 }
 
+/// Back arrow glyph, using Lucide 300 on the 24 dp Hairline grid.
+class HairlineBackIcon extends StatelessWidget {
+  const HairlineBackIcon({this.color, super.key});
+
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Icon(
+      LucideIcons300.arrowLeft,
+      size: 24,
+      color: _glyphColor(context, color, fallback: context.hairline.fg),
+    );
+  }
+}
+
 /// Settings glyph (two sliders), using Lucide 300 on the 24 dp Hairline grid.
 class HairlineSettingsIcon extends StatelessWidget {
   const HairlineSettingsIcon({this.color, super.key});
