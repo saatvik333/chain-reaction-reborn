@@ -274,18 +274,16 @@ class _GameBar extends ConsumerWidget {
         !game.isProcessing &&
         !game.isGameOver &&
         notifier.canUndo;
-    final p = context.hairline;
-
     return HairlineBottomBar(
       items: [
         HairlineBottomBarItem(
           label: l10n.pauseGame,
-          icon: HairlinePauseIcon(color: p.fg),
+          icon: const HairlinePauseIcon(),
           onTap: onPause,
         ),
         HairlineBottomBarItem(
           label: l10n.undoMove,
-          icon: HairlineUndoIcon(color: canUndo ? p.fg : p.line),
+          icon: const HairlineUndoIcon(),
           onTap: canUndo ? notifier.undo : null,
           state: canUndo ? HairlineUiState.idle : HairlineUiState.disabled,
         ),

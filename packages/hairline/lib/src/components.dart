@@ -635,7 +635,10 @@ class HairlineSwatch extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = context.hairline;
     final d = radius * 2;
-    final hit = d + 16 < HairlineTokens.touch ? HairlineTokens.touch : d + 16;
+    // Ring sits 3.5 dp outside the disc with a 2 dp stroke.
+    const ringOutset = 4.5;
+    final paint = d + ringOutset * 2;
+    final hit = paint < HairlineTokens.touch ? HairlineTokens.touch : paint;
     return SizedBox.square(
       dimension: hit,
       child: HairlinePressable(
@@ -648,9 +651,10 @@ class HairlineSwatch extends StatelessWidget {
         visualPadding: EdgeInsets.all((hit - d) / 2),
         child: Center(
           child: CustomPaint(
-            size: Size.square(d),
+            size: Size.square(paint),
             painter: _SwatchPainter(
               theme: theme,
+              disc: d,
               edge: p.dim.withValues(alpha: 0.5),
               ring: selected ? p.accentStroke : null,
             ),
@@ -662,16 +666,22 @@ class HairlineSwatch extends StatelessWidget {
 }
 
 class _SwatchPainter extends CustomPainter {
-  _SwatchPainter({required this.theme, required this.edge, this.ring});
+  _SwatchPainter({
+    required this.theme,
+    required this.disc,
+    required this.edge,
+    this.ring,
+  });
 
   final HairlinePalette theme;
+  final double disc;
   final Color edge;
   final Color? ring;
 
   @override
   void paint(Canvas canvas, Size size) {
     final c = size.center(Offset.zero);
-    final r = size.shortestSide / 2;
+    final r = disc / 2;
     canvas.drawCircle(c, r, Paint()..color = theme.bg);
     canvas.drawCircle(
       c,
@@ -697,7 +707,10 @@ class _SwatchPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_SwatchPainter old) =>
-      old.theme != theme || old.edge != edge || old.ring != ring;
+      old.theme != theme ||
+      old.disc != disc ||
+      old.edge != edge ||
+      old.ring != ring;
 }
 
 /// Instrument value in Rubik Light.

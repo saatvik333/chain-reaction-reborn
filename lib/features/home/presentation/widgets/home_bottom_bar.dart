@@ -13,14 +13,13 @@ class HomeBottomBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final p = context.hairline;
 
     return HairlineBottomBar.withSettings(
       onSettings: () => unawaited(context.pushNamed(AppRouteNames.settings)),
       rest: [
         HairlineBottomBarItem(
           label: l10n.infoTitle,
-          icon: HairlineInfoIcon(color: p.dim),
+          icon: const HairlineInfoIcon(),
           onTap: () => unawaited(context.pushNamed(AppRouteNames.info)),
         ),
       ],

@@ -310,17 +310,17 @@ abstract class AppLocalizations {
   /// **'Settings reset'**
   String get settingsResetDone;
 
-  /// No description provided for @resetSettingsQuestion.
+  /// No description provided for @resetSettingsAsk.
   ///
   /// In en, this message translates to:
-  /// **'Reset appearance, haptic feedback, orb animations, cell highlight and player names? Your color theme is kept.'**
-  String get resetSettingsQuestion;
+  /// **'Are you sure?'**
+  String get resetSettingsAsk;
 
-  /// No description provided for @keepSettings.
+  /// No description provided for @resetSettingsHold.
   ///
   /// In en, this message translates to:
-  /// **'Keep'**
-  String get keepSettings;
+  /// **'Hold to confirm.'**
+  String get resetSettingsHold;
 
   /// No description provided for @themeSettingLabel.
   ///

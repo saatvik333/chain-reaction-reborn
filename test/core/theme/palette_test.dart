@@ -69,15 +69,45 @@ void main() {
     );
     expect(
       AppThemes.all.map((t) => t.name),
-      containsAll([
+      [
+        'Default',
+        'Earthy',
         'Aurum',
         'Ambra',
         'Rosa',
         'Celeste',
         'Salvia',
         'Notte',
-      ]),
+      ],
     );
+    expect(AppThemes.byName('Pastel'), AppThemes.defaultTheme);
+    expect(AppThemes.byName('Amoled'), AppThemes.defaultTheme);
+  });
+
+  test('each Hairline theme keeps its native interface tokens', () {
+    void native(AppTheme theme, HairlinePalette palette) {
+      final p = theme.palette(isDark: palette.dark);
+      expect(p.bg, palette.bg);
+      expect(p.fg, palette.fg);
+      expect(p.dim, palette.dim);
+      expect(p.line, palette.line);
+      expect(p.accent, palette.accent);
+    }
+
+    native(AppThemes.aurum, HairlinePalettes.aurum);
+    native(AppThemes.ambra, HairlinePalettes.ambra);
+    native(AppThemes.rosa, HairlinePalettes.rosa);
+    native(AppThemes.celeste, HairlinePalettes.celeste);
+    native(AppThemes.salvia, HairlinePalettes.salvia);
+    native(AppThemes.notte, HairlinePalettes.notte);
+  });
+
+  test('kept themes have distinct board accents', () {
+    final boards = {
+      for (final theme in AppThemes.all)
+        theme.darkAccents.all.map((c) => c.toARGB32()).join(','),
+    };
+    expect(boards, hasLength(AppThemes.all.length));
   });
 
   test('each theme has its own accent', () {

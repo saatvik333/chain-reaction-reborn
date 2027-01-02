@@ -217,6 +217,42 @@ void main() {
     await tester.pump();
   });
 
+  testWidgets('a selected swatch ring is a full circle around the disc', (
+    tester,
+  ) async {
+    final key = GlobalKey();
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: key,
+        child: _host(
+          Center(
+            child: HairlineSwatch(
+              theme: HairlinePalettes.celeste,
+              selected: true,
+              onTap: () {},
+              label: 'Celeste theme',
+            ),
+          ),
+        ),
+      ),
+    );
+    final hit = tester.getRect(find.byType(HairlineSwatch));
+    expect(hit.width, closeTo(hit.height, 0.5));
+    final ring = HairlinePalettes.celeste.accentStroke;
+    final left = await _pixel(
+      tester,
+      key,
+      Offset(hit.center.dx - 23.5, hit.center.dy),
+    );
+    final right = await _pixel(
+      tester,
+      key,
+      Offset(hit.center.dx + 23.5, hit.center.dy),
+    );
+    expect(left, ring);
+    expect(right, ring);
+  });
+
   testWidgets('a stepper chevron wash stays inside the capsule', (
     tester,
   ) async {

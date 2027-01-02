@@ -1,5 +1,6 @@
 import 'package:chain_reaction/features/game/domain/entities/cell.dart';
 import 'package:chain_reaction/features/game/domain/logic/game_rules.dart';
+import 'package:chain_reaction/features/home/presentation/widgets/home_orb.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 List<List<Cell>> _empty(GameRules rules) => [
@@ -12,21 +13,18 @@ List<List<Cell>> _empty(GameRules rules) => [
 
 void main() {
   test(
-    'the home mark sequence is a legal 3×3 chain with at least one wave',
+    'the home mark sequence is a legal 3×3 chain with three different plays',
     () {
       const rules = GameRules();
-      const moves = <(int, int, String)>[
-        (1, 1, '1'),
-        (0, 0, '2'),
-        (1, 1, '1'),
-        (2, 2, '2'),
-        (1, 1, '1'),
-        (0, 2, '2'),
-        (1, 1, '1'),
-        (0, 0, '2'),
-        (1, 1, '1'),
-        (2, 2, '2'),
-      ];
+      const moves = homeMarkLoopMoves;
+      final firstPlayerCells = {
+        for (final (x, y, player) in moves)
+          if (player == '1') (x, y),
+      };
+      expect(
+        firstPlayerCells,
+        containsAll(<(int, int)>[(0, 0), (0, 1), (1, 1)]),
+      );
 
       var grid = _empty(rules);
       var waves = 0;

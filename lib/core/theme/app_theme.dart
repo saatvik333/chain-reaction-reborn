@@ -81,8 +81,8 @@ class AppTheme {
       bgLight: native.dark ? companion.bg : native.bg,
       fgDark: native.dark ? native.fg : companion.fg,
       fgLight: native.dark ? companion.fg : native.fg,
-      darkAccents: AppThemes.defaultTheme.darkAccents,
-      lightAccents: AppThemes.defaultTheme.lightAccents,
+      darkAccents: _hairlineBoard(native.name, dark: true),
+      lightAccents: _hairlineBoard(native.name, dark: false),
       hairlineDark: native.dark ? native : companion,
       hairlineLight: native.dark ? companion : native,
     );
@@ -221,62 +221,6 @@ class AppThemes {
     accentRole: AccentRole.yellow,
   );
 
-  /// Soft pastels; the light variants are deepened to stay visible on cream.
-  static const AppTheme pastel = AppTheme(
-    name: 'Pastel',
-    bgDark: Color(0xFF262626),
-    bgLight: Color(0xFFFFFDF5),
-    fgDark: Color(0xFFF5F5F5),
-    fgLight: Color(0xFF404040),
-    darkAccents: AccentColors(
-      red: Color(0xFFFF6961),
-      green: Color(0xFF77DD77),
-      yellow: Color(0xFFFDFD96),
-      blue: Color(0xFF84B6F4),
-      purple: Color(0xFFB39EB5),
-      aqua: Color(0xFF76D7C4),
-      orange: Color(0xFFFFB347),
-    ),
-    lightAccents: AccentColors(
-      red: Color(0xFFFF4A40),
-      green: Color(0xFF28A228),
-      yellow: Color(0xFF919103),
-      blue: Color(0xFF408EEE),
-      purple: Color(0xFF9F84A1),
-      aqua: Color(0xFF2E9D87),
-      orange: Color(0xFFCC7800),
-    ),
-    accentRole: AccentRole.blue,
-  );
-
-  /// Pure black and white with saturated arcade primaries.
-  static const AppTheme amoled = AppTheme(
-    name: 'Amoled',
-    bgDark: Color(0xFF000000),
-    bgLight: Color(0xFFFFFFFF),
-    fgDark: Color(0xFFFFFFFF),
-    fgLight: Color(0xFF000000),
-    darkAccents: AccentColors(
-      red: Color(0xFFFF0000),
-      green: Color(0xFF00FF00),
-      yellow: Color(0xFFFFFF00),
-      blue: Color(0xFF3D3DFF),
-      purple: Color(0xFFAB00AB),
-      aqua: Color(0xFF00FFFF),
-      orange: Color(0xFFFFA500),
-    ),
-    lightAccents: AccentColors(
-      red: Color(0xFFFF0000),
-      green: Color(0xFF00A600),
-      yellow: Color(0xFF919100),
-      blue: Color(0xFF0000FF),
-      purple: Color(0xFF800080),
-      aqua: Color(0xFF009E9E),
-      orange: Color(0xFFC47F00),
-    ),
-    accentRole: AccentRole.aqua,
-  );
-
   /// Hairline built-ins, in the order `Palette.BUILT_IN` shows them.
   static final AppTheme aurum = AppTheme.fromHairline(HairlinePalettes.aurum);
   static final AppTheme ambra = AppTheme.fromHairline(HairlinePalettes.ambra);
@@ -287,12 +231,12 @@ class AppThemes {
   static final AppTheme salvia = AppTheme.fromHairline(HairlinePalettes.salvia);
   static final AppTheme notte = AppTheme.fromHairline(HairlinePalettes.notte);
 
-  /// List of all available themes. Every pack is free.
+  /// Kept themes: two game packs with distinct boards, then the six original
+  /// Hairline palettes. Pastel sat too close to the light Hairline canvases,
+  /// and Amoled sat too close to Notte.
   static final List<AppTheme> all = [
     defaultTheme,
     earthy,
-    pastel,
-    amoled,
     aurum,
     ambra,
     rosa,
@@ -303,4 +247,119 @@ class AppThemes {
 
   static AppTheme byName(String? name) =>
       all.firstWhere((t) => t.name == name, orElse: () => defaultTheme);
+}
+
+/// Board colours for a Hairline theme. Hues stay far apart so eight seats
+/// read as different players; each set is tinted toward that palette.
+AccentColors _hairlineBoard(String name, {required bool dark}) {
+  return switch ((name, dark)) {
+    ('Aurum', true) => const AccentColors(
+      red: Color(0xFFE07060),
+      green: Color(0xFF8FA35A),
+      yellow: Color(0xFFE0C36A),
+      blue: Color(0xFF6A93B5),
+      purple: Color(0xFFB07A9A),
+      aqua: Color(0xFF5AA8A0),
+      orange: Color(0xFFD4894A),
+    ),
+    ('Aurum', false) => const AccentColors(
+      red: Color(0xFFB54438),
+      green: Color(0xFF5C7228),
+      yellow: Color(0xFF8A6A12),
+      blue: Color(0xFF2F5F82),
+      purple: Color(0xFF7A4468),
+      aqua: Color(0xFF1F6E68),
+      orange: Color(0xFFA85A18),
+    ),
+    ('Ambra', true) => const AccentColors(
+      red: Color(0xFFFF6B4A),
+      green: Color(0xFF7CB342),
+      yellow: Color(0xFFFFC14A),
+      blue: Color(0xFF4A8FCF),
+      purple: Color(0xFFC46BB0),
+      aqua: Color(0xFF3CB8B0),
+      orange: Color(0xFFFF8A2A),
+    ),
+    ('Ambra', false) => const AccentColors(
+      red: Color(0xFFB71C1C),
+      green: Color(0xFF4E7A18),
+      yellow: Color(0xFF9A6A00),
+      blue: Color(0xFF1E5A96),
+      purple: Color(0xFF8A3878),
+      aqua: Color(0xFF0E6E68),
+      orange: Color(0xFFE65100),
+    ),
+    ('Rosa', true) => const AccentColors(
+      red: Color(0xFFFF7A86),
+      green: Color(0xFF7DCEA0),
+      yellow: Color(0xFFF0C36A),
+      blue: Color(0xFF7AA2D6),
+      purple: Color(0xFFD08AB8),
+      aqua: Color(0xFF6EC4C0),
+      orange: Color(0xFFE89A6A),
+    ),
+    ('Rosa', false) => const AccentColors(
+      red: Color(0xFFC43A4A),
+      green: Color(0xFF2F7A52),
+      yellow: Color(0xFF8A6410),
+      blue: Color(0xFF2F5F96),
+      purple: Color(0xFF8A3A72),
+      aqua: Color(0xFF1F6E6A),
+      orange: Color(0xFFB85A28),
+    ),
+    ('Celeste', true) => const AccentColors(
+      red: Color(0xFFE08080),
+      green: Color(0xFF6FBF9A),
+      yellow: Color(0xFFD4C06A),
+      blue: Color(0xFF6AA8D8),
+      purple: Color(0xFF9A8AD0),
+      aqua: Color(0xFF5AB8C8),
+      orange: Color(0xFFD49868),
+    ),
+    ('Celeste', false) => const AccentColors(
+      red: Color(0xFFB04040),
+      green: Color(0xFF2A6E52),
+      yellow: Color(0xFF7A6810),
+      blue: Color(0xFF2A6494),
+      purple: Color(0xFF4A3E8A),
+      aqua: Color(0xFF1A6878),
+      orange: Color(0xFFA05820),
+    ),
+    ('Salvia', true) => const AccentColors(
+      red: Color(0xFFD88870),
+      green: Color(0xFF8FBF6A),
+      yellow: Color(0xFFD4C46A),
+      blue: Color(0xFF6AA3D8),
+      purple: Color(0xFFA888A0),
+      aqua: Color(0xFF4EC4B8),
+      orange: Color(0xFFC89858),
+    ),
+    ('Salvia', false) => const AccentColors(
+      red: Color(0xFFA04430),
+      green: Color(0xFF3E6E28),
+      yellow: Color(0xFF6B5A00),
+      blue: Color(0xFF1565C0),
+      purple: Color(0xFF6A4468),
+      aqua: Color(0xFF00838F),
+      orange: Color(0xFFC44A00),
+    ),
+    ('Notte', true) => const AccentColors(
+      red: Color(0xFFFF5A5A),
+      green: Color(0xFF5AD67A),
+      yellow: Color(0xFFFFE066),
+      blue: Color(0xFF5A9BFF),
+      purple: Color(0xFFC07AFF),
+      aqua: Color(0xFF4AD6D6),
+      orange: Color(0xFFFFA04A),
+    ),
+    _ => const AccentColors(
+      red: Color(0xFFC62828),
+      green: Color(0xFF2E7D32),
+      yellow: Color(0xFF8A6D00),
+      blue: Color(0xFF1565C0),
+      purple: Color(0xFF6A1B9A),
+      aqua: Color(0xFF00838F),
+      orange: Color(0xFFEF6C00),
+    ),
+  };
 }

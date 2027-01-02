@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:chain_reaction/core/services/haptic/haptic_service.dart';
 import 'package:chain_reaction/core/theme/app_theme.dart';
 import 'package:chain_reaction/core/theme/providers/theme_provider.dart';
@@ -147,6 +149,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         horizontal: HairlineTokens.pad,
                       ),
                       child: Wrap(
+                        alignment: WrapAlignment.center,
                         spacing: HairlineTokens.swatchGapMin,
                         runSpacing: HairlineTokens.swatchGapMin,
                         children: [
@@ -241,43 +244,29 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               ),
             ),
           ],
-          if (_askingReset) ...[
-            const SizedBox(height: HairlineTokens.subGap),
-            Text(
-              l10n.resetSettingsQuestion,
-              style: HairlineType.sub.copyWith(
-                fontSize: context.hairlineSp(HairlineTokens.sub),
-                color: context.hairline.accentText,
-                height: HairlineTokens.subLineHeight,
-              ),
-            ),
-          ],
           const SizedBox(height: HairlineTokens.labelControlGap),
-          if (_askingReset) ...[
+          if (_askingReset)
+            _ResetHoldButton(
+              ask: l10n.resetSettingsAsk,
+              hold: l10n.resetSettingsHold,
+              onConfirm: () async {
+                ref.read(playerNamesProvider.notifier).resetNames();
+                await notifier.resetSettings();
+                if (!mounted) return;
+                setState(() {
+                  _askingReset = false;
+                  _resetDone = true;
+                });
+              },
+            )
+          else
             _widePill(
-              label: l10n.keepSettings,
-              onTap: () => setState(() => _askingReset = false),
+              label: l10n.resetSettingsConfirm,
+              onTap: () => setState(() {
+                _askingReset = true;
+                _resetDone = false;
+              }),
             ),
-            const SizedBox(height: HairlineTokens.pad),
-          ],
-          _widePill(
-            label: l10n.resetSettingsConfirm,
-            filled: _askingReset,
-            onTap: _askingReset
-                ? () async {
-                    ref.read(playerNamesProvider.notifier).resetNames();
-                    await notifier.resetSettings();
-                    if (!mounted) return;
-                    setState(() {
-                      _askingReset = false;
-                      _resetDone = true;
-                    });
-                  }
-                : () => setState(() {
-                    _askingReset = true;
-                    _resetDone = false;
-                  }),
-          ),
         ],
       ),
     );
@@ -286,19 +275,190 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   Widget _widePill({
     required String label,
     required VoidCallback onTap,
-    bool filled = false,
   }) {
     return LayoutBuilder(
       builder: (context, constraints) {
         return HairlinePill(
           label: label,
-          filled: filled,
           maxWidth: constraints.maxWidth,
           onTap: onTap,
         );
       },
     );
   }
+}
+
+/// After Reset, the same pill asks and waits for a five-second hold.
+class _ResetHoldButton extends StatefulWidget {
+  const _ResetHoldButton({
+    required this.ask,
+    required this.hold,
+    required this.onConfirm,
+  });
+
+  final String ask;
+  final String hold;
+  final Future<void> Function() onConfirm;
+
+  static const Duration holdFor = Duration(seconds: 5);
+
+  @override
+  State<_ResetHoldButton> createState() => _ResetHoldButtonState();
+}
+
+class _ResetHoldButtonState extends State<_ResetHoldButton>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _hold;
+  Timer? _timer;
+  bool _confirmed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _hold = AnimationController(
+      vsync: this,
+      duration: _ResetHoldButton.holdFor,
+    );
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    _hold.dispose();
+    super.dispose();
+  }
+
+  Future<void> _confirm() async {
+    if (_confirmed) return;
+    _confirmed = true;
+    _timer?.cancel();
+    await widget.onConfirm();
+  }
+
+  void _startHold() {
+    if (_confirmed) return;
+    _timer?.cancel();
+    _timer = Timer(_ResetHoldButton.holdFor, () => unawaited(_confirm()));
+    unawaited(_hold.forward(from: 0));
+  }
+
+  void _cancelHold() {
+    if (_confirmed) return;
+    _timer?.cancel();
+    _hold
+      ..stop()
+      ..reset();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.hairline;
+    final askSize = context.hairlineSp(HairlineTokens.control);
+    final holdSize = context.hairlineSp(HairlineTokens.sub);
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = constraints.maxWidth;
+        return SizedBox(
+          width: width,
+          child: Listener(
+            onPointerDown: (_) => _startHold(),
+            onPointerUp: (_) => _cancelHold(),
+            onPointerCancel: (_) => _cancelHold(),
+            child: HairlinePressable(
+              onTap: () {},
+              label: '${widget.ask} ${widget.hold}',
+              child: AnimatedBuilder(
+                animation: _hold,
+                builder: (context, _) {
+                  return ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      minHeight: HairlineTokens.touch,
+                    ),
+                    child: CustomPaint(
+                      painter: _HoldFillPainter(
+                        t: _hold.value,
+                        fill: p.accent.withValues(alpha: 0.18),
+                        border: p.dim.withValues(
+                          alpha: HairlineTokens.outlinedPillDimAlpha,
+                        ),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 8,
+                        ),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              widget.ask,
+                              textAlign: TextAlign.center,
+                              style: HairlineType.control.copyWith(
+                                fontSize: askSize,
+                                color: p.fg,
+                              ),
+                            ),
+                            Text(
+                              widget.hold,
+                              textAlign: TextAlign.center,
+                              style: HairlineType.sub.copyWith(
+                                fontSize: holdSize,
+                                color: p.dim,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _HoldFillPainter extends CustomPainter {
+  _HoldFillPainter({
+    required this.t,
+    required this.fill,
+    required this.border,
+  });
+
+  final double t;
+  final Color fill;
+  final Color border;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rrect = RRect.fromRectAndRadius(
+      Offset.zero & size,
+      Radius.circular(size.height / 2),
+    );
+    canvas.drawRRect(
+      rrect,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = HairlineTokens.outlinedPillStroke
+        ..color = border,
+    );
+    if (t <= 0) return;
+    canvas
+      ..save()
+      ..clipRRect(rrect)
+      ..drawRect(
+        Rect.fromLTWH(0, 0, size.width * t, size.height),
+        Paint()..color = fill,
+      )
+      ..restore();
+  }
+
+  @override
+  bool shouldRepaint(_HoldFillPainter old) =>
+      old.t != t || old.fill != fill || old.border != border;
 }
 
 /// One player: colour mark and name. A tap turns the name into a field in

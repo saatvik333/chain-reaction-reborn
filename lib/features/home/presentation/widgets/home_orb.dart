@@ -104,6 +104,22 @@ class _HomeOrbState extends ConsumerState<HomeOrb>
   }
 }
 
+/// Legal 3×3 loop. Player 1 plays a corner, then an edge, then the centre.
+@visibleForTesting
+const List<(int, int, String)> homeMarkLoopMoves = [
+  (0, 0, '1'),
+  (2, 2, '2'),
+  (0, 0, '1'),
+  (1, 1, '2'),
+  (0, 1, '1'),
+  (2, 0, '2'),
+  (0, 1, '1'),
+  (2, 1, '2'),
+  (0, 1, '1'),
+  (1, 2, '2'),
+  (1, 1, '1'),
+];
+
 /// A legal mid-game snapshot used when motion is off: corners hold 1, edges
 /// 2, centre 3.
 const List<_MarkCell> _stillCells = [
@@ -168,18 +184,7 @@ class _MarkScript {
   /// Quiet two-player sequence on a 3×3 board, resolved with [GameRules].
   factory _MarkScript.build() {
     const rules = GameRules();
-    const moves = <(int, int, String)>[
-      (1, 1, '1'),
-      (0, 0, '2'),
-      (1, 1, '1'),
-      (2, 2, '2'),
-      (1, 1, '1'),
-      (0, 2, '2'),
-      (1, 1, '1'),
-      (0, 0, '2'),
-      (1, 1, '1'),
-      (2, 2, '2'),
-    ];
+    const moves = homeMarkLoopMoves;
 
     var grid = _empty(rules);
     final beats = <_Beat>[

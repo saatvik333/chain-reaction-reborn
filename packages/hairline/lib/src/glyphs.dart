@@ -5,6 +5,24 @@ import 'package:flutter/widgets.dart';
 import 'scope.dart';
 import 'tokens.dart';
 
+/// Shared Hairline icon stroke: 1.5 dp, round caps and joins, matching `Kit`.
+Paint hairlineGlyphPaint(Color color, {double? stroke}) {
+  return Paint()
+    ..color = color
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = stroke ?? HairlineTokens.iconStroke
+    ..strokeCap = StrokeCap.round
+    ..strokeJoin = StrokeJoin.round;
+}
+
+Color _glyphColor(
+  BuildContext context,
+  Color? color, {
+  required Color fallback,
+}) {
+  return color ?? IconTheme.of(context).color ?? fallback;
+}
+
 /// Open chevron pointing left ([dir] -1) or right (+1), matching `Kit.chevron`.
 class HairlineChevron extends StatelessWidget {
   const HairlineChevron({
@@ -57,15 +75,7 @@ class _ChevronPainter extends CustomPainter {
       ..moveTo(back, y - size)
       ..lineTo(tip, y)
       ..lineTo(back, y + size);
-    canvas.drawPath(
-      path,
-      Paint()
-        ..color = color
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = stroke
-        ..strokeCap = StrokeCap.round
-        ..strokeJoin = StrokeJoin.round,
-    );
+    canvas.drawPath(path, hairlineGlyphPaint(color, stroke: stroke));
   }
 
   @override
@@ -85,11 +95,10 @@ class HairlineSettingsIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.hairline;
-    final themed = IconTheme.of(context).color;
     return CustomPaint(
       size: const Size(24, 24),
       painter: _SettingsIconPainter(
-        color: color ?? themed ?? p.dim,
+        color: _glyphColor(context, color, fallback: p.dim),
         hole: p.bg,
       ),
     );
@@ -105,11 +114,7 @@ class _SettingsIconPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final c = size.center(Offset.zero);
-    final stroke = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = HairlineTokens.iconStroke
-      ..strokeCap = StrokeCap.round;
+    final stroke = hairlineGlyphPaint(color);
     canvas.drawLine(
       c + const Offset(-10, -4.5),
       c + const Offset(10, -4.5),
@@ -140,11 +145,11 @@ class HairlineInfoIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final p = context.hairline;
-    final themed = IconTheme.of(context).color;
     return CustomPaint(
       size: const Size(24, 24),
-      painter: _InfoIconPainter(color: color ?? themed ?? p.dim),
+      painter: _InfoIconPainter(
+        color: _glyphColor(context, color, fallback: context.hairline.dim),
+      ),
     );
   }
 }
@@ -156,11 +161,7 @@ class _InfoIconPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final stroke = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = HairlineTokens.iconStroke
-      ..strokeCap = StrokeCap.round;
+    final stroke = hairlineGlyphPaint(color);
     final c = size.center(Offset.zero);
     canvas.drawCircle(c, 9, stroke);
     canvas.drawLine(
@@ -187,11 +188,11 @@ class HairlinePauseIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final p = context.hairline;
-    final themed = IconTheme.of(context).color;
     return CustomPaint(
       size: const Size(24, 24),
-      painter: _PauseIconPainter(color: color ?? themed ?? p.dim),
+      painter: _PauseIconPainter(
+        color: _glyphColor(context, color, fallback: context.hairline.dim),
+      ),
     );
   }
 }
@@ -203,11 +204,7 @@ class _PauseIconPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final stroke = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = HairlineTokens.iconStroke
-      ..strokeCap = StrokeCap.round;
+    final stroke = hairlineGlyphPaint(color);
     final c = size.center(Offset.zero);
     canvas.drawLine(c + const Offset(-4, -7), c + const Offset(-4, 7), stroke);
     canvas.drawLine(c + const Offset(4, -7), c + const Offset(4, 7), stroke);
@@ -217,7 +214,7 @@ class _PauseIconPainter extends CustomPainter {
   bool shouldRepaint(_PauseIconPainter old) => old.color != color;
 }
 
-/// Undo glyph: a 1.5 dp arc with a chevron head, same stroke as the bar icons.
+/// Undo glyph: a 1.5 dp circular arrow with a chevron head, same stroke as pause.
 class HairlineUndoIcon extends StatelessWidget {
   const HairlineUndoIcon({this.color, super.key});
 
@@ -225,11 +222,11 @@ class HairlineUndoIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final p = context.hairline;
-    final themed = IconTheme.of(context).color;
     return CustomPaint(
       size: const Size(24, 24),
-      painter: _UndoIconPainter(color: color ?? themed ?? p.dim),
+      painter: _UndoIconPainter(
+        color: _glyphColor(context, color, fallback: context.hairline.dim),
+      ),
     );
   }
 }
@@ -243,32 +240,94 @@ class _UndoIconPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final s = size.shortestSide / 24;
     final c = size.center(Offset.zero);
-    final stroke = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = HairlineTokens.iconStroke * s
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round;
-    Offset p(double x, double y) => c + Offset(x * s, y * s);
-
-    // Same undo arc and chevron head as the previous Hairline glyph, on a
-    // 24 dp grid, with the kit's 1.5 dp stroke.
+    final stroke = hairlineGlyphPaint(
+      color,
+      stroke: HairlineTokens.iconStroke * s,
+    );
+    // Optical size matches the pause bars: a 16 dp circle on the 24 dp grid.
+    final radius = 8 * s;
+    // Open at the top-right; the arc runs counter-clockwise and ends on the left.
+    const start = -math.pi * 0.18;
+    const sweep = -math.pi * 1.52;
     canvas.drawArc(
-      Rect.fromCircle(center: p(1, 1.5), radius: 6.5 * s),
-      math.pi * 1.05,
-      math.pi * 1.35,
+      Rect.fromCircle(center: c, radius: radius),
+      start,
+      sweep,
       false,
       stroke,
     );
-    final head = Path()
-      ..moveTo(p(-8, -4.5).dx, p(-8, -4.5).dy)
-      ..lineTo(p(-5.5, 0).dx, p(-5.5, 0).dy)
-      ..lineTo(p(-1, -2).dx, p(-1, -2).dy);
-    canvas.drawPath(head, stroke);
+
+    final end = start + sweep;
+    final tip = Offset(
+      c.dx + math.cos(end) * radius,
+      c.dy + math.sin(end) * radius,
+    );
+    // Tangent of a negative (counter-clockwise) sweep.
+    final tx = math.sin(end);
+    final ty = -math.cos(end);
+    final px = -ty;
+    final py = tx;
+    final head = 4.4 * s;
+    final back = Offset(tip.dx - tx * head, tip.dy - ty * head);
+    canvas.drawLine(
+      Offset(back.dx + px * head * 0.72, back.dy + py * head * 0.72),
+      tip,
+      stroke,
+    );
+    canvas.drawLine(
+      Offset(back.dx - px * head * 0.72, back.dy - py * head * 0.72),
+      tip,
+      stroke,
+    );
   }
 
   @override
   bool shouldRepaint(_UndoIconPainter old) => old.color != color;
+}
+
+/// Outbound mark: a 1.5 dp diagonal with a corner head, same stroke as the bar.
+class HairlineOutboundIcon extends StatelessWidget {
+  const HairlineOutboundIcon({
+    this.size = defaultSize,
+    this.color,
+    super.key,
+  });
+
+  /// Tight box used on Info rows so the right inset matches the label.
+  static const double defaultSize = 18;
+
+  final double size;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    return CustomPaint(
+      size: Size.square(size),
+      painter: _OutboundIconPainter(
+        color: _glyphColor(context, color, fallback: context.hairline.fg),
+      ),
+    );
+  }
+}
+
+class _OutboundIconPainter extends CustomPainter {
+  _OutboundIconPainter({required this.color});
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final stroke = hairlineGlyphPaint(color);
+    final inset = HairlineTokens.iconStroke;
+    final start = Offset(inset, size.height - inset);
+    final end = Offset(size.width - inset, inset);
+    canvas.drawLine(start, end, stroke);
+    canvas.drawLine(end, Offset(end.dx - 6, end.dy), stroke);
+    canvas.drawLine(end, Offset(end.dx, end.dy + 6), stroke);
+  }
+
+  @override
+  bool shouldRepaint(_OutboundIconPainter old) => old.color != color;
 }
 
 /// While [on], a 16 dp accent disc behind the glyph (`Kit.iconDisc`).

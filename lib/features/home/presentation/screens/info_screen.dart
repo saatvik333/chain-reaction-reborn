@@ -97,7 +97,9 @@ class InfoScreen extends ConsumerWidget {
                             ),
                           ),
                           const SizedBox(
-                            width: HairlineTokens.pad + _OutboundArrow.glyph,
+                            width:
+                                HairlineTokens.pad +
+                                HairlineOutboundIcon.defaultSize,
                           ),
                         ],
                       ),
@@ -220,7 +222,7 @@ class _OutboundRow extends StatelessWidget {
               const SizedBox(width: HairlineTokens.pad),
               const Padding(
                 padding: EdgeInsets.only(top: HairlineTokens.gap),
-                child: _OutboundArrow(),
+                child: HairlineOutboundIcon(),
               ),
             ],
           ),
@@ -228,47 +230,6 @@ class _OutboundRow extends StatelessWidget {
       ),
     );
   }
-}
-
-/// Diagonal arrow pointing up and to the right.
-class _OutboundArrow extends StatelessWidget {
-  const _OutboundArrow();
-
-  /// Tight box around the drawn arrow, so the right inset matches the label.
-  static const double glyph = 18;
-
-  @override
-  Widget build(BuildContext context) {
-    return CustomPaint(
-      size: const Size.square(_OutboundArrow.glyph),
-      painter: _OutboundArrowPainter(color: context.hairline.fg),
-    );
-  }
-}
-
-class _OutboundArrowPainter extends CustomPainter {
-  _OutboundArrowPainter({required this.color});
-
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final stroke = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = HairlineTokens.iconStroke
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round;
-    final inset = HairlineTokens.iconStroke;
-    final start = Offset(inset, size.height - inset);
-    final end = Offset(size.width - inset, inset);
-    canvas.drawLine(start, end, stroke);
-    canvas.drawLine(end, Offset(end.dx - 6, end.dy), stroke);
-    canvas.drawLine(end, Offset(end.dx, end.dy + 6), stroke);
-  }
-
-  @override
-  bool shouldRepaint(_OutboundArrowPainter old) => old.color != color;
 }
 
 class _CoffeeRow extends StatefulWidget {

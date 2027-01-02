@@ -142,7 +142,7 @@ Startup sequence in `main()`:
   - haptic feedback (shown only where haptics exist)
   - orb spin, orb shake, orb pulse and cell highlight
   - the eight players: a colour dot and the name; pressing a row turns the name into a text field in the same place (Enter or leaving the field saves, Escape cancels)
-  - Reset settings (asks in place with Keep / Reset, then says "Settings reset"; the colour theme is kept)
+  - Reset settings (the button becomes "Are you sure?" / "Hold to confirm."; a five-second hold resets and says "Settings reset"; a short tap does not reset; the colour theme is kept)
   - Theme: every swatch is free and selectable.
 
 ## 6. Routing (`lib/routing`)
@@ -337,11 +337,11 @@ Important correctness note:
 ### 11.3 Player names
 
 - Managed by `playerNamesProvider`; loaded synchronously at build from `SettingsRepository.getPlayerNames()` (SharedPreferences key `playerNames`, a JSON map of 1-based index to name) so a game started right after launch uses them, and saved on every change.
-- "Reset settings" (the `ConfirmRow` in Settings) clears them (`resetNames()` and `clearSettings()`).
+- "Reset settings" clears them after a five-second hold (`resetNames()` and `clearSettings()`).
 
 ## 12. Free content and support
 
-Every theme is free. There is no shop, purchase, restore, or lock. Info shows one optional outbound Buy Me a Coffee link for Saatvik (`https://buymeacoffee.com/saatvik333`). Developer opens `https://saatvik.me`. Privacy and contact use `https://crr.saatvik.me`. If a link cannot open, the URL is copied and the row says so. Theme names (`Default`, `Earthy`, `Pastel`, `Amoled`, `Aurum`, `Ambra`, `Rosa`, `Celeste`, `Salvia`, `Notte`) are data in `AppTheme` and are not localized. The last six are the Hairline built-ins.
+Every theme is free. There is no shop, purchase, restore, or lock. Info shows one optional outbound Buy Me a Coffee link for Saatvik (`https://buymeacoffee.com/saatvik333`). Developer opens `https://saatvik.me`. Privacy and contact use `https://crr.saatvik.me`. If a link cannot open, the URL is copied and the row says so. Theme names (`Default`, `Earthy`, `Aurum`, `Ambra`, `Rosa`, `Celeste`, `Salvia`, `Notte`) are data in `AppTheme` and are not localized. The last six are the Hairline built-ins. A saved name that is no longer in the set loads as Default.
 
 ## 13. Platform-Specific Behavior
 

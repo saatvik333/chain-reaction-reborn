@@ -79,9 +79,11 @@ void main() {
     expect(container.read(playerNamesProvider).names[2], 'Ada');
   });
 
-  testWidgets('reset asks in place and keeps the colour theme', (tester) async {
+  testWidgets('reset asks on the button and holds for five seconds', (
+    tester,
+  ) async {
     final container = await pumpSettings(tester);
-    container.read(themeProvider.notifier).setTheme(AppThemes.pastel);
+    container.read(themeProvider.notifier).setTheme(AppThemes.earthy);
     await tester.pump();
     final reset = find.widgetWithText(HairlinePill, 'Reset');
     await tester.ensureVisible(reset);
@@ -92,49 +94,75 @@ void main() {
       ),
     );
     final resetBefore = tester.getRect(reset);
-    final themeLabelBefore = tester.getRect(find.text('Theme'));
     expect(
       resetBefore.top - resetText.bottom,
       lessThanOrEqualTo(HairlineTokens.labelControlGap + 4),
     );
-    expect(
-      themeLabelBefore.top - resetBefore.bottom,
-      greaterThan(HairlineTokens.pad),
-    );
-    final playerBefore = tester.getRect(find.text('Player 8'));
     await tester.tap(reset);
     await tester.pump();
     expect(find.byType(Dialog), findsNothing);
+    expect(find.text('Are you sure?'), findsOneWidget);
+    expect(find.text('Hold to confirm.'), findsOneWidget);
     expect(
       find.text(
         'Reset appearance, haptic feedback, orb animations, cell highlight '
         'and player names? Your color theme is kept.',
       ),
-      findsOneWidget,
+      findsNothing,
     );
-    expect(find.widgetWithText(HairlinePill, 'Keep'), findsOneWidget);
-    expect(
-      tester.getSize(find.widgetWithText(HairlinePill, 'Reset')),
-      resetBefore.size,
-    );
-    expect(tester.getRect(find.text('Player 8')), playerBefore);
-    await tester.tap(find.widgetWithText(HairlinePill, 'Keep'));
+    expect(find.widgetWithText(HairlinePill, 'Keep'), findsNothing);
+    expect(find.widgetWithText(HairlinePill, 'Reset'), findsNothing);
+    expect(container.read(themeProvider).isHapticOn, isTrue);
+
+    await tester.tap(find.text('Are you sure?'));
     await tester.pump();
-    expect(
-      tester.getRect(find.widgetWithText(HairlinePill, 'Reset')),
-      resetBefore,
+    expect(find.text('Are you sure?'), findsOneWidget);
+    expect(container.read(themeProvider).currentTheme, AppThemes.earthy);
+    expect(find.text('Settings reset'), findsNothing);
+
+    final hold = await tester.startGesture(
+      tester.getCenter(find.text('Are you sure?')),
     );
-    expect(tester.getRect(find.text('Theme')), themeLabelBefore);
-    await tester.tap(find.widgetWithText(HairlinePill, 'Reset'));
     await tester.pump();
-    await tester.tap(find.widgetWithText(HairlinePill, 'Reset'));
+    await tester.pump(const Duration(seconds: 4));
+    expect(find.text('Settings reset'), findsNothing);
+    await tester.pump(const Duration(seconds: 1));
+    await hold.up();
     await tester.pumpAndSettle();
-    expect(container.read(themeProvider).currentTheme, AppThemes.pastel);
+    expect(container.read(themeProvider).currentTheme, AppThemes.earthy);
     expect(find.text('Settings reset'), findsOneWidget);
-    expect(
-      tester.getSize(find.widgetWithText(HairlinePill, 'Reset')),
-      resetBefore.size,
-    );
+    expect(find.widgetWithText(HairlinePill, 'Reset'), findsOneWidget);
+  });
+
+  testWidgets('theme swatches are centred circles', (tester) async {
+    await pumpSettings(tester);
+    await tester.ensureVisible(find.text('Theme'));
+    final swatches = find.byType(HairlineSwatch);
+    expect(swatches, findsNWidgets(AppThemes.all.length));
+    expect(AppThemes.all, hasLength(8));
+    expect(find.text('Pastel'), findsNothing);
+    expect(find.text('Amoled'), findsNothing);
+
+    final rects = [
+      for (var i = 0; i < AppThemes.all.length; i++)
+        tester.getRect(swatches.at(i)),
+    ];
+    for (final rect in rects) {
+      expect(rect.width, closeTo(rect.height, 0.5));
+    }
+
+    final rows = <double, List<Rect>>{};
+    for (final rect in rects) {
+      final key = (rect.center.dy / 4).round() * 4.0;
+      rows.putIfAbsent(key, () => []).add(rect);
+    }
+    final column = tester.getRect(find.byType(HairlineColumn));
+    for (final row in rows.values) {
+      row.sort((a, b) => a.left.compareTo(b.left));
+      final left = row.first.left - column.left;
+      final right = column.right - row.last.right;
+      expect(left, closeTo(right, 1.5));
+    }
   });
 
   testWidgets('editing a player name keeps neighbouring rows in place', (
@@ -223,7 +251,9 @@ void main() {
     await tester.ensureVisible(reset);
     await tester.tap(reset);
     await tester.pump();
-    expect(find.widgetWithText(HairlinePill, 'Keep'), findsOneWidget);
+    expect(find.text('Are you sure?'), findsOneWidget);
+    expect(find.text('Hold to confirm.'), findsOneWidget);
+    expect(find.widgetWithText(HairlinePill, 'Keep'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 }

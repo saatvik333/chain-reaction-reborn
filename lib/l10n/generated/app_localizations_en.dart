@@ -117,11 +117,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsResetDone => 'Settings reset';
 
   @override
-  String get resetSettingsQuestion =>
-      'Reset appearance, haptic feedback, orb animations, cell highlight and player names? Your color theme is kept.';
+  String get resetSettingsAsk => 'Are you sure?';
 
   @override
-  String get keepSettings => 'Keep';
+  String get resetSettingsHold => 'Hold to confirm.';
 
   @override
   String get themeSettingLabel => 'Theme';
