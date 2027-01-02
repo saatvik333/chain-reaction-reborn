@@ -51,13 +51,13 @@ void main() {
     expect(find.text('1'), findsOneWidget);
     expect(find.text('9.8.7'), findsOneWidget);
     expect(find.text('Buy Me a Coffee'), findsOneWidget);
-    expect(find.text('https://chainreactioncrr.sattvic.me'), findsOneWidget);
+    expect(find.text('https://saatvik.me'), findsOneWidget);
     expect(
-      find.text('https://chainreactioncrr.sattvic.me/privacy'),
+      find.text('https://crr.saatvik.me/privacy'),
       findsOneWidget,
     );
     expect(
-      find.text('https://chainreactioncrr.sattvic.me/contact'),
+      find.text('https://crr.saatvik.me/contact'),
       findsOneWidget,
     );
     expect(find.text('Open'), findsNothing);
@@ -97,6 +97,32 @@ void main() {
     expect(tester.getRect(find.text('Version')).left, closeTo(label.left, 1));
   });
 
+  testWidgets('version sits in a section as tall as the other link rows', (
+    tester,
+  ) async {
+    await pumpInfo(tester);
+    await tester.ensureVisible(find.text('Version'));
+    final version = tester.getRect(find.text('Version'));
+    final developer = tester.getRect(find.text('Developer'));
+    final privacy = tester.getRect(find.text('Privacy policy'));
+    final contact = tester.getRect(find.text('Contact'));
+    final coffee = tester.getRect(find.text('Buy Me a Coffee'));
+    final versionH = developer.top - version.top;
+    expect(privacy.top - developer.top, closeTo(versionH, 1));
+    expect(contact.top - privacy.top, closeTo(versionH, 1));
+    expect(coffee.top - contact.top, closeTo(versionH, 1));
+
+    final rules = [
+      for (final element in find.byType(HairlineRule).evaluate())
+        (element.renderObject! as RenderBox).localToGlobal(Offset.zero).dy,
+    ]..sort();
+    expect(rules, hasLength(5));
+    final versionGap = rules[1] - rules[0];
+    expect(rules[2] - rules[1], closeTo(versionGap, 1));
+    expect(rules[3] - rules[2], closeTo(versionGap, 1));
+    expect(rules[4] - rules[3], closeTo(versionGap, 1));
+  });
+
   testWidgets('back returns to home', (tester) async {
     await pumpInfo(tester);
     await tester.tap(find.bySemanticsLabel('Back'));
@@ -129,7 +155,7 @@ void main() {
     await tester.pump();
     expect(
       launched,
-      contains('https://chainreactioncrr.sattvic.me/coffee'),
+      contains('https://buymeacoffee.com/saatvik333'),
     );
   });
 

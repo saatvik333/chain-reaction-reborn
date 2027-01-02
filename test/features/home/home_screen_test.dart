@@ -31,12 +31,14 @@ Future<void> pumpHome(
 
 Future<void> tap(WidgetTester tester, Finder finder) async {
   await tester.tap(finder);
-  await tester.pumpAndSettle();
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 400));
 }
 
 Future<void> back(WidgetTester tester) async {
   expect(await tester.binding.handlePopRoute(), isTrue);
-  await tester.pumpAndSettle();
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 400));
 }
 
 Finder pill(String text) => find.widgetWithText(HairlinePill, text);

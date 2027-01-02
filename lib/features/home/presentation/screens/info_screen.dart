@@ -14,6 +14,16 @@ import 'package:url_launcher/url_launcher.dart';
 
 const String _versionPlaceholder = '…';
 
+/// Height of a two-line Info row, including Hairline pad. Fitted URLs keep
+/// this box so the rules around Version match the other sections.
+double _infoLinkRowHeight(BuildContext context) {
+  final label =
+      context.hairlineSp(HairlineTokens.label) * HairlineTokens.labelLineHeight;
+  final sub =
+      context.hairlineSp(HairlineTokens.sub) * HairlineTokens.subLineHeight;
+  return HairlineTokens.pad * 2 + label + HairlineTokens.subGap + sub;
+}
+
 /// How to play, version, links, and one quiet Buy Me a Coffee link.
 class InfoScreen extends ConsumerWidget {
   const InfoScreen({super.key});
@@ -67,14 +77,30 @@ class InfoScreen extends ConsumerWidget {
                       ],
                     ),
                   ),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: HairlineTokens.pad,
+                  ConstrainedBox(
+                    constraints: BoxConstraints(
+                      minHeight: _infoLinkRowHeight(context),
                     ),
-                    child: HairlineStatus(
-                      label: l10n.versionLabel,
-                      state: versionState,
-                      message: version,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: HairlineTokens.pad,
+                        vertical: HairlineTokens.pad,
+                      ),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            child: HairlineRowText(
+                              label: l10n.versionLabel,
+                              sub: version,
+                              subAccent: versionState == HairlineUiState.error,
+                            ),
+                          ),
+                          const SizedBox(
+                            width: HairlineTokens.pad + _OutboundArrow.glyph,
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                   _LinkRow(
@@ -174,23 +200,30 @@ class _OutboundRow extends StatelessWidget {
       shape: HairlineHitShape.area,
       onTap: onTap,
       label: '$label, $value',
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: HairlineTokens.pad,
-          vertical: HairlineTokens.pad,
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              child: HairlineRowText(
-                label: label,
-                sub: value,
-                subAccent: failed,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(minHeight: _infoLinkRowHeight(context)),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: HairlineTokens.pad,
+            vertical: HairlineTokens.pad,
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: HairlineRowText(
+                  label: label,
+                  sub: value,
+                  subAccent: failed,
+                ),
               ),
-            ),
-            const SizedBox(width: HairlineTokens.pad),
-            const _OutboundArrow(),
-          ],
+              const SizedBox(width: HairlineTokens.pad),
+              const Padding(
+                padding: EdgeInsets.only(top: HairlineTokens.gap),
+                child: _OutboundArrow(),
+              ),
+            ],
+          ),
         ),
       ),
     );

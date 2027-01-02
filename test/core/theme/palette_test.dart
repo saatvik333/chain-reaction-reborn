@@ -54,6 +54,32 @@ void main() {
     expect(mid.accentText, mix(a.accentText, b.accentText, 0.5));
   });
 
+  test('Hairline built-ins keep their native tokens', () {
+    expect(
+      AppThemes.aurum.palette(isDark: true).bg,
+      HairlinePalettes.aurum.bg,
+    );
+    expect(
+      AppThemes.rosa.palette(isDark: false).accent,
+      HairlinePalettes.rosa.accent,
+    );
+    expect(
+      AppThemes.notte.palette(isDark: true).bg,
+      HairlinePalettes.notte.bg,
+    );
+    expect(
+      AppThemes.all.map((t) => t.name),
+      containsAll([
+        'Aurum',
+        'Ambra',
+        'Rosa',
+        'Celeste',
+        'Salvia',
+        'Notte',
+      ]),
+    );
+  });
+
   test('each theme has its own accent', () {
     final accents = {
       for (final t in AppThemes.all) t.palette(isDark: false).accent,

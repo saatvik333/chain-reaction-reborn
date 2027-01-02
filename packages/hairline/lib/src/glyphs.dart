@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/widgets.dart';
 
 import 'scope.dart';
@@ -215,7 +217,7 @@ class _PauseIconPainter extends CustomPainter {
   bool shouldRepaint(_PauseIconPainter old) => old.color != color;
 }
 
-/// Undo glyph: a hairline arc with a chevron head.
+/// Undo glyph: a 1.5 dp arc with a chevron head, same stroke as the bar icons.
 class HairlineUndoIcon extends StatelessWidget {
   const HairlineUndoIcon({this.color, super.key});
 
@@ -239,31 +241,30 @@ class _UndoIconPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    final s = size.shortestSide / 24;
+    final c = size.center(Offset.zero);
     final stroke = Paint()
       ..color = color
       ..style = PaintingStyle.stroke
-      ..strokeWidth = HairlineTokens.iconStroke
+      ..strokeWidth = HairlineTokens.iconStroke * s
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
-    final c = size.center(Offset.zero);
-    final path = Path()
-      ..moveTo(c.dx + 6, c.dy - 5)
-      ..arcToPoint(
-        Offset(c.dx - 6, c.dy + 1),
-        radius: const Radius.circular(7),
-        clockwise: false,
-      );
-    canvas.drawPath(path, stroke);
-    canvas.drawLine(
-      Offset(c.dx - 6, c.dy + 1),
-      Offset(c.dx - 2, c.dy - 3),
+    Offset p(double x, double y) => c + Offset(x * s, y * s);
+
+    // Same undo arc and chevron head as the previous Hairline glyph, on a
+    // 24 dp grid, with the kit's 1.5 dp stroke.
+    canvas.drawArc(
+      Rect.fromCircle(center: p(1, 1.5), radius: 6.5 * s),
+      math.pi * 1.05,
+      math.pi * 1.35,
+      false,
       stroke,
     );
-    canvas.drawLine(
-      Offset(c.dx - 6, c.dy + 1),
-      Offset(c.dx - 1, c.dy + 4),
-      stroke,
-    );
+    final head = Path()
+      ..moveTo(p(-8, -4.5).dx, p(-8, -4.5).dy)
+      ..lineTo(p(-5.5, 0).dx, p(-5.5, 0).dy)
+      ..lineTo(p(-1, -2).dx, p(-1, -2).dy);
+    canvas.drawPath(head, stroke);
   }
 
   @override

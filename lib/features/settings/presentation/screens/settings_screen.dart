@@ -49,6 +49,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             children: [
               _labeled(
                 l10n.themeModeTitle,
+                l10n.appearanceSubtitle,
                 HairlineTabs(
                   options: [
                     l10n.themeModeSystem,
@@ -62,6 +63,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               const HairlineRule(),
               _labeled(
                 l10n.feelLabel,
+                l10n.feelSubtitle,
                 HairlineList(
                   children: [
                     if (HapticService.isSupported)
@@ -101,6 +103,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               const HairlineRule(),
               _labeled(
                 l10n.playerNamesLabel,
+                l10n.playerNamesSubtitle,
                 HairlineList(
                   children: [
                     for (final (i, color) in theme.playerColors.indexed)
@@ -129,22 +132,33 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    HairlineCaption(l10n.themeSettingLabel),
-                    const SizedBox(height: HairlineTokens.subGap),
-                    HairlineRowText(label: theme.currentTheme.name),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: HairlineTokens.pad,
+                      ),
+                      child: HairlineRowText(
+                        label: l10n.themeSettingLabel,
+                        sub: l10n.themeSettingSubtitle,
+                      ),
+                    ),
                     const SizedBox(height: HairlineTokens.swatchAbove),
-                    Wrap(
-                      spacing: HairlineTokens.swatchGapMin,
-                      runSpacing: HairlineTokens.swatchGapMin,
-                      children: [
-                        for (var i = 0; i < palettes.length; i++)
-                          HairlineSwatch(
-                            theme: palettes[i],
-                            selected: i == selected,
-                            label: l10n.themeLabel(AppThemes.all[i].name),
-                            onTap: () => notifier.setTheme(AppThemes.all[i]),
-                          ),
-                      ],
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: HairlineTokens.pad,
+                      ),
+                      child: Wrap(
+                        spacing: HairlineTokens.swatchGapMin,
+                        runSpacing: HairlineTokens.swatchGapMin,
+                        children: [
+                          for (var i = 0; i < palettes.length; i++)
+                            HairlineSwatch(
+                              theme: palettes[i],
+                              selected: i == selected,
+                              label: l10n.themeLabel(AppThemes.all[i].name),
+                              onTap: () => notifier.setTheme(AppThemes.all[i]),
+                            ),
+                        ],
+                      ),
                     ),
                   ],
                 ),
@@ -156,13 +170,16 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     );
   }
 
-  Widget _labeled(String label, Widget child) {
+  Widget _labeled(String label, String sub, Widget child) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: HairlineTokens.pad),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          HairlineCaption(label),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: HairlineTokens.pad),
+            child: HairlineRowText(label: label, sub: sub),
+          ),
           const SizedBox(height: HairlineTokens.labelControlGap),
           child,
         ],
@@ -206,7 +223,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          HairlineCaption(l10n.resetSettings),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: HairlineTokens.pad),
+            child: HairlineRowText(
+              label: l10n.resetSettings,
+              sub: l10n.resetSettingsSubtitle,
+            ),
+          ),
           if (!_askingReset && _resetDone) ...[
             const SizedBox(height: HairlineTokens.subGap),
             Text(

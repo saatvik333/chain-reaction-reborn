@@ -238,11 +238,23 @@ abstract class AppLocalizations {
   /// **'Appearance'**
   String get themeModeTitle;
 
+  /// No description provided for @appearanceSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'System, light, or dark'**
+  String get appearanceSubtitle;
+
   /// No description provided for @feelLabel.
   ///
   /// In en, this message translates to:
   /// **'Feel'**
   String get feelLabel;
+
+  /// No description provided for @feelSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Haptics and how orbs move'**
+  String get feelSubtitle;
 
   /// No description provided for @themeModeSystem.
   ///
@@ -280,6 +292,12 @@ abstract class AppLocalizations {
   /// **'Reset settings'**
   String get resetSettings;
 
+  /// No description provided for @resetSettingsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance, feel, and player names'**
+  String get resetSettingsSubtitle;
+
   /// No description provided for @resetSettingsConfirm.
   ///
   /// In en, this message translates to:
@@ -309,6 +327,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Theme'**
   String get themeSettingLabel;
+
+  /// No description provided for @themeSettingSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Colours for the board and the interface'**
+  String get themeSettingSubtitle;
 
   /// No description provided for @orbSpin.
   ///
@@ -363,6 +387,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Player names'**
   String get playerNamesLabel;
+
+  /// No description provided for @playerNamesSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a name to edit it'**
+  String get playerNamesSubtitle;
 
   /// No description provided for @editPlayerTitle.
   ///

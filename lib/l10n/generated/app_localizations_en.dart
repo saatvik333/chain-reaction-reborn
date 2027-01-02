@@ -81,7 +81,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get themeModeTitle => 'Appearance';
 
   @override
+  String get appearanceSubtitle => 'System, light, or dark';
+
+  @override
   String get feelLabel => 'Feel';
+
+  @override
+  String get feelSubtitle => 'Haptics and how orbs move';
 
   @override
   String get themeModeSystem => 'System';
@@ -102,6 +108,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get resetSettings => 'Reset settings';
 
   @override
+  String get resetSettingsSubtitle => 'Appearance, feel, and player names';
+
+  @override
   String get resetSettingsConfirm => 'Reset';
 
   @override
@@ -116,6 +125,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get themeSettingLabel => 'Theme';
+
+  @override
+  String get themeSettingSubtitle => 'Colours for the board and the interface';
 
   @override
   String get orbSpin => 'Orb spin';
@@ -143,6 +155,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get playerNamesLabel => 'Player names';
+
+  @override
+  String get playerNamesSubtitle => 'Tap a name to edit it';
 
   @override
   String editPlayerTitle(int index) {

@@ -49,8 +49,52 @@ class AppTheme {
     required this.darkAccents,
     required this.lightAccents,
     this.accentRole = AccentRole.fg,
+    this.hairlineDark,
+    this.hairlineLight,
   });
+
+  /// A Hairline built-in: the native mode keeps [native]'s tokens exactly.
+  /// The other mode is a companion canvas with the same accent, so System,
+  /// Light, and Dark still work.
+  factory AppTheme.fromHairline(HairlinePalette native) {
+    final otherIsDark = !native.dark;
+    // Companion canvas: invert the native pair so Light and Dark stay readable.
+    final otherBg = native.dark
+        ? Color.lerp(native.fg, const Color(0xFFFFFFFF), 0.42)!
+        : Color.lerp(native.fg, const Color(0xFF000000), 0.45)!;
+    final otherFg = native.bg;
+    var accent = native.accent;
+    for (var i = 1; i <= 50 && contrast(accent, otherBg) < 3; i++) {
+      accent = Color.lerp(native.accent, otherFg, i / 50)!;
+    }
+    final companion = deriveHairlinePalette(
+      name: native.name,
+      dark: otherIsDark,
+      bg: otherBg,
+      fg: otherFg,
+      accent: accent,
+      onAccent: native.onAccent,
+    );
+    return AppTheme(
+      name: native.name,
+      bgDark: native.dark ? native.bg : companion.bg,
+      bgLight: native.dark ? companion.bg : native.bg,
+      fgDark: native.dark ? native.fg : companion.fg,
+      fgLight: native.dark ? companion.fg : native.fg,
+      darkAccents: AppThemes.defaultTheme.darkAccents,
+      lightAccents: AppThemes.defaultTheme.lightAccents,
+      hairlineDark: native.dark ? native : companion,
+      hairlineLight: native.dark ? companion : native,
+    );
+  }
+
   final String name;
+
+  /// Exact Hairline tokens for dark mode, when this theme comes from Hairline.
+  final HairlinePalette? hairlineDark;
+
+  /// Exact Hairline tokens for light mode, when this theme comes from Hairline.
+  final HairlinePalette? hairlineLight;
 
   // Mode-specific colors
   final Color bgDark;
@@ -72,6 +116,8 @@ class AppTheme {
   /// [accentRole] as the accent, and dim, line and the accent's text and
   /// stroke variants derived to keep contrast.
   HairlinePalette palette({required bool isDark}) {
+    final exact = isDark ? hairlineDark : hairlineLight;
+    if (exact != null) return exact;
     final a = accents(isDark: isDark);
     final fgColor = fg(isDark: isDark);
     return deriveHairlinePalette(
@@ -94,11 +140,29 @@ class AppTheme {
   /// Get foreground/text color based on dark mode
   Color fg({required bool isDark}) => isDark ? fgDark : fgLight;
 
-  /// Get player colors list (fg as first player, then accent colors)
-  List<Color> playerColors({required bool isDark}) => [
-    fg(isDark: isDark),
-    ...accents(isDark: isDark).all,
-  ];
+  /// Get player colors list (fg as first player, then accent colors).
+  /// Hairline companions lift any orb that would fall under 3:1 on the canvas.
+  List<Color> playerColors({required bool isDark}) {
+    final canvas = bg(isDark: isDark);
+    Color visible(Color color) {
+      if (contrast(color, canvas) >= 3) return color;
+      final pole =
+          contrast(const Color(0xFFFFFFFF), canvas) >=
+              contrast(const Color(0xFF000000), canvas)
+          ? const Color(0xFFFFFFFF)
+          : const Color(0xFF000000);
+      var out = color;
+      for (var i = 1; i <= 50 && contrast(out, canvas) < 3; i++) {
+        out = Color.lerp(color, pole, i / 50)!;
+      }
+      return out;
+    }
+
+    return [
+      visible(fg(isDark: isDark)),
+      for (final color in accents(isDark: isDark).all) visible(color),
+    ];
+  }
 }
 
 /// All available themes. Every pack is free to select.
@@ -213,8 +277,29 @@ class AppThemes {
     accentRole: AccentRole.aqua,
   );
 
-  /// List of all available themes.
-  static const List<AppTheme> all = [defaultTheme, earthy, pastel, amoled];
+  /// Hairline built-ins, in the order `Palette.BUILT_IN` shows them.
+  static final AppTheme aurum = AppTheme.fromHairline(HairlinePalettes.aurum);
+  static final AppTheme ambra = AppTheme.fromHairline(HairlinePalettes.ambra);
+  static final AppTheme rosa = AppTheme.fromHairline(HairlinePalettes.rosa);
+  static final AppTheme celeste = AppTheme.fromHairline(
+    HairlinePalettes.celeste,
+  );
+  static final AppTheme salvia = AppTheme.fromHairline(HairlinePalettes.salvia);
+  static final AppTheme notte = AppTheme.fromHairline(HairlinePalettes.notte);
+
+  /// List of all available themes. Every pack is free.
+  static final List<AppTheme> all = [
+    defaultTheme,
+    earthy,
+    pastel,
+    amoled,
+    aurum,
+    ambra,
+    rosa,
+    celeste,
+    salvia,
+    notte,
+  ];
 
   static AppTheme byName(String? name) =>
       all.firstWhere((t) => t.name == name, orElse: () => defaultTheme);

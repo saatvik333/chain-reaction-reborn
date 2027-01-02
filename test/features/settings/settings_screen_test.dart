@@ -85,11 +85,16 @@ void main() {
     await tester.pump();
     final reset = find.widgetWithText(HairlinePill, 'Reset');
     await tester.ensureVisible(reset);
-    final labelBefore = tester.getRect(find.text('Reset settings'));
+    final resetText = tester.getRect(
+      find.ancestor(
+        of: find.text('Reset settings'),
+        matching: find.byType(HairlineRowText),
+      ),
+    );
     final resetBefore = tester.getRect(reset);
     final themeLabelBefore = tester.getRect(find.text('Theme'));
     expect(
-      resetBefore.top - labelBefore.bottom,
+      resetBefore.top - resetText.bottom,
       lessThanOrEqualTo(HairlineTokens.labelControlGap + 4),
     );
     expect(
@@ -150,23 +155,35 @@ void main() {
     tester,
   ) async {
     await pumpSettings(tester);
+    expect(find.textContaining('System, light'), findsOneWidget);
+    expect(find.text('Haptics and how orbs'), findsOneWidget);
+    expect(find.textContaining('Tap a name'), findsOneWidget);
     final appearance = tester.getRect(find.text('Appearance'));
     final tabs = tester.getRect(find.byType(HairlineTabs));
     final highlight = tester.getRect(find.text('Cell highlight'));
     final names = tester.getRect(find.text('Player names'));
     final player1 = tester.getRect(find.text('Player 1'));
     await tester.ensureVisible(find.text('Theme'));
+    expect(
+      find.textContaining('Colours for the board'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('Appearance, feel'), findsOneWidget);
     final reset = tester.getRect(find.text('Reset settings'));
     final theme = tester.getRect(find.text('Theme'));
     final swatch = tester.getRect(find.byType(HairlineSwatch).first);
 
     expect(
       tabs.top - appearance.bottom,
-      lessThanOrEqualTo(HairlineTokens.labelControlGap + HairlineTokens.gap),
+      lessThanOrEqualTo(
+        HairlineTokens.labelControlGap + HairlineTokens.touch,
+      ),
     );
     expect(
       player1.top - names.bottom,
-      lessThanOrEqualTo(HairlineTokens.labelControlGap + HairlineTokens.touch),
+      lessThanOrEqualTo(
+        HairlineTokens.labelControlGap + HairlineTokens.touch * 2,
+      ),
     );
     expect(
       names.top - highlight.bottom,

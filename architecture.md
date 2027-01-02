@@ -94,7 +94,7 @@ Startup sequence in `main()`:
 - `constants/`
   - `app_dimensions.dart` (spacing, font sizes, tap-target, orb outline tokens, `column` (the 560 dp page column), `headerHeight`, motion durations `controlMotionMs`/`pageMotionMs`/`themeMotionMs`, `gridSizes`, `flightDurationMs`, animation timing)
   - `breakpoints.dart` (`Breakpoint` enum xs < 600, sm < 840, md < 1200, lg < 1600, xl; `breakpointForWidth`, `supportsTwoPaneLayout`, `contentMaxWidth`)
-  - `constants.dart` (`AppConstants.siteUrl` and the Info links under `https://chainreactioncrr.sattvic.me`, with a `PRIVACY_POLICY_URL` define)
+  - `constants.dart` (`AppConstants.developerUrl` is `https://saatvik.me`; privacy and contact are under `https://crr.saatvik.me`, with a `PRIVACY_POLICY_URL` define; coffee stays `https://buymeacoffee.com/saatvik333`)
 - `theme/`
   - `app_theme.dart` (`AppTheme`, `AppThemes.all`, per-mode canvas/text and player colours, `palette(isDark:)` as a `HairlinePalette`). Interface colours come from Hairline; player colours stay game content.
   - `material_theme.dart` (`buildMaterialTheme`, `systemOverlayStyleFor`)
@@ -341,7 +341,7 @@ Important correctness note:
 
 ## 12. Free content and support
 
-Every theme is free. There is no shop, purchase, restore, or lock. Info shows one optional outbound support link for Saatvik (`https://chainreactioncrr.sattvic.me/coffee`). Developer, privacy, and contact use the same site. If a link cannot open, the URL is copied and the row says so. Theme names (`Earthy`, `Pastel`, `Amoled`) are data in `AppTheme` and are not localized.
+Every theme is free. There is no shop, purchase, restore, or lock. Info shows one optional outbound Buy Me a Coffee link for Saatvik (`https://buymeacoffee.com/saatvik333`). Developer opens `https://saatvik.me`. Privacy and contact use `https://crr.saatvik.me`. If a link cannot open, the URL is copied and the row says so. Theme names (`Default`, `Earthy`, `Pastel`, `Amoled`, `Aurum`, `Ambra`, `Rosa`, `Celeste`, `Salvia`, `Notte`) are data in `AppTheme` and are not localized. The last six are the Hairline built-ins.
 
 ## 13. Platform-Specific Behavior
 
