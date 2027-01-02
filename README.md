@@ -1,124 +1,116 @@
 <div align="center">
 
-<img alt="Chain Reaction Reborn Logo" src="assets/logo-dark.png" width="128" height="128">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/logo-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="assets/logo-light.png">
+  <img alt="Chain Reaction Reborn logo" src="assets/logo-dark.png" width="112" height="112">
+</picture>
 
-<br>
+<h1>Chain Reaction Reborn</h1>
 
-**A polished, modern reimplementation of the classic atomic strategy game.**
+<p><strong>The classic atomic chain-reaction strategy game — rebuilt with the flat Hairline UI for 2–8 local players and 5 AI tiers. Offline, open source, and free of ads or paywalls.</strong></p>
 
-[![Flutter](https://img.shields.io/badge/Flutter-3.50-02569B?logo=flutter&style=for-the-badge)](https://flutter.dev) [![Release](https://img.shields.io/github/v/release/saatvik333/chain-reaction-reborn?style=for-the-badge)](https://github.com/saatvik333/chain-reaction-reborn/releases) [![License](https://img.shields.io/badge/License-GPLv3-green?style=for-the-badge)](LICENSE) [![Sponsor](https://img.shields.io/badge/Sponsor-GitHub-ea4aaa?style=for-the-badge&logo=github)](https://github.com/sponsors/saatvik333)
+[![Latest Release](https://img.shields.io/github/v/release/saatvik333/chain-reaction-reborn?style=for-the-badge)](https://github.com/saatvik333/chain-reaction-reborn/releases)
+[![Flutter](https://img.shields.io/badge/Flutter-3.50-02569B?logo=flutter&style=for-the-badge)](https://flutter.dev)
+[![License](https://img.shields.io/badge/License-GPLv3-green?style=for-the-badge)](LICENSE)
+[![Sponsor](https://img.shields.io/badge/Sponsor-GitHub-ea4aaa?style=for-the-badge&logo=github)](https://github.com/sponsors/saatvik333)
+
+<p>
+  <a href="#download">Download</a> ·
+  <a href="#how-it-plays">How It Plays</a> ·
+  <a href="#whats-new-in-v20">What's New in v2.0</a> ·
+  <a href="#themes--customization">Themes &amp; Controls</a> ·
+  <a href="#development">Build from Source</a>
+</p>
 
 </div>
 
 ---
 
-## Overview
+![Chain Reaction Reborn v2.0 showing Home setup in dark mode, a 2-player light match, a 4-player dark match, and the borderless pause modal sheet](assets/images/showcase.png)
 
-**Chain Reaction Reborn** is a cross-platform strategy game built with Flutter.
+## How It Plays
 
-Place orbs, trigger chain reactions, capture enemy cells, and eliminate all opponents. Play locally with friends or against multi-tier AI.
+Place one orb per turn on an empty cell or a cell you already own. When a cell reaches its critical mass, every orb inside it explodes into its orthogonal neighbours, capturing them and triggering cascading waves.
 
-![Chain Reaction Reborn Showcase](assets/images/showcase.png)
+- **Critical mass:** Corners hold `2`, edges hold `3`, and interior cells hold `4`.
+- **True wave resolution:** Every overloaded cell in a wave bursts together; its orbs fly into adjacent cells and trigger the next wave.
+- **Win condition:** The match ends as soon as one player owns every orb on the board after the opening round.
+- **Local multiplayer:** `2–8` human players on one device, or solo play against the computer.
+- **Board sizes:** `5` grids from `6 × 4` (Extra Small) through `8 × 5` (Small), `10 × 6` (Medium), `12 × 7` (Large), to `14 × 8` (Extra Large).
 
-## Features
+### AI Tiers
 
-- **Classic Chain Reaction Rules**
-  - Corner critical mass: 2
-  - Edge critical mass: 3
-  - Center critical mass: 4
-  - Chain reactions resolve in true waves: every critical cell explodes at once, its orbs fly to the neighbours and capture them, and the next wave follows
-  - A game ends the moment one player owns every orb on the board (never during the opening round)
-- **Continue game**
-  - The game in progress is saved after every turn; leaving a game keeps the save
-  - Home offers **Continue game** only when a save exists. The save is deleted when the game ends or cannot be read
-- **Real pause**
-  - The in-game menu freezes the computer player and any running explosion until you resume
-  - **New game** from the menu asks for confirmation, because it discards the current game
-  - Undo takes back your last move (up to 50 steps)
-- **AI Difficulties**
-  - **Easy**: random legal moves
-  - **Medium**: takes immediate explosions, avoids cells next to an enemy cell about to explode, reinforces its own cells
-  - **Hard**: one-move look-ahead that scores material, territory, captures and vulnerability; plays a random move one time in four
-  - **Extreme**: two-ply minimax (its move plus your best reply) with alpha-beta cut-offs
-  - **God**: strongest tier, minimax with alpha-beta pruning and move ordering, searching 2 or 3 moves deep depending on how many moves the board offers
-  - The computer waits 0.3-0.7 s before moving; the same position always gives the same move
-- **Local Multiplayer**
-  - 2 to 8 players on one device, or one human against the computer
-  - Five board sizes, from extra small (6 × 4 cells) to extra large (14 × 8 cells)
-- **Revamped Hairline UI & Canvas-First Navigation (v2.0)**
-  - one centred Hairline column on every screen; settings and info are single ruled columns
-  - calm, flat Hairline design: hairlines instead of cards, one accent colour, WCAG-verified `controlBorder` and `dangerText` tokens, unified Lucide 300 (`1.5 dp` stroke) iconography, and native Android 14+ predictive back
-  - canvas-first 56 dp top bars (`Info` / `Settings` on Home; `Pause` / live turn & orb-count pill / `Undo` on Game) with a borderless flat pause modal sheet keeping the board visible
-- **Accessibility**
-  - screen-reader labels for every control, cell and turn change, with live regions instead of off-screen announcements
-  - 48 dp tap targets, text scaling up to 200% on scrolling pages (capped at 130% on fixed instrument surfaces), visible keyboard focus, and in-place Cancel/Reset confirmation
-  - orbs carry a contrasting outline and player colours stay visible against the theme background
-  - reduced motion: when the system asks to reduce animations, orb animation stops, chain reactions resolve without flight time and page transitions are instant
-- **Keyboard controls**
-  - game board: arrow keys move the selection, Enter or Space places an orb
-  - `Ctrl+Z` / `Cmd+Z` undoes; `P` or `Esc` opens the pause sheet
-  - elsewhere `Esc` goes back
-- **Customization**
-  - appearance: System (default, follows the OS live), Light or Dark
-  - orb spin, shake and pulse, cell highlight and haptic feedback (haptics only where the device has a vibrator) toggles
-  - editable player names (press a name in Settings to edit it in place), saved across restarts
-  - colour themes chosen with swatches in Settings; every theme is free
-- **Support**
-  - one optional Buy Me a Coffee link on the Info page
-- **Desktop Integration**
-  - menu bar, fullscreen toggle (`F11`), quit (`Ctrl+Q`), back (`Esc` or the mouse back button)
+The computer waits `0.3–0.7 s` before placing a move.
 
-## Platform Support
+| Tier | Behaviour |
+| --- | --- |
+| **Easy** | Picks a random legal move. |
+| **Medium** | Takes immediate explosions, avoids cells next to an exploding enemy cell, and reinforces its own cells. |
+| **Hard** | Scores material, territory, captures, and vulnerability with one-move look-ahead; plays randomly `25%` of the time. |
+| **Extreme** | Two-ply minimax (its move plus your best reply) with alpha-beta pruning. |
+| **God** | Minimax with alpha-beta pruning and move ordering, searching `2` or `3` plies deep based on legal moves remaining. |
 
-| Platform | Distribution | Notes |
+## What's New in v2.0
+
+- **Hairline flat UI (`packages/hairline`):** Single centred column across screens, `1 dp` rules instead of cards, one interface accent, and Rubik (`300`/`400`) typography.
+- **Canvas-first navigation:** Single `56 dp` top bars (`Info` / `Settings` on Home; `Pause` / live turn and orb-count pill / `Undo` on Game) remove bottom chrome to give the board more space.
+- **Borderless pause sheet:** Flat modal sheet over the dimmed board that freezes the AI and any active explosion until resumed, with quick access to **Settings**, inline confirmation for **New game**, and high-contrast red **Exit game**.
+- **Standard iconography & gestures:** Unified Lucide 300 (`1.5 dp` stroke) icons across top bars, headers, chevrons, and outbound links, paired with Android 14+ predictive back transitions and an aligned `24 dp` back arrow on Settings and Info.
+- **Saves & Undo:** Every turn auto-saves locally (empty `0`-move boards are skipped so Home never offers a phantom resume); **Undo** steps back up to `50` moves.
+
+## Themes & Customization
+
+![Settings screen in dark mode, Earthy light theme with 8 free colour swatches, and Winner match summary](assets/images/customization.png)
+
+- **Appearance:** `System` (follows the OS live, default), `Light`, or `Dark`.
+- **8 free built-in themes:** `Default`, `Earthy`, `Aurum`, `Ambra`, `Rosa`, `Celeste`, `Salvia`, and `Notte`. No locked packs or in-app purchases.
+- **Feel & player names:** Toggle orb spin, shake, pulse, cell highlight, and haptic feedback (shown only where supported); tap any player name in Settings to edit it inline and persist it across restarts.
+- **Accessibility:** Screen-reader labels with live regions for turn changes, `48 dp` tap targets, text scaling up to `200%` on scrolling screens (`130%` on fixed instrument surfaces), visible keyboard focus rings, contrasting orb outlines, and instant transitions / explosion resolution under system reduced motion.
+- **Keyboard & desktop controls:** Arrow keys move selection, `Enter`/`Space` places an orb, `Ctrl+Z` / `Cmd+Z` undoes, `P` or `Esc` opens the pause sheet (`Esc` navigates back elsewhere), `F11` toggles fullscreen, and `Ctrl+Q` quits.
+
+## Download
+
+Grab prebuilt binaries from the [GitHub Releases page](https://github.com/saatvik333/chain-reaction-reborn/releases).
+
+| Platform | Artifact | Notes |
 | --- | --- | --- |
-| Android | APKs on the [releases page](https://github.com/saatvik333/chain-reaction-reborn/releases) (`chain_reaction_android_arm.apk`, `_arm64.apk`, `_x64.apk`) | |
-| Linux | `chain_reaction_linux.tar.gz` | Built on Ubuntu 22.04: needs glibc 2.35 or newer. Debian/Ubuntu runtime packages: `libgtk-3-0`, `libsecret-1-0`, `libjsoncpp25`, `liblzma5`, plus a Secret Service provider such as `gnome-keyring`. The bundle includes a `.desktop` file under `share/applications`; edit its `Exec` and `Icon` lines if you move the bundle |
-| Windows | `chain_reaction_windows.zip` | The Visual C++ runtime DLLs (`msvcp140.dll`, `vcruntime140.dll`, `vcruntime140_1.dll`) are bundled; no redistributable install is needed |
-| macOS | `chain_reaction_macos.zip` | Unsigned and not notarized, so Gatekeeper blocks the first launch: right-click the app and choose **Open**, or run `xattr -dr com.apple.quarantine "Chain Reaction Reborn.app"` |
-| Web | `chain_reaction_web.zip` | Static files: serve the unzipped folder from a web server |
-| iOS | Build from source | No store setup and no CI build |
+| **Android** | `chain_reaction_android_arm.apk`, `_arm64.apk`, `_x64.apk` | Signed release APKs built per ABI. |
+| **Linux** | `chain_reaction_linux.tar.gz` | Built on Ubuntu 22.04 (`glibc >= 2.35`). Requires `libgtk-3-0`, `libsecret-1-0`, `libjsoncpp25`, `liblzma5`, and a Secret Service provider (e.g. `gnome-keyring`). Update `Exec`/`Icon` in the bundled `.desktop` file if moved. |
+| **Windows** | `chain_reaction_windows.zip` | Bundles Visual C++ runtime DLLs (`msvcp140.dll`, `vcruntime140.dll`, `vcruntime140_1.dll`). |
+| **macOS** | `chain_reaction_macos.zip` | Unsigned and not notarized: right-click and choose **Open**, or run `xattr -dr com.apple.quarantine "Chain Reaction Reborn.app"`. |
+| **Web** | `chain_reaction_web.zip` | Static bundle; serve the extracted directory from any web server. |
+| **iOS** | Build from source | No store listing or CI build. |
 
-All platforms use the identity `xyz.saatvik.chain_reaction_reborn` and the name "Chain Reaction Reborn".
+All platforms share the application ID `xyz.saatvik.chain_reaction_reborn`.
 
-## Tech Stack
+## Development
 
-- Flutter + Dart
-- Riverpod (`flutter_riverpod`, `riverpod_annotation`)
-- GoRouter
-- Freezed + JSON Serializable
-- SharedPreferences
-- Hairline (`packages/hairline`)
-- Package Info (`package_info_plus`)
-- Window Manager (`window_manager`)
+### Tech Stack
 
-## Architecture
+Flutter + Dart · Riverpod (`flutter_riverpod`, `riverpod_annotation`) · GoRouter · Freezed + JSON Serializable · SharedPreferences · Hairline (`packages/hairline`, with `lucide_icons_flutter`) · `package_info_plus` · `window_manager`
 
-The app uses a feature-first architecture with clear domain/data/presentation boundaries per feature.
+See [architecture.md](architecture.md) for the full design and state-flow reference.
 
-Read the full technical reference here: [architecture.md](architecture.md)
-
-## Project Structure
+### Project Structure
 
 ```text
 lib/
-├── core/            # Shared constants, theme, utilities
+├── core/            # Shared constants, themes, desktop/platform services
 ├── features/
-│   ├── game/        # Game engine, AI, gameplay providers/screens/widgets (game, pause page, winner)
-│   ├── home/        # Single-step home (mode, players or difficulty, grid size), info screen
+│   ├── game/        # Engine, wave solver, 5 AI tiers, providers, game/pause sheet/winner UI
+│   ├── home/        # Lobby setup screen, animated 3×3 mark, Info screen
 │   └── settings/    # Settings repository, providers, screen
-├── l10n/            # Localization resources (ARB + generated)
-├── routing/         # Route constants, route arguments and GoRouter setup
-└── main.dart        # App bootstrap and provider container wiring
+├── l10n/            # ARB localization sources and generated strings
+├── routing/         # Route constants, arguments, and GoRouter setup
+└── main.dart        # App bootstrap and theme/provider wiring
+packages/
+└── hairline/        # Flat Hairline component library, tokens, palettes, and Lucide 300 glyphs
 ```
 
-## Getting Started
+### Prerequisites & Setup
 
-### Prerequisites
-
-- Flutter SDK 3.50.4 (pinned in CI); Dart SDK ^3.14.0
-
-### Installation
+Requires **Flutter 3.50.4** (pinned in CI) and **Dart ^3.14.0**. On Linux, install `libgtk-3-dev libx11-dev libxi-dev` for desktop/native test dependencies.
 
 ```bash
 git clone https://github.com/saatvik333/chain-reaction-reborn.git
@@ -127,60 +119,47 @@ flutter pub get --enforce-lockfile
 dart run build_runner build --delete-conflicting-outputs
 ```
 
-`pubspec.lock` is committed, so `--enforce-lockfile` installs exactly the versions CI uses. Run `build_runner` after editing any `@riverpod`, `@freezed` or `@JsonSerializable` code; the generated files are committed. Localization is generated by `flutter pub get`.
+`pubspec.lock` is committed so `--enforce-lockfile` matches CI exactly. Re-run `build_runner` only after editing `@riverpod`, `@freezed`, or `@JsonSerializable` sources.
 
-### Run
+### Run & Test
 
 ```bash
-# Android / iOS / Desktop
+# Run locally (android, linux, macos, windows, web)
 flutter run
-
-# Example desktop target
 flutter run -d linux
-```
 
-### Test
-
-```bash
+# Lint and test
 flutter analyze --no-fatal-infos
+(cd packages/hairline && flutter test)
 flutter test
 ```
 
-## Release Build
+### Release Builds & Signing
 
 ```bash
-# Android APKs, one per ABI
 flutter build apk --release --split-per-abi
-
-# Linux
 flutter build linux --release
 ```
 
-### Android signing
-
-A release APK is signed with your keystore only when all four environment variables are set:
+A release APK is signed with your keystore when all four variables are set (locally, missing values fall back to the debug key; on CI with `CI` set, incomplete signing fails the build):
 
 | Variable | Meaning |
 | --- | --- |
-| `KEYSTORE_PATH` | Keystore file, relative to `android/app/` (or absolute) |
+| `KEYSTORE_PATH` | Keystore path relative to `android/app/` (or absolute) |
 | `KEYSTORE_PASSWORD` | Keystore password |
 | `KEY_ALIAS` | Signing key alias |
 | `KEY_PASSWORD` | Signing key password |
 
-If any is missing, a local release build is signed with the debug key (fine for trying it out; not installable over a real release). On CI (`CI` set) a Gradle release build with incomplete signing fails instead, so an unsigned release can never be published.
+To publish a release:
 
-### Release process
+1. Bump `version: x.y.z+build` in `pubspec.yaml` and merge to `main`.
+2. Push tag `vx.y.z` matching the `pubspec.yaml` version name.
+3. The `Build & Release` workflow verifies tests, builds signed Android APKs (`arm`, `arm64`, `x64` with debug symbols artifact), Linux, Windows, macOS, and Web bundles, and publishes one GitHub Release. It refuses mismatched tags or existing releases.
 
-1. Set `version: x.y.z+build` in `pubspec.yaml` and merge it.
-2. Push the tag `vx.y.z`. The tag must equal the pubspec version name; the workflow refuses a mismatch.
-3. The `Build & Release` workflow runs analyze and tests, builds Android (arm, arm64, x64; obfuscated, with debug symbols as the `chain_reaction_android_symbols` artifact), Linux, Windows, macOS and Web, and publishes one GitHub release.
+CI uses repository secrets `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, and `KEY_PASSWORD` (plus optional `CODECOV_TOKEN` for coverage upload).
 
-A tag is released once. The workflow refuses a tag whose release already exists, so never move a tag: bump the version and tag again. The Android jobs need the repository secrets `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS` and `KEY_PASSWORD`. `CODECOV_TOKEN` is optional: the `Android Build & Test` workflow (pushes and pull requests to `main` and `develop`) uses it to upload coverage.
+## Support & License
 
-## Notes
-
-- Every colour theme is free. The only optional support link is Buy Me a Coffee on Info.
-
-## License
+Every theme and feature is free. An optional [Buy Me a Coffee](https://buymeacoffee.com/saatvik333) link lives on the in-app **Info** screen.
 
 Licensed under **GNU GPL v3.0**. See [LICENSE](LICENSE).
