@@ -4,10 +4,13 @@ library;
 export 'app_dimensions.dart';
 
 class AppConstants {
-  static const String developerUrl = 'https://saatvik.xyz';
-  static const String buyMeACoffeeUrl = 'https://buymeacoffee.com/saatvik333';
+  /// Public site for this app. Info opens these pages; the game stays free.
+  static const String siteUrl = 'https://chainreactioncrr.sattvic.me';
+  static const String developerUrl = siteUrl;
+  static const String contactUrl = '$siteUrl/contact';
+  static const String buyMeACoffeeUrl = '$siteUrl/coffee';
   static const String privacyPolicyUrl = String.fromEnvironment(
     'PRIVACY_POLICY_URL',
-    defaultValue: 'https://saatvik.xyz/privacy',
+    defaultValue: '$siteUrl/privacy',
   );
 }

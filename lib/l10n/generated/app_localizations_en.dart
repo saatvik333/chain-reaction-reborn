@@ -81,6 +81,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get themeModeTitle => 'Appearance';
 
   @override
+  String get feelLabel => 'Feel';
+
+  @override
   String get themeModeSystem => 'System';
 
   @override

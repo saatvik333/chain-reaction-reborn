@@ -51,6 +51,7 @@ class InfoScreen extends ConsumerWidget {
                 children: [
                   Padding(
                     padding: const EdgeInsets.symmetric(
+                      horizontal: HairlineTokens.pad,
                       vertical: HairlineTokens.pad,
                     ),
                     child: Column(
@@ -66,14 +67,19 @@ class InfoScreen extends ConsumerWidget {
                       ],
                     ),
                   ),
-                  HairlineStatus(
-                    label: l10n.versionLabel,
-                    state: versionState,
-                    message: version,
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: HairlineTokens.pad,
+                    ),
+                    child: HairlineStatus(
+                      label: l10n.versionLabel,
+                      state: versionState,
+                      message: version,
+                    ),
                   ),
                   _LinkRow(
                     label: l10n.developerLabel,
-                    value: l10n.developerName,
+                    value: AppConstants.developerUrl,
                     uri: Uri.parse(AppConstants.developerUrl),
                     copyText: AppConstants.developerUrl,
                   ),
@@ -85,9 +91,9 @@ class InfoScreen extends ConsumerWidget {
                   ),
                   _LinkRow(
                     label: l10n.contactLabel,
-                    value: l10n.supportEmail,
-                    uri: Uri(scheme: 'mailto', path: l10n.supportEmail),
-                    copyText: l10n.supportEmail,
+                    value: AppConstants.contactUrl,
+                    uri: Uri.parse(AppConstants.contactUrl),
+                    copyText: AppConstants.contactUrl,
                   ),
                   _CoffeeRow(l10n: l10n),
                 ],
@@ -169,7 +175,10 @@ class _OutboundRow extends StatelessWidget {
       onTap: onTap,
       label: '$label, $value',
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: HairlineTokens.pad),
+        padding: const EdgeInsets.symmetric(
+          horizontal: HairlineTokens.pad,
+          vertical: HairlineTokens.pad,
+        ),
         child: Row(
           children: [
             Expanded(
@@ -192,10 +201,13 @@ class _OutboundRow extends StatelessWidget {
 class _OutboundArrow extends StatelessWidget {
   const _OutboundArrow();
 
+  /// Tight box around the drawn arrow, so the right inset matches the label.
+  static const double glyph = 18;
+
   @override
   Widget build(BuildContext context) {
     return CustomPaint(
-      size: const Size.square(HairlineTokens.controlH),
+      size: const Size.square(_OutboundArrow.glyph),
       painter: _OutboundArrowPainter(color: context.hairline.fg),
     );
   }
@@ -214,11 +226,12 @@ class _OutboundArrowPainter extends CustomPainter {
       ..strokeWidth = HairlineTokens.iconStroke
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
-    final start = Offset(size.width * 0.28, size.height * 0.72);
-    final end = Offset(size.width * 0.72, size.height * 0.28);
+    final inset = HairlineTokens.iconStroke;
+    final start = Offset(inset, size.height - inset);
+    final end = Offset(size.width - inset, inset);
     canvas.drawLine(start, end, stroke);
-    canvas.drawLine(end, Offset(end.dx - 7, end.dy), stroke);
-    canvas.drawLine(end, Offset(end.dx, end.dy + 7), stroke);
+    canvas.drawLine(end, Offset(end.dx - 6, end.dy), stroke);
+    canvas.drawLine(end, Offset(end.dx, end.dy + 6), stroke);
   }
 
   @override

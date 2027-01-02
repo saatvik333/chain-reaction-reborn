@@ -60,42 +60,44 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 ),
               ),
               const HairlineRule(),
-              HairlineList(
-                children: [
-                  if (HapticService.isSupported)
+              _labeled(
+                l10n.feelLabel,
+                HairlineList(
+                  children: [
+                    if (HapticService.isSupported)
+                      _toggle(
+                        l10n.hapticFeedback,
+                        l10n.hapticFeedbackSubtitle,
+                        theme.isHapticOn,
+                        (v) => notifier.setHapticOn(value: v),
+                      ),
                     _toggle(
-                      l10n.hapticFeedback,
-                      l10n.hapticFeedbackSubtitle,
-                      theme.isHapticOn,
-                      (v) => notifier.setHapticOn(value: v),
+                      l10n.orbSpin,
+                      l10n.orbSpinSubtitle,
+                      theme.isAtomRotationOn,
+                      (v) => notifier.setAtomRotationOn(value: v),
                     ),
-                  _toggle(
-                    l10n.orbSpin,
-                    l10n.orbSpinSubtitle,
-                    theme.isAtomRotationOn,
-                    (v) => notifier.setAtomRotationOn(value: v),
-                  ),
-                  _toggle(
-                    l10n.orbShake,
-                    l10n.orbShakeSubtitle,
-                    theme.isAtomVibrationOn,
-                    (v) => notifier.setAtomVibrationOn(value: v),
-                  ),
-                  _toggle(
-                    l10n.orbPulse,
-                    l10n.orbPulseSubtitle,
-                    theme.isAtomBreathingOn,
-                    (v) => notifier.setAtomBreathingOn(value: v),
-                  ),
-                  _toggle(
-                    l10n.cellHighlight,
-                    l10n.cellHighlightSubtitle,
-                    theme.isCellHighlightOn,
-                    (v) => notifier.setCellHighlightOn(value: v),
-                  ),
-                ],
+                    _toggle(
+                      l10n.orbShake,
+                      l10n.orbShakeSubtitle,
+                      theme.isAtomVibrationOn,
+                      (v) => notifier.setAtomVibrationOn(value: v),
+                    ),
+                    _toggle(
+                      l10n.orbPulse,
+                      l10n.orbPulseSubtitle,
+                      theme.isAtomBreathingOn,
+                      (v) => notifier.setAtomBreathingOn(value: v),
+                    ),
+                    _toggle(
+                      l10n.cellHighlight,
+                      l10n.cellHighlightSubtitle,
+                      theme.isCellHighlightOn,
+                      (v) => notifier.setCellHighlightOn(value: v),
+                    ),
+                  ],
+                ),
               ),
-              const SizedBox(height: HairlineTokens.pad),
               const HairlineRule(),
               _labeled(
                 l10n.playerNamesLabel,
@@ -110,7 +112,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   ],
                 ),
               ),
-              const SizedBox(height: HairlineTokens.pad),
               const HairlineRule(),
               HairlineState(
                 state: _askingReset
@@ -120,7 +121,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     : HairlineUiState.idle,
                 child: _resetBlock(l10n, notifier),
               ),
-              const SizedBox(height: HairlineTokens.pad),
               const HairlineRule(),
               Padding(
                 padding: const EdgeInsets.symmetric(
@@ -129,10 +129,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    HairlineRowText(
-                      label: l10n.themeSettingLabel,
-                      sub: theme.currentTheme.name,
-                    ),
+                    HairlineCaption(l10n.themeSettingLabel),
+                    const SizedBox(height: HairlineTokens.subGap),
+                    HairlineRowText(label: theme.currentTheme.name),
                     const SizedBox(height: HairlineTokens.swatchAbove),
                     Wrap(
                       spacing: HairlineTokens.swatchGapMin,
@@ -163,7 +162,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          HairlineRowText(label: label),
+          HairlineCaption(label),
           const SizedBox(height: HairlineTokens.labelControlGap),
           child,
         ],
@@ -184,7 +183,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       role: HairlineRole.toggle,
       toggled: value,
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: HairlineTokens.pad),
+        padding: const EdgeInsets.symmetric(
+          horizontal: HairlineTokens.pad,
+          vertical: HairlineTokens.pad,
+        ),
         child: Row(
           children: [
             Expanded(
@@ -204,11 +206,18 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          HairlineRowText(
-            label: l10n.resetSettings,
-            sub: !_askingReset && _resetDone ? l10n.settingsResetDone : null,
-            subAccent: _resetDone,
-          ),
+          HairlineCaption(l10n.resetSettings),
+          if (!_askingReset && _resetDone) ...[
+            const SizedBox(height: HairlineTokens.subGap),
+            Text(
+              l10n.settingsResetDone,
+              style: HairlineType.sub.copyWith(
+                fontSize: context.hairlineSp(HairlineTokens.sub),
+                color: context.hairline.accentText,
+                height: HairlineTokens.subLineHeight,
+              ),
+            ),
+          ],
           if (_askingReset) ...[
             const SizedBox(height: HairlineTokens.subGap),
             Text(
@@ -385,7 +394,10 @@ class _PlayerNameRowState extends ConsumerState<_PlayerNameRow> {
 
     final row = HairlineSlot(
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: HairlineTokens.gap),
+        padding: const EdgeInsets.symmetric(
+          horizontal: HairlineTokens.pad,
+          vertical: HairlineTokens.gap,
+        ),
         child: Row(
           children: [
             SizedBox.square(

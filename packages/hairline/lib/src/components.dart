@@ -413,6 +413,11 @@ class _HairlineStepperState extends State<HairlineStepper> {
       required double slotW,
     }) {
       final touchH = h < HairlineTokens.touch ? HairlineTokens.touch : h;
+      // The capsule end is a circle of diameter [h], centred h/2 in from the
+      // stepper edge. The 48 dp hit box is wider, so the wash and the chevron
+      // sit on that end circle rather than in the middle of the hit box.
+      final endInset = touchH - h;
+      final sideInset = (touchH - h) / 2;
       return SizedBox(
         width: slotW,
         height: touchH,
@@ -426,15 +431,27 @@ class _HairlineStepperState extends State<HairlineStepper> {
               shape: HairlineHitShape.circle,
               onTap: onTap,
               label: label,
-              // Keep the circle wash on the 40 dp capsule, not the 48 dp hit box.
-              visualPadding: EdgeInsets.all((touchH - h) / 2),
+              visualPadding: EdgeInsets.only(
+                left: dir < 0 ? 0 : endInset,
+                right: dir < 0 ? endInset : 0,
+                top: sideInset,
+                bottom: sideInset,
+              ),
               child: SizedBox.square(
                 dimension: touchH,
-                child: Center(
-                  child: HairlineChevron(
-                    dir: dir,
-                    size: HairlineTokens.stepperChevron,
-                    stroke: HairlineTokens.stepperChevronStroke,
+                child: Align(
+                  alignment: dir < 0
+                      ? Alignment.centerLeft
+                      : Alignment.centerRight,
+                  child: SizedBox.square(
+                    dimension: h,
+                    child: Center(
+                      child: HairlineChevron(
+                        dir: dir,
+                        size: HairlineTokens.stepperChevron,
+                        stroke: HairlineTokens.stepperChevronStroke,
+                      ),
+                    ),
                   ),
                 ),
               ),

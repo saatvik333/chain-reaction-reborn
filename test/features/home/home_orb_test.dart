@@ -30,23 +30,21 @@ void main() {
       }
     });
 
-    testWidgets('is flat: two rings and the orb, no shadow, blur or layer', (
-      tester,
-    ) async {
-      await pumpTestApp(tester, home: const HomeOrb());
+    testWidgets(
+      'is a still Hairline board: grid, clusters, no shadow, blur or layer',
+      (tester) async {
+        await pumpTestApp(tester, home: const HomeOrb());
 
-      final orb = tester.renderObject(_drawing());
-      expect(
-        orb,
-        paints
-          ..circle(style: PaintingStyle.stroke)
-          ..circle(style: PaintingStyle.stroke)
-          ..circle(style: PaintingStyle.fill),
-      );
-      expect(orb, paintsExactlyCountTimes(#drawCircle, 3));
-      expect(orb, paintsExactlyCountTimes(#drawShadow, 0));
-      expect(orb, paintsExactlyCountTimes(#saveLayer, 0));
-    });
+        final orb = tester.renderObject(_drawing());
+        // 4 lines each way, 12 orbs with an outline each. No cell washes,
+        // so the hairline grid stays the structure.
+        expect(orb, paintsExactlyCountTimes(#drawRect, 0));
+        expect(orb, paintsExactlyCountTimes(#drawLine, 8));
+        expect(orb, paintsExactlyCountTimes(#drawCircle, 24));
+        expect(orb, paintsExactlyCountTimes(#drawShadow, 0));
+        expect(orb, paintsExactlyCountTimes(#saveLayer, 0));
+      },
+    );
 
     testWidgets('is decorative: hidden from the semantics tree', (
       tester,

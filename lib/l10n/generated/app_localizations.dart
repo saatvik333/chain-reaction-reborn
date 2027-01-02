@@ -238,6 +238,12 @@ abstract class AppLocalizations {
   /// **'Appearance'**
   String get themeModeTitle;
 
+  /// No description provided for @feelLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Feel'**
+  String get feelLabel;
+
   /// No description provided for @themeModeSystem.
   ///
   /// In en, this message translates to:

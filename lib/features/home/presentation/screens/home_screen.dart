@@ -3,11 +3,10 @@ import 'dart:math' as math;
 import 'package:chain_reaction/features/home/presentation/widgets/home_bottom_bar.dart';
 import 'package:chain_reaction/features/home/presentation/widgets/home_controls.dart';
 import 'package:chain_reaction/features/home/presentation/widgets/home_orb.dart';
-import 'package:chain_reaction/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:hairline/hairline.dart';
 
-/// The lobby: the game mark and title, then match setup and Play.
+/// The lobby: the game mark, then match setup and Play.
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
@@ -73,22 +72,11 @@ class _HomeIdentity extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
     final side = math.min(maxWidth, maxHeight);
     final size = (side * 0.7).clamp(96.0, math.min(188.0, side)).toDouble();
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        SizedBox.square(
-          dimension: size,
-          child: HomeOrb(maxSize: size),
-        ),
-        const SizedBox(height: HairlineTokens.pad),
-        HairlineValue(
-          l10n.appName,
-          size: HairlineTokens.valueHud,
-        ),
-      ],
+    return SizedBox.square(
+      dimension: size,
+      child: HomeOrb(maxSize: size),
     );
   }
 }

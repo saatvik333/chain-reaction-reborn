@@ -182,6 +182,12 @@ void main() {
     });
   }
 
+  testWidgets('home shows the orb and no app title', (tester) async {
+    await pumpHome(tester);
+    expect(find.byType(HomeOrb), findsOneWidget);
+    expect(find.text('Chain Reaction Reborn'), findsNothing);
+  });
+
   testWidgets('the orb sits above the setup list and the bar', (tester) async {
     await pumpHome(tester);
     final orb = tester.getRect(find.byType(HomeOrb));

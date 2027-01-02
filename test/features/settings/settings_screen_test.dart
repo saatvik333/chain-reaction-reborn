@@ -172,6 +172,7 @@ void main() {
       names.top - highlight.bottom,
       greaterThan(player1.top - names.bottom),
     );
+    expect(find.text('Feel'), findsOneWidget);
     expect(theme.top - reset.bottom, greaterThan(HairlineTokens.pad));
     expect(
       swatch.top - theme.bottom,

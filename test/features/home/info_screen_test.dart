@@ -51,10 +51,50 @@ void main() {
     expect(find.text('1'), findsOneWidget);
     expect(find.text('9.8.7'), findsOneWidget);
     expect(find.text('Buy Me a Coffee'), findsOneWidget);
+    expect(find.text('https://chainreactioncrr.sattvic.me'), findsOneWidget);
+    expect(
+      find.text('https://chainreactioncrr.sattvic.me/privacy'),
+      findsOneWidget,
+    );
+    expect(
+      find.text('https://chainreactioncrr.sattvic.me/contact'),
+      findsOneWidget,
+    );
     expect(find.text('Open'), findsNothing);
     expect(find.byType(HairlinePill), findsNothing);
     expect(find.text('Shop'), findsNothing);
     expect(find.textContaining('tip'), findsNothing);
+  });
+
+  testWidgets('link rows keep the same inset on both sides', (tester) async {
+    await pumpInfo(tester);
+    await tester.ensureVisible(find.text('Developer'));
+    final row = tester.getRect(
+      find.ancestor(
+        of: find.text('Developer'),
+        matching: find.byType(HairlinePressable),
+      ),
+    );
+    final label = tester.getRect(find.text('Developer'));
+    final arrow = tester.getRect(
+      find
+          .descendant(
+            of: find.ancestor(
+              of: find.text('Developer'),
+              matching: find.byType(HairlinePressable),
+            ),
+            matching: find.byType(CustomPaint),
+          )
+          .last,
+    );
+    expect(label.left - row.left, closeTo(row.right - arrow.right, 1));
+    expect(label.left - row.left, closeTo(HairlineTokens.pad, 0.5));
+    expect(row.width, greaterThan(200));
+    expect(
+      tester.getRect(find.text('How to play')).left,
+      closeTo(label.left, 1),
+    );
+    expect(tester.getRect(find.text('Version')).left, closeTo(label.left, 1));
   });
 
   testWidgets('back returns to home', (tester) async {
@@ -87,7 +127,10 @@ void main() {
     await tester.ensureVisible(find.text('Buy Me a Coffee'));
     await tester.tap(find.text('Buy Me a Coffee'));
     await tester.pump();
-    expect(launched, contains('https://buymeacoffee.com/saatvik333'));
+    expect(
+      launched,
+      contains('https://chainreactioncrr.sattvic.me/coffee'),
+    );
   });
 
   testWidgets('320×640 at 200% text keeps every link reachable', (

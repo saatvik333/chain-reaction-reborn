@@ -241,10 +241,16 @@ void main() {
     final outside = Offset(chevron.center.dx, stepper.top + 1);
     final idleOutside = await _pixel(tester, key, outside);
     final idleChevron = await _pixel(tester, key, chevron.center);
+    final endCenter = Offset(
+      stepper.right - HairlineTokens.controlH / 2,
+      stepper.center.dy,
+    );
+    final idleEnd = await _pixel(tester, key, endCenter);
     final gesture = await tester.startGesture(chevron.center);
     await tester.pump();
     expect(await _pixel(tester, key, outside), idleOutside);
     expect(await _pixel(tester, key, chevron.center), isNot(idleChevron));
+    expect(await _pixel(tester, key, endCenter), isNot(idleEnd));
     await gesture.up();
     await tester.pump();
   });
