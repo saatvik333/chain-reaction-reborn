@@ -1,3 +1,4 @@
+import 'package:chain_reaction/features/game/presentation/providers/game_providers.dart';
 import 'package:chain_reaction/features/game/presentation/screens/game_screen.dart';
 import 'package:chain_reaction/features/game/presentation/screens/winner_screen.dart';
 import 'package:chain_reaction/features/home/presentation/screens/home_screen.dart';
@@ -26,18 +27,25 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.home,
         name: AppRouteNames.home,
-        pageBuilder: (context, state) =>
-            _page(context, state, const HomeScreen()),
+        pageBuilder: (context, state) => _page(context, state, const HomeScreen()),
         routes: [
           GoRoute(
             path: AppRoutes.game,
             name: AppRouteNames.game,
-            redirect: (context, state) =>
-                state.extra is GameRouteArgs ? null : AppRoutes.home,
+            redirect: (context, state) {
+              if (state.extra is GameRouteArgs) return null;
+              return ref.read(savedGameProvider) != null
+                  ? null
+                  : AppRoutes.home;
+            },
             pageBuilder: (context, state) => _page(
               context,
               state,
-              GameScreen(args: state.extra! as GameRouteArgs),
+              GameScreen(
+                args: state.extra is GameRouteArgs
+                    ? state.extra! as GameRouteArgs
+                    : const ResumeGameArgs(),
+              ),
             ),
           ),
           GoRoute(
@@ -73,27 +81,22 @@ final goRouterProvider = Provider<GoRouter>((ref) {
   return router;
 });
 
-/// A cross-fade between pages; no transition at all when the OS asks to
-/// reduce motion.
-CustomTransitionPage<void> _page(
-  BuildContext context,
-  GoRouterState state,
-  Widget child,
-) {
-  final duration = context.hairlineMotion(HairlineMotion.page);
-
-  return CustomTransitionPage(
+/// Platform-native page route: Android 14+ predictive back via
+/// `PageTransitionsTheme` in `hairlineTheme`, Cupertino on iOS/macOS, and a
+/// reduced-motion-aware fade on desktop/web. Uses [NoTransitionPage] when the
+/// OS disables animations so the previous route is unmounted immediately.
+Page<void> _page(BuildContext context, GoRouterState state, Widget child) {
+  if (MediaQuery.disableAnimationsOf(context)) {
+    return NoTransitionPage<void>(
+      key: state.pageKey,
+      name: state.name,
+      child: child,
+    );
+  }
+  return MaterialPage<void>(
     key: state.pageKey,
+    name: state.name,
     child: child,
-    transitionDuration: duration,
-    reverseTransitionDuration: duration,
-    transitionsBuilder: (context, animation, secondaryAnimation, child) {
-      if (duration == Duration.zero) return child;
-      return FadeTransition(
-        opacity: CurveTween(curve: Curves.easeOut).animate(animation),
-        child: child,
-      );
-    },
   );
 }
 
@@ -118,7 +121,7 @@ class RouteErrorScreen extends StatelessWidget {
                   sub: l10n.routeErrorMessage,
                 ),
                 const SizedBox(height: HairlineTokens.pad),
-                HairlinePill(
+                HairlineActionPill(
                   label: l10n.mainMenu,
                   filled: true,
                   onTap: () => context.goNamed(AppRouteNames.home),

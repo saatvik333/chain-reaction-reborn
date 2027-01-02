@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -30,7 +31,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get startGame => 'Start game';
 
   @override
-  String get gridSizeXSmall => 'Extra small';
+  String get gridSizeXSmall => 'X Small';
 
   @override
   String get gridSizeSmall => 'Small';
@@ -42,7 +43,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get gridSizeLarge => 'Large';
 
   @override
-  String get gridSizeXLarge => 'Extra large';
+  String get gridSizeXLarge => 'X Large';
 
   @override
   String get paused => 'Paused';
@@ -117,10 +118,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsResetDone => 'Settings reset';
 
   @override
-  String get resetSettingsAsk => 'Are you sure?';
-
-  @override
-  String get resetSettingsHold => 'Hold to confirm.';
+  String get resetSettingsHold => 'Hold';
 
   @override
   String get themeSettingLabel => 'Theme';

@@ -29,8 +29,10 @@ class CellWidget extends StatefulWidget {
     this.isAtomBreathingOn = true,
     this.isCellHighlightOn = true,
     this.isKeyboardSelected = false,
+    this.seatLabel,
   });
   final Cell cell;
+  final int? seatLabel;
 
   /// The owner's colour, or transparent for an empty cell.
   final Color cellColor;
@@ -116,6 +118,7 @@ class _CellWidgetState extends State<CellWidget> {
           animation: widget.animation,
           angleOffset: widget.angleOffset,
           cellSize: widget.atomSize,
+          seatLabel: widget.seatLabel,
         ),
       ),
     );
@@ -132,24 +135,34 @@ class _CellWidgetState extends State<CellWidget> {
           color: Colors.transparent,
           child: CellWidget._isTouchPlatform
               ? GestureDetector(
-                  onTap: widget.onTap,
-                  onTapDown: (_) => setState(() => _pressed = true),
-                  onTapUp: (_) => setState(() => _pressed = false),
-                  onTapCancel: () => setState(() => _pressed = false),
+                  onTap: widget.isEnabled ? widget.onTap : null,
+                  onTapDown: widget.isEnabled
+                      ? (_) => setState(() => _pressed = true)
+                      : null,
+                  onTapUp: widget.isEnabled
+                      ? (_) => setState(() => _pressed = false)
+                      : null,
+                  onTapCancel: widget.isEnabled
+                      ? () => setState(() => _pressed = false)
+                      : null,
                   behavior: HitTestBehavior.opaque,
                   child: content,
                 )
               // The grid is one focus stop; cells never take focus.
               : InkWell(
-                  onTap: widget.onTap,
+                  onTap: widget.isEnabled ? widget.onTap : null,
                   canRequestFocus: false,
                   splashFactory: NoSplash.splashFactory,
-                  hoverColor: widget.washColor.withValues(
-                    alpha: AppDimensions.cellHoverOpacity,
-                  ),
-                  highlightColor: widget.washColor.withValues(
-                    alpha: AppDimensions.pressOpacity,
-                  ),
+                  hoverColor: widget.isEnabled
+                      ? widget.washColor.withValues(
+                          alpha: AppDimensions.cellHoverOpacity,
+                        )
+                      : Colors.transparent,
+                  highlightColor: widget.isEnabled
+                      ? widget.washColor.withValues(
+                          alpha: AppDimensions.pressOpacity,
+                        )
+                      : Colors.transparent,
                   child: content,
                 ),
         ),

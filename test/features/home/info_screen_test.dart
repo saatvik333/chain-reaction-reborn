@@ -83,7 +83,7 @@ void main() {
               of: find.text('Developer'),
               matching: find.byType(HairlinePressable),
             ),
-            matching: find.byType(CustomPaint),
+            matching: find.byType(HairlineOutboundIcon),
           )
           .last,
     );

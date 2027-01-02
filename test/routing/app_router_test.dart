@@ -10,6 +10,7 @@ import 'package:chain_reaction/routing/route_args.dart';
 import 'package:chain_reaction/routing/routes.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:hairline/hairline.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 import 'test_app.dart';
@@ -158,6 +159,18 @@ void main() {
     expect(find.byType(RouteErrorScreen), findsOneWidget);
     expect(find.text('Page not found'), findsOneWidget);
     expect(find.textContaining('Exception'), findsNothing);
+    final errorPill = tester.getRect(
+      find.widgetWithText(HairlinePill, 'Main menu'),
+    );
+    expect(
+      errorPill.width,
+      closeTo(
+        hairlineColumnWidth(
+          tester.view.physicalSize.width / tester.view.devicePixelRatio,
+        ),
+        1,
+      ),
+    );
 
     final l10n = AppLocalizations.of(
       tester.element(find.byType(RouteErrorScreen)),

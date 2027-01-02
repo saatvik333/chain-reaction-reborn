@@ -5,6 +5,9 @@ import 'package:hairline/hairline.dart';
 
 /// What the player chose on the [PauseMenu].
 enum PauseMenuAction {
+  /// Open Settings above the paused game.
+  settings,
+
   /// Discard the current game and start over (already confirmed).
   newGame,
 
@@ -12,58 +15,15 @@ enum PauseMenuAction {
   exit,
 }
 
-/// Cross-fades a canvas page; no dialog chrome.
-class HairlinePageRoute<T> extends PageRoute<T> {
-  HairlinePageRoute({required this.builder, required this.duration});
-
-  final WidgetBuilder builder;
-  final Duration duration;
-
-  @override
-  Color? get barrierColor => null;
-
-  @override
-  String? get barrierLabel => null;
-
-  @override
-  bool get opaque => false;
-
-  @override
-  bool get maintainState => true;
-
-  @override
-  Duration get transitionDuration => duration;
-
-  @override
-  Widget buildPage(
-    BuildContext context,
-    Animation<double> animation,
-    Animation<double> secondaryAnimation,
-  ) => builder(context);
-
-  @override
-  Widget buildTransitions(
-    BuildContext context,
-    Animation<double> animation,
-    Animation<double> secondaryAnimation,
-    Widget child,
-  ) {
-    if (MediaQuery.disableAnimationsOf(context)) return child;
-    return FadeTransition(opacity: animation, child: child);
-  }
-}
-
-/// The pause menu: a Hairline page over the game. Resume, New game and Exit.
-/// New game asks in place so the layout does not jump.
+/// Flat contextual pause sheet over the live board (`showHairlineSheet`).
+/// Resume, Settings, New game (inline confirmation), and Exit.
 class PauseMenu extends StatefulWidget {
   const PauseMenu({super.key});
 
   static Future<PauseMenuAction?> open(BuildContext context) =>
-      Navigator.of(context).push(
-        HairlinePageRoute<PauseMenuAction>(
-          builder: (_) => const PauseMenu(),
-          duration: context.hairlineMotion(HairlineMotion.overlay),
-        ),
+      showHairlineSheet<PauseMenuAction>(
+        context: context,
+        builder: (_) => const PauseMenu(),
       );
 
   @override
@@ -92,9 +52,21 @@ class _PauseMenuState extends State<PauseMenu> {
 
   void _close([PauseMenuAction? action]) => Navigator.of(context).pop(action);
 
+  void _handleEscape() {
+    if (_asking) {
+      _setAsking(asking: false);
+    } else {
+      _close();
+    }
+  }
+
   void _setAsking({required bool asking}) {
     setState(() => _asking = asking);
-    _newGame.requestFocus();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        (_asking ? _newGame : _resume).requestFocus();
+      }
+    });
   }
 
   @override
@@ -105,78 +77,74 @@ class _PauseMenuState extends State<PauseMenu> {
       required String label,
       required VoidCallback onTap,
       bool filled = false,
+      bool destructive = false,
       FocusNode? focusNode,
     }) {
-      return LayoutBuilder(
-        builder: (context, constraints) {
-          final pill = HairlinePill(
-            label: label,
-            filled: filled,
-            maxWidth: constraints.maxWidth,
-            onTap: onTap,
-          );
-          if (focusNode == null) return pill;
-          return Focus(focusNode: focusNode, child: pill);
-        },
+      return HairlineActionPill(
+        label: label,
+        filled: filled,
+        destructive: destructive,
+        focusNode: focusNode,
+        onTap: onTap,
       );
     }
 
-    return CallbackShortcuts(
-      bindings: {const SingleActivator(LogicalKeyboardKey.escape): _close},
-      child: HairlineSurface(
-        scrolls: true,
-        child: HairlineCenteredScroll(
-          child: HairlineColumn(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                HairlineValue(
-                  l10n.paused,
-                  size: HairlineTokens.valuePage,
-                ),
-                const SizedBox(
-                  height: HairlineTokens.pad + HairlineTokens.gap,
-                ),
-                HairlineSlot(
-                  state: _asking
-                      ? HairlineUiState.active
-                      : HairlineUiState.idle,
-                  child: _asking
-                      ? Text(
-                          l10n.newGameQuestion,
-                          textAlign: TextAlign.center,
-                          style: HairlineType.sub.copyWith(
-                            fontSize: context.hairlineSp(
-                              HairlineTokens.sub,
-                            ),
-                            color: context.hairline.accentText,
-                          ),
-                        )
-                      : action(
-                          label: l10n.resume,
-                          filled: true,
-                          focusNode: _resume,
-                          onTap: _close,
-                        ),
-                ),
-                const SizedBox(height: HairlineTokens.pad),
-                action(
-                  label: _asking ? l10n.keepPlaying : l10n.newGame,
-                  focusNode: _newGame,
-                  onTap: () => _setAsking(asking: !_asking),
-                ),
-                const SizedBox(height: HairlineTokens.pad),
-                action(
-                  label: _asking ? l10n.startOver : l10n.exitGame,
-                  filled: _asking,
-                  onTap: () => _close(
-                    _asking ? PauseMenuAction.newGame : PauseMenuAction.exit,
-                  ),
-                ),
-              ],
+    return PopScope(
+      canPop: !_asking,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && _asking) _setAsking(asking: false);
+      },
+      child: CallbackShortcuts(
+        bindings: {
+          const SingleActivator(LogicalKeyboardKey.escape): _handleEscape,
+        },
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            HairlineValue(l10n.paused, size: HairlineTokens.valueHud),
+            const SizedBox(height: HairlineTokens.pad),
+            HairlineSlot(
+              state: _asking ? HairlineUiState.active : HairlineUiState.idle,
+              child: _asking
+                  ? Text(
+                      l10n.newGameQuestion,
+                      textAlign: TextAlign.center,
+                      style: HairlineType.sub.copyWith(
+                        fontSize: context.hairlineSp(HairlineTokens.sub),
+                        color: context.hairline.accentText,
+                      ),
+                    )
+                  : action(
+                      label: l10n.resume,
+                      filled: true,
+                      focusNode: _resume,
+                      onTap: _close,
+                    ),
             ),
-          ),
+            if (!_asking) ...[
+              const SizedBox(height: HairlineTokens.pad),
+              action(
+                label: l10n.settingsTitle,
+                onTap: () => _close(PauseMenuAction.settings),
+              ),
+            ],
+            const SizedBox(height: HairlineTokens.pad),
+            action(
+              label: _asking ? l10n.cancel : l10n.newGame,
+              focusNode: _newGame,
+              onTap: () => _setAsking(asking: !_asking),
+            ),
+            const SizedBox(height: HairlineTokens.pad),
+            action(
+              label: _asking ? l10n.startOver : l10n.exitGame,
+              filled: _asking,
+              destructive: !_asking,
+              onTap: () => _close(
+                _asking ? PauseMenuAction.newGame : PauseMenuAction.exit,
+              ),
+            ),
+          ],
         ),
       ),
     );

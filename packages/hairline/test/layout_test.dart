@@ -13,9 +13,7 @@ Future<ui.Color> _pixel(
   final boundary =
       key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
   final image = await tester.runAsync(boundary.toImage);
-  final data = await tester.runAsync(
-    () => image!.toByteData(),
-  );
+  final data = await tester.runAsync(() => image!.toByteData());
   final local = boundary.globalToLocal(global);
   final width = image!.width;
   final height = image.height;
@@ -48,9 +46,7 @@ Widget _host(Widget child, {double width = 400, bool scrolls = false}) {
 
 void main() {
   testWidgets('a surface gives text a Material ancestor', (tester) async {
-    await tester.pumpWidget(
-      _host(const HairlineStepper(value: '2')),
-    );
+    await tester.pumpWidget(_host(const HairlineStepper(value: '2')));
     expect(
       find.ancestor(of: find.text('2'), matching: find.byType(Material)),
       findsWidgets,
@@ -77,9 +73,7 @@ void main() {
 
   testWidgets(
     'scrolling type follows 200% once, instrument type stops at 1.3x',
-    (
-      tester,
-    ) async {
+    (tester) async {
       Future<double> labelHeight({required bool scrolls}) async {
         tester.platformDispatcher.textScaleFactorTestValue = 2;
         await tester.pumpWidget(
@@ -180,11 +174,63 @@ void main() {
     );
     final row = tester.getRect(find.byType(HairlinePressable));
     final sample = Offset(row.right - 12, row.center.dy);
+    final edge = Offset(row.right - 1, row.center.dy);
     final idle = await _pixel(tester, key, sample);
+    final idleEdge = await _pixel(tester, key, edge);
     final gesture = await tester.startGesture(sample);
     await tester.pump();
     final pressed = await _pixel(tester, key, sample);
+    final pressedEdge = await _pixel(tester, key, edge);
     expect(pressed, isNot(idle));
+    expect(pressedEdge, idleEdge);
+    await gesture.up();
+  });
+
+  testWidgets('a pill wash stays inside the control with a gap', (
+    tester,
+  ) async {
+    final key = GlobalKey();
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: key,
+        child: _host(
+          HairlinePill(label: 'Start game', filled: true, onTap: () {}),
+        ),
+      ),
+    );
+    final pill = tester.getRect(find.byType(HairlinePressable));
+    final control = tester.getRect(
+      find.descendant(
+        of: find.byType(HairlinePill),
+        matching: find.byType(Container),
+      ),
+    );
+    final label = tester.getRect(find.text('Start game'));
+    // Sample the fill between the inset wash and the label, not the label.
+    final inside = Offset(
+      (control.left + HairlineTokens.pressInset + label.left) / 2,
+      control.center.dy,
+    );
+    // The control edge sits in the visible gap outside the wash.
+    final edge = Offset(control.left + 1, control.center.dy);
+    final idleInside = await _pixel(tester, key, inside);
+    final idleEdge = await _pixel(tester, key, edge);
+    final gesture = await tester.startGesture(control.center);
+    await tester.pump();
+    final pressedInside = await _pixel(tester, key, inside);
+    expect(pressedInside, isNot(idleInside));
+    // Celeste's onAccentText is the dark pole: white misses 4.5:1 on this
+    // accent. The wash moves the fill toward that pole and leaves the edge.
+    final pole = HairlinePalettes.celeste.onAccentText.computeLuminance();
+    final idleLum = idleInside.computeLuminance();
+    final pressedLum = pressedInside.computeLuminance();
+    if (pole > idleLum) {
+      expect(pressedLum, greaterThan(idleLum));
+    } else {
+      expect(pressedLum, lessThan(idleLum));
+    }
+    expect(await _pixel(tester, key, edge), idleEdge);
+    expect(pill.width, greaterThan(0));
     await gesture.up();
   });
 
@@ -289,5 +335,136 @@ void main() {
     expect(await _pixel(tester, key, endCenter), isNot(idleEnd));
     await gesture.up();
     await tester.pump();
+  });
+
+  testWidgets('pill toggle wash is tighter than the arrow wash', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _host(
+        Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            HairlineTabs(
+              options: const ['System', 'Light', 'Dark'],
+              selected: 0,
+              onSelected: (_) {},
+            ),
+            HairlineStepper(value: '2', onDecrease: () {}, onIncrease: () {}),
+          ],
+        ),
+      ),
+    );
+    final toggle = tester.widget<HairlinePressable>(
+      find
+          .descendant(
+            of: find.byType(HairlineTabs),
+            matching: find.byType(HairlinePressable),
+          )
+          .first,
+    );
+    final arrow = tester.widget<HairlinePressable>(
+      find
+          .descendant(
+            of: find.byType(HairlineStepper),
+            matching: find.byType(HairlinePressable),
+          )
+          .first,
+    );
+    expect(toggle.washInset, HairlineTokens.segmentPressInset);
+    expect(toggle.washInset, lessThan(HairlineTokens.pressInset));
+    expect(arrow.washInset, HairlineTokens.pressInset);
+    expect(arrow.shape, HairlineHitShape.circle);
+  });
+
+  testWidgets('a column on a wide surface is 480 dp of content', (
+    tester,
+  ) async {
+    tester.view
+      ..physicalSize = const Size(800, 600)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      _host(
+        const HairlineColumn(
+          child: HairlineActionPill(label: 'Start game', onTap: null),
+        ),
+        width: 800,
+      ),
+    );
+    expect(
+      tester.getSize(find.byType(HairlinePill)).width,
+      closeTo(HairlineTokens.column, 1),
+    );
+  });
+
+  test('every built-in palette meets WCAG contrast guarantees', () {
+    for (final p in HairlinePalettes.builtIn) {
+      expect(
+        contrast(p.controlBorder, p.bg),
+        greaterThanOrEqualTo(3.0),
+        reason: p.name,
+      );
+      expect(
+        contrast(p.dangerText, p.bg),
+        greaterThanOrEqualTo(4.5),
+        reason: '${p.name} dangerText',
+      );
+      final hc = p.contrasted();
+      expect(
+        contrast(hc.controlBorder, hc.bg),
+        greaterThanOrEqualTo(4.5),
+        reason: '${p.name} high contrast',
+      );
+      expect(
+        contrast(hc.dangerText, hc.bg),
+        greaterThanOrEqualTo(7.0),
+        reason: '${p.name} high contrast dangerText',
+      );
+    }
+  });
+
+  testWidgets('HairlineTopBar and showHairlineSheet render cleanly', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: HairlineScope(
+          palette: HairlinePalettes.celeste,
+          child: HairlineInstrumentPage(
+            topBar: HairlineTopBar(
+              leading: HairlineTopBarButton(
+                icon: const HairlineInfoIcon(),
+                label: 'Info',
+                onTap: () {},
+              ),
+              title: 'Demo',
+              trailing: HairlineTopBarButton(
+                icon: const HairlineSettingsIcon(),
+                label: 'Settings',
+                onTap: () {},
+              ),
+            ),
+            instrument: Builder(
+              builder: (context) => Center(
+                child: HairlineActionPill(
+                  label: 'Open sheet',
+                  onTap: () => showHairlineSheet<void>(
+                    context: context,
+                    builder: (_) => const Text('Sheet body'),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(find.byType(HairlineTopBar), findsOneWidget);
+    expect(find.text('Demo'), findsOneWidget);
+    await tester.tap(find.text('Open sheet'));
+    await tester.pumpAndSettle();
+    expect(find.text('Sheet body'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }

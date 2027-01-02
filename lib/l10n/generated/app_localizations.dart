@@ -77,8 +77,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -86,9 +85,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -139,7 +136,7 @@ abstract class AppLocalizations {
   /// No description provided for @gridSizeXSmall.
   ///
   /// In en, this message translates to:
-  /// **'Extra small'**
+  /// **'X Small'**
   String get gridSizeXSmall;
 
   /// No description provided for @gridSizeSmall.
@@ -163,7 +160,7 @@ abstract class AppLocalizations {
   /// No description provided for @gridSizeXLarge.
   ///
   /// In en, this message translates to:
-  /// **'Extra large'**
+  /// **'X Large'**
   String get gridSizeXLarge;
 
   /// No description provided for @paused.
@@ -310,16 +307,10 @@ abstract class AppLocalizations {
   /// **'Settings reset'**
   String get settingsResetDone;
 
-  /// No description provided for @resetSettingsAsk.
-  ///
-  /// In en, this message translates to:
-  /// **'Are you sure?'**
-  String get resetSettingsAsk;
-
   /// No description provided for @resetSettingsHold.
   ///
   /// In en, this message translates to:
-  /// **'Hold to confirm.'**
+  /// **'Hold'**
   String get resetSettingsHold;
 
   /// No description provided for @themeSettingLabel.

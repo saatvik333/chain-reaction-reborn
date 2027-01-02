@@ -23,12 +23,7 @@ void main() {
     Size size = const Size(400, 900),
   }) async {
     final router = GoRouter(
-      routes: [
-        GoRoute(
-          path: '/',
-          builder: (_, _) => const SettingsScreen(),
-        ),
-      ],
+      routes: [GoRoute(path: '/', builder: (_, _) => const SettingsScreen())],
     );
     addTearDown(router.dispose);
     await pumpTestApp(
@@ -36,9 +31,7 @@ void main() {
       router: router,
       textScale: textScale,
       size: size,
-      overrides: [
-        settingsRepositoryProvider.overrideWithValue(repository),
-      ],
+      overrides: [settingsRepositoryProvider.overrideWithValue(repository)],
     );
     await tester.pump();
     return ProviderScope.containerOf(
@@ -79,7 +72,7 @@ void main() {
     expect(container.read(playerNamesProvider).names[2], 'Ada');
   });
 
-  testWidgets('reset asks on the button and holds for five seconds', (
+  testWidgets('reset asks in place with accessible Cancel and Reset pills', (
     tester,
   ) async {
     final container = await pumpSettings(tester);
@@ -87,47 +80,26 @@ void main() {
     await tester.pump();
     final reset = find.widgetWithText(HairlinePill, 'Reset');
     await tester.ensureVisible(reset);
-    final resetText = tester.getRect(
-      find.ancestor(
-        of: find.text('Reset settings'),
-        matching: find.byType(HairlineRowText),
-      ),
-    );
-    final resetBefore = tester.getRect(reset);
-    expect(
-      resetBefore.top - resetText.bottom,
-      lessThanOrEqualTo(HairlineTokens.labelControlGap + 4),
-    );
     await tester.tap(reset);
     await tester.pump();
     expect(find.byType(Dialog), findsNothing);
-    expect(find.text('Are you sure?'), findsOneWidget);
-    expect(find.text('Hold to confirm.'), findsOneWidget);
+    expect(find.widgetWithText(HairlinePill, 'Cancel'), findsOneWidget);
+    expect(find.widgetWithText(HairlinePill, 'Reset'), findsOneWidget);
     expect(
-      find.text(
-        'Reset appearance, haptic feedback, orb animations, cell highlight '
-        'and player names? Your color theme is kept.',
-      ),
-      findsNothing,
+      tester.widget<HairlinePill>(find.widgetWithText(HairlinePill, 'Reset')).filled,
+      isTrue,
     );
-    expect(find.widgetWithText(HairlinePill, 'Keep'), findsNothing);
-    expect(find.widgetWithText(HairlinePill, 'Reset'), findsNothing);
-    expect(container.read(themeProvider).isHapticOn, isTrue);
+    expect(find.text('Settings reset'), findsNothing);
 
-    await tester.tap(find.text('Are you sure?'));
+    await tester.tap(find.widgetWithText(HairlinePill, 'Cancel'));
     await tester.pump();
-    expect(find.text('Are you sure?'), findsOneWidget);
+    expect(find.widgetWithText(HairlinePill, 'Cancel'), findsNothing);
+    expect(find.text('Settings reset'), findsNothing);
     expect(container.read(themeProvider).currentTheme, AppThemes.earthy);
-    expect(find.text('Settings reset'), findsNothing);
 
-    final hold = await tester.startGesture(
-      tester.getCenter(find.text('Are you sure?')),
-    );
+    await tester.tap(find.widgetWithText(HairlinePill, 'Reset'));
     await tester.pump();
-    await tester.pump(const Duration(seconds: 4));
-    expect(find.text('Settings reset'), findsNothing);
-    await tester.pump(const Duration(seconds: 1));
-    await hold.up();
+    await tester.tap(find.widgetWithText(HairlinePill, 'Reset'));
     await tester.pumpAndSettle();
     expect(container.read(themeProvider).currentTheme, AppThemes.earthy);
     expect(find.text('Settings reset'), findsOneWidget);
@@ -187,15 +159,27 @@ void main() {
     expect(find.text('Haptics and how orbs'), findsOneWidget);
     expect(find.textContaining('Tap a name'), findsOneWidget);
     final appearance = tester.getRect(find.text('Appearance'));
+    final subtitle = tester.getRect(find.textContaining('System, light'));
     final tabs = tester.getRect(find.byType(HairlineTabs));
+    final rule = tester.getRect(find.byType(HairlineRule).first);
+    expect(tabs.left, closeTo(rule.left, 1));
+    expect(tabs.right, closeTo(rule.right, 1));
+    expect(tabs.width, closeTo(rule.width, 1));
+    expect(tabs.left, lessThan(appearance.left));
+    expect(tabs.left, lessThan(subtitle.left));
+    await tester.ensureVisible(find.widgetWithText(HairlinePill, 'Reset'));
+    final resetPill = tester.getRect(
+      find.widgetWithText(HairlinePill, 'Reset'),
+    );
+    expect(resetPill.width, closeTo(rule.width, 1));
+    expect(resetPill.height, closeTo(tabs.height, 1));
+    expect(resetPill.left, closeTo(rule.left, 1));
+    expect(tabs.width, closeTo(resetPill.width, 1));
     final highlight = tester.getRect(find.text('Cell highlight'));
     final names = tester.getRect(find.text('Player names'));
     final player1 = tester.getRect(find.text('Player 1'));
     await tester.ensureVisible(find.text('Theme'));
-    expect(
-      find.textContaining('Colours for the board'),
-      findsOneWidget,
-    );
+    expect(find.textContaining('Colours for the board'), findsOneWidget);
     expect(find.textContaining('Appearance, feel'), findsOneWidget);
     final reset = tester.getRect(find.text('Reset settings'));
     final theme = tester.getRect(find.text('Theme'));
@@ -203,9 +187,7 @@ void main() {
 
     expect(
       tabs.top - appearance.bottom,
-      lessThanOrEqualTo(
-        HairlineTokens.labelControlGap + HairlineTokens.touch,
-      ),
+      lessThanOrEqualTo(HairlineTokens.labelControlGap + HairlineTokens.touch),
     );
     expect(
       player1.top - names.bottom,
@@ -251,9 +233,8 @@ void main() {
     await tester.ensureVisible(reset);
     await tester.tap(reset);
     await tester.pump();
-    expect(find.text('Are you sure?'), findsOneWidget);
-    expect(find.text('Hold to confirm.'), findsOneWidget);
-    expect(find.widgetWithText(HairlinePill, 'Keep'), findsNothing);
+    expect(find.widgetWithText(HairlinePill, 'Cancel'), findsOneWidget);
+    expect(find.widgetWithText(HairlinePill, 'Reset'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

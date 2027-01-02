@@ -37,13 +37,14 @@ class HairlineBottomBar extends StatelessWidget {
     required VoidCallback onSettings,
     List<HairlineBottomBarItem> rest = const [],
     HairlineUiState settingsState = HairlineUiState.idle,
+    String settingsLabel = 'Settings',
     Key? key,
   }) {
     return HairlineBottomBar(
       key: key,
       items: [
         HairlineBottomBarItem(
-          label: 'Settings',
+          label: settingsLabel,
           icon: const HairlineSettingsIcon(),
           onTap: onSettings,
           state: settingsState,
@@ -97,6 +98,10 @@ class _BottomBarButton extends StatelessWidget {
           shape: HairlineHitShape.circle,
           onTap: enabled ? item.onTap : null,
           label: item.label,
+          wash: on && paint.enabled ? p.onAccentText : null,
+          visualPadding: const EdgeInsets.all(
+            (HairlineTokens.touch - HairlineTokens.iconDisc * 2) / 2,
+          ),
           child: HairlineIconDisc(
             on: on && paint.enabled,
             child: IconTheme(

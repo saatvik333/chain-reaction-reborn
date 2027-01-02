@@ -1,36 +1,42 @@
+import 'package:chain_reaction/core/services/desktop_window.dart';
 import 'package:chain_reaction/features/home/presentation/screens/home_screen.dart';
 import 'package:chain_reaction/features/settings/presentation/screens/settings_screen.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart' show TextField;
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'test_app.dart';
 
-const _windowChannel = MethodChannel('window_manager');
+class _FakeDesktopWindow implements DesktopWindow {
+  final calls = <String>[];
+  bool fullScreen = false;
+
+  @override
+  Future<void> close() async => calls.add('close');
+
+  @override
+  Future<bool> isFullScreen() async {
+    calls.add('isFullScreen');
+    return fullScreen;
+  }
+
+  @override
+  Future<void> setFullScreen(bool value) async {
+    calls.add('setFullScreen');
+    fullScreen = value;
+  }
+}
 
 void main() {
-  late List<String> windowCalls;
+  late _FakeDesktopWindow window;
 
-  setUp(() => windowCalls = []);
+  setUp(() => window = _FakeDesktopWindow());
 
-  /// Records every call the app makes to the desktop window plugin, which only
-  /// exists on Windows, Linux and macOS.
-  void recordWindowCalls(WidgetTester tester) {
-    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-      _windowChannel,
-      (call) async {
-        windowCalls.add(call.method);
-        return call.method == 'isFullScreen' ? false : null;
-      },
-    );
-    addTearDown(
-      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-        _windowChannel,
-        null,
-      ),
-    );
-  }
+  List<Override> windowOverride() => [
+    desktopWindowProvider.overrideWithValue(window),
+  ];
 
   Future<void> openSettings(WidgetTester tester) async {
     await tester.tap(find.bySemanticsLabel('Settings'));
@@ -50,7 +56,7 @@ void main() {
 
   group('on a phone', () {
     testWidgets('Esc goes back from a sub-page', (tester) async {
-      await pumpMainApp(tester);
+      await pumpMainApp(tester, overrides: windowOverride());
       await openSettings(tester);
 
       await tester.sendKeyEvent(LogicalKeyboardKey.escape);
@@ -62,7 +68,7 @@ void main() {
     testWidgets('Esc while naming a player cancels the name, not the page', (
       tester,
     ) async {
-      await pumpMainApp(tester);
+      await pumpMainApp(tester, overrides: windowOverride());
       await openSettings(tester);
       await tester.ensureVisible(find.text('Player 1'));
       await tester.pump();
@@ -80,8 +86,7 @@ void main() {
     testWidgets('window shortcuts never reach the window plugin', (
       tester,
     ) async {
-      recordWindowCalls(tester);
-      await pumpMainApp(tester);
+      await pumpMainApp(tester, overrides: windowOverride());
 
       await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
       await tester.sendKeyEvent(LogicalKeyboardKey.keyQ);
@@ -89,11 +94,11 @@ void main() {
       await tester.sendKeyEvent(LogicalKeyboardKey.f11);
       await tester.pump();
 
-      expect(windowCalls, isEmpty);
+      expect(window.calls, isEmpty);
     });
 
     testWidgets('the mouse back button is left to the system', (tester) async {
-      await pumpMainApp(tester);
+      await pumpMainApp(tester, overrides: windowOverride());
       await openSettings(tester);
 
       await pressBackOnMouse(tester);
@@ -106,30 +111,28 @@ void main() {
     final linux = TargetPlatformVariant.only(TargetPlatform.linux);
 
     testWidgets('Ctrl+Q closes the window', (tester) async {
-      recordWindowCalls(tester);
-      await pumpMainApp(tester);
+      await pumpMainApp(tester, overrides: windowOverride());
 
       await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
       await tester.sendKeyEvent(LogicalKeyboardKey.keyQ);
       await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
       await tester.pump();
 
-      expect(windowCalls, ['close']);
+      expect(window.calls, ['close']);
     }, variant: linux);
 
     testWidgets('F11 toggles fullscreen', (tester) async {
-      recordWindowCalls(tester);
-      await pumpMainApp(tester);
+      await pumpMainApp(tester, overrides: windowOverride());
 
       await tester.sendKeyEvent(LogicalKeyboardKey.f11);
       await tester.pump();
 
-      expect(windowCalls, ['isFullScreen', 'setFullScreen']);
+      expect(window.calls, ['isFullScreen', 'setFullScreen']);
+      expect(window.fullScreen, isTrue);
     }, variant: linux);
 
     testWidgets('the mouse back button goes back', (tester) async {
-      recordWindowCalls(tester);
-      await pumpMainApp(tester);
+      await pumpMainApp(tester, overrides: windowOverride());
       await openSettings(tester);
 
       await pressBackOnMouse(tester);
@@ -138,15 +141,14 @@ void main() {
     }, variant: linux);
 
     testWidgets('Esc and mouse back do nothing on Home', (tester) async {
-      recordWindowCalls(tester);
-      await pumpMainApp(tester);
+      await pumpMainApp(tester, overrides: windowOverride());
 
       await tester.sendKeyEvent(LogicalKeyboardKey.escape);
       await pressBackOnMouse(tester);
 
       expect(find.byType(HomeScreen), findsOneWidget);
       // Neither minimizes nor closes the window.
-      expect(windowCalls, isEmpty);
+      expect(window.calls, isEmpty);
     }, variant: linux);
   });
 }

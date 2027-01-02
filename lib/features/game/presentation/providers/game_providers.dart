@@ -22,10 +22,14 @@ final gameRepositoryProvider = Provider<GameRepository>((ref) {
   throw UnimplementedError('gameRepositoryProvider must be overridden');
 });
 
-/// Whether [game] can be resumed: it exists, is not finished and is on one of
-/// the preset boards (so "Play again" can recreate it).
+/// Whether [game] can be resumed: it exists, is not finished, has at least one
+/// move played, and is on one of the preset boards (so "Play again" can
+/// recreate it).
 bool isResumableGame(GameState? game) =>
-    game != null && !game.isGameOver && game.gridSizeKey != null;
+    game != null &&
+    !game.isGameOver &&
+    game.totalMoves > 0 &&
+    game.gridSizeKey != null;
 
 /// The saved game that can be resumed (see [isResumableGame]), or null. Read
 /// synchronously, so the first frame that needs it has it.

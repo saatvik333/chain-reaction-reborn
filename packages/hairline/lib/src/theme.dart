@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 import 'chrome.dart';
@@ -49,7 +50,7 @@ ThemeData hairlineTheme(HairlinePalette palette) {
       onSecondary: palette.bg,
       surface: palette.bg,
       onSurface: palette.fg,
-      outline: palette.dim,
+      outline: palette.controlBorder,
       outlineVariant: palette.line,
       error: palette.accentText,
       onError: palette.onAccentText,
@@ -72,5 +73,64 @@ ThemeData hairlineTheme(HairlinePalette palette) {
     tooltipTheme: const TooltipThemeData(
       waitDuration: Duration(days: 1),
     ),
+    pageTransitionsTheme: const PageTransitionsTheme(
+      builders: {
+        TargetPlatform.android: _ReducedMotionTransitionsBuilder(
+          PredictiveBackPageTransitionsBuilder(),
+        ),
+        TargetPlatform.iOS: _ReducedMotionTransitionsBuilder(
+          CupertinoPageTransitionsBuilder(),
+        ),
+        TargetPlatform.macOS: _ReducedMotionTransitionsBuilder(
+          CupertinoPageTransitionsBuilder(),
+        ),
+        TargetPlatform.linux: _HairlineFadeTransitionsBuilder(),
+        TargetPlatform.windows: _HairlineFadeTransitionsBuilder(),
+        TargetPlatform.fuchsia: _HairlineFadeTransitionsBuilder(),
+      },
+    ),
   );
+}
+
+class _ReducedMotionTransitionsBuilder extends PageTransitionsBuilder {
+  const _ReducedMotionTransitionsBuilder(this.delegate);
+
+  final PageTransitionsBuilder delegate;
+
+  @override
+  Widget buildTransitions<T>(
+    PageRoute<T> route,
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) {
+    if (MediaQuery.disableAnimationsOf(context)) return child;
+    return delegate.buildTransitions<T>(
+      route,
+      context,
+      animation,
+      secondaryAnimation,
+      child,
+    );
+  }
+}
+
+class _HairlineFadeTransitionsBuilder extends PageTransitionsBuilder {
+  const _HairlineFadeTransitionsBuilder();
+
+  @override
+  Widget buildTransitions<T>(
+    PageRoute<T> route,
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) {
+    if (MediaQuery.disableAnimationsOf(context)) return child;
+    return FadeTransition(
+      opacity: CurveTween(curve: Curves.easeOut).animate(animation),
+      child: child,
+    );
+  }
 }

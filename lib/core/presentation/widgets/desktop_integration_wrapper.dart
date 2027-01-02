@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:chain_reaction/core/services/desktop_window.dart';
 import 'package:chain_reaction/core/services/platform_support.dart';
 import 'package:chain_reaction/core/utils/app_version.dart';
 import 'package:chain_reaction/l10n/generated/app_localizations.dart';
@@ -7,7 +8,6 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:window_manager/window_manager.dart';
 
 class QuitIntent extends Intent {
   const QuitIntent();
@@ -62,7 +62,7 @@ class DesktopIntegrationWrapper extends ConsumerWidget {
             PlatformMenuItem(
               label: l10n.toggleFullscreen,
               shortcut: const SingleActivator(LogicalKeyboardKey.f11),
-              onSelected: () => unawaited(_toggleFullscreen()),
+              onSelected: () => unawaited(_toggleFullscreen(ref)),
             ),
           ],
         ),
@@ -88,13 +88,13 @@ class DesktopIntegrationWrapper extends ConsumerWidget {
             ),
             QuitIntent: CallbackAction<QuitIntent>(
               onInvoke: (intent) {
-                unawaited(windowManager.close());
+                unawaited(ref.read(desktopWindowProvider).close());
                 return null;
               },
             ),
             ToggleFullscreenIntent: CallbackAction<ToggleFullscreenIntent>(
               onInvoke: (intent) {
-                unawaited(_toggleFullscreen());
+                unawaited(_toggleFullscreen(ref));
                 return null;
               },
             ),
@@ -142,9 +142,10 @@ class DesktopIntegrationWrapper extends ConsumerWidget {
     );
   }
 
-  Future<void> _toggleFullscreen() async {
+  Future<void> _toggleFullscreen(WidgetRef ref) async {
     if (!isDesktopPlatform) return;
-    final isFullScreen = await windowManager.isFullScreen();
-    await windowManager.setFullScreen(!isFullScreen);
+    final window = ref.read(desktopWindowProvider);
+    final isFullScreen = await window.isFullScreen();
+    await window.setFullScreen(!isFullScreen);
   }
 }

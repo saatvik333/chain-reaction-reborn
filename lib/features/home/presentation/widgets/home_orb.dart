@@ -104,20 +104,44 @@ class _HomeOrbState extends ConsumerState<HomeOrb>
   }
 }
 
-/// Legal 3×3 loop. Player 1 plays a corner, then an edge, then the centre.
+/// Three legal 3×3 games. Each starts empty and ends on a different chain:
+/// opposite corners, a top-edge sweep, then a centre burst.
 @visibleForTesting
-const List<(int, int, String)> homeMarkLoopMoves = [
-  (0, 0, '1'),
-  (2, 2, '2'),
-  (0, 0, '1'),
-  (1, 1, '2'),
-  (0, 1, '1'),
-  (2, 0, '2'),
-  (0, 1, '1'),
-  (2, 1, '2'),
-  (0, 1, '1'),
-  (1, 2, '2'),
-  (1, 1, '1'),
+const List<List<(int, int, String)>> homeMarkLoopVariations = [
+  [
+    (0, 0, '1'),
+    (2, 2, '2'),
+    (0, 2, '1'),
+    (2, 0, '2'),
+    (0, 0, '1'),
+    (2, 2, '2'),
+    (0, 2, '1'),
+  ],
+  [
+    (0, 1, '1'),
+    (1, 0, '2'),
+    (0, 1, '1'),
+    (1, 2, '2'),
+    (0, 1, '1'),
+    (2, 1, '2'),
+    (1, 1, '1'),
+  ],
+  [
+    (1, 1, '1'),
+    (0, 0, '2'),
+    (1, 1, '1'),
+    (2, 2, '2'),
+    (1, 1, '1'),
+    (0, 2, '2'),
+    (1, 1, '1'),
+    (2, 0, '2'),
+  ],
+];
+
+/// Flattened moves, kept for tests that walk every placement.
+@visibleForTesting
+List<(int, int, String)> get homeMarkLoopMoves => [
+  for (final variation in homeMarkLoopVariations) ...variation,
 ];
 
 /// A legal mid-game snapshot used when motion is off: corners hold 1, edges
@@ -184,45 +208,43 @@ class _MarkScript {
   /// Quiet two-player sequence on a 3×3 board, resolved with [GameRules].
   factory _MarkScript.build() {
     const rules = GameRules();
-    const moves = homeMarkLoopMoves;
+    final beats = <_Beat>[];
 
-    var grid = _empty(rules);
-    final beats = <_Beat>[
-      _Beat.hold(grid, const Duration(milliseconds: 700)),
-    ];
-
-    for (final (x, y, player) in moves) {
-      grid = rules.placeOrb(grid, x, y, player);
-      beats.add(_Beat.hold(grid, const Duration(milliseconds: 620)));
-      while (true) {
-        final wave = rules.explodeWave(grid, playerId: player);
-        if (wave == null) break;
-        final owner = player == '1' ? 0 : 1;
-        beats.add(
-          _Beat.flight(
-            wave.departed,
-            [
-              for (var i = 0; i < wave.sources.length; i++)
-                for (final target in wave.targets[i])
-                  _Flight(
-                    fromX: wave.sources[i].x,
-                    fromY: wave.sources[i].y,
-                    toX: target.x,
-                    toY: target.y,
-                    owner: owner,
-                  ),
-            ],
-            const Duration(milliseconds: AppDimensions.flightDurationMs),
-          ),
-        );
-        grid = wave.landed;
-        beats.add(_Beat.hold(grid, const Duration(milliseconds: 240)));
+    for (final moves in homeMarkLoopVariations) {
+      var grid = _empty(rules);
+      beats.add(_Beat.hold(grid, const Duration(milliseconds: 520)));
+      for (final (x, y, player) in moves) {
+        grid = rules.placeOrb(grid, x, y, player);
+        beats.add(_Beat.hold(grid, const Duration(milliseconds: 480)));
+        while (true) {
+          final wave = rules.explodeWave(grid, playerId: player);
+          if (wave == null) break;
+          final owner = player == '1' ? 0 : 1;
+          beats.add(
+            _Beat.flight(
+              wave.departed,
+              [
+                for (var i = 0; i < wave.sources.length; i++)
+                  for (final target in wave.targets[i])
+                    _Flight(
+                      fromX: wave.sources[i].x,
+                      fromY: wave.sources[i].y,
+                      toX: target.x,
+                      toY: target.y,
+                      owner: owner,
+                    ),
+              ],
+              const Duration(milliseconds: AppDimensions.flightDurationMs),
+            ),
+          );
+          grid = wave.landed;
+          beats.add(_Beat.hold(grid, const Duration(milliseconds: 220)));
+        }
       }
+      beats.add(_Beat.hold(grid, const Duration(milliseconds: 1100)));
     }
 
-    beats
-      ..add(_Beat.hold(grid, const Duration(milliseconds: 1400)))
-      ..add(_Beat.hold(_empty(rules), const Duration(milliseconds: 800)));
+    beats.add(_Beat.hold(_empty(rules), const Duration(milliseconds: 640)));
     return _MarkScript(beats);
   }
 

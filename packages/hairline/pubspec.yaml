@@ -7,16 +7,17 @@ version: 0.1.0
 publish_to: 'none'
 
 environment:
-  sdk: ^3.12.0
+  sdk: ^3.14.0
 
 dependencies:
   flutter:
     sdk: flutter
+  lucide_icons_flutter: ^4.0.5
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  very_good_analysis: ^10.2.0
+  very_good_analysis: ^11.1.0
 
 flutter:
   fonts:

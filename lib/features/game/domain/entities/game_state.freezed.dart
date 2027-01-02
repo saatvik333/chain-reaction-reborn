@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'game_state.dart';
@@ -9,6 +9,7 @@ part of 'game_state.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -33,12 +34,16 @@ $GameStateCopyWith<GameState> get copyWith => _$GameStateCopyWithImpl<GameState>
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is GameState&&const DeepCollectionEquality().equals(other.grid, grid)&&const DeepCollectionEquality().equals(other.players, players)&&(identical(other.startTime, startTime) || other.startTime == startTime)&&const DeepCollectionEquality().equals(other.flyingAtoms, flyingAtoms)&&(identical(other.currentPlayerIndex, currentPlayerIndex) || other.currentPlayerIndex == currentPlayerIndex)&&(identical(other.isGameOver, isGameOver) || other.isGameOver == isGameOver)&&(identical(other.winner, winner) || other.winner == winner)&&(identical(other.isProcessing, isProcessing) || other.isProcessing == isProcessing)&&(identical(other.turnCount, turnCount) || other.turnCount == turnCount)&&(identical(other.totalMoves, totalMoves) || other.totalMoves == totalMoves)&&(identical(other.endTime, endTime) || other.endTime == endTime));
+  final _this = this as GameState;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is GameState&&const DeepCollectionEquality().equals(other.grid, _this.grid)&&const DeepCollectionEquality().equals(other.players, _this.players)&&(identical(other.startTime, _this.startTime) || other.startTime == _this.startTime)&&const DeepCollectionEquality().equals(other.flyingAtoms, _this.flyingAtoms)&&(identical(other.currentPlayerIndex, _this.currentPlayerIndex) || other.currentPlayerIndex == _this.currentPlayerIndex)&&(identical(other.isGameOver, _this.isGameOver) || other.isGameOver == _this.isGameOver)&&(identical(other.winner, _this.winner) || other.winner == _this.winner)&&(identical(other.isProcessing, _this.isProcessing) || other.isProcessing == _this.isProcessing)&&(identical(other.turnCount, _this.turnCount) || other.turnCount == _this.turnCount)&&(identical(other.totalMoves, _this.totalMoves) || other.totalMoves == _this.totalMoves)&&(identical(other.endTime, _this.endTime) || other.endTime == _this.endTime));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(grid),const DeepCollectionEquality().hash(players),startTime,const DeepCollectionEquality().hash(flyingAtoms),currentPlayerIndex,isGameOver,winner,isProcessing,turnCount,totalMoves,endTime);
+int get hashCode {
+  final _this = this as GameState;
+  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.grid),const DeepCollectionEquality().hash(_this.players),_this.startTime,const DeepCollectionEquality().hash(_this.flyingAtoms),_this.currentPlayerIndex,_this.isGameOver,_this.winner,_this.isProcessing,_this.turnCount,_this.totalMoves,_this.endTime);
+}
 
 
 
@@ -67,7 +72,7 @@ class _$GameStateCopyWithImpl<$Res>
 /// Create a copy of GameState
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? grid = null,Object? players = null,Object? startTime = null,Object? flyingAtoms = null,Object? currentPlayerIndex = null,Object? isGameOver = null,Object? winner = freezed,Object? isProcessing = null,Object? turnCount = null,Object? totalMoves = null,Object? endTime = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(GameState(
 grid: null == grid ? _self.grid : grid // ignore: cast_nullable_to_non_nullable
 as List<List<Cell>>,players: null == players ? _self.players : players // ignore: cast_nullable_to_non_nullable
 as List<Player>,startTime: null == startTime ? _self.startTime : startTime // ignore: cast_nullable_to_non_nullable
@@ -232,7 +237,7 @@ return $default(_that.grid,_that.players,_that.startTime,_that.flyingAtoms,_that
 @JsonSerializable()
 
 class _GameState extends GameState {
-   _GameState({required final  List<List<Cell>> grid, required final  List<Player> players, required this.startTime, final  List<FlyingAtom> flyingAtoms = const [], this.currentPlayerIndex = 0, this.isGameOver = false, this.winner, this.isProcessing = false, this.turnCount = 0, this.totalMoves = 0, this.endTime}): assert(grid.isNotEmpty, 'Grid cannot be empty'),assert(players.isNotEmpty, 'Players list cannot be empty'),assert(currentPlayerIndex >= 0 && currentPlayerIndex < players.length, 'Current player index must be valid'),_grid = grid,_players = players,_flyingAtoms = flyingAtoms,super._();
+   _GameState({required  List<List<Cell>> grid, required  List<Player> players, required this.startTime,  List<FlyingAtom> flyingAtoms = const [], this.currentPlayerIndex = 0, this.isGameOver = false, this.winner, this.isProcessing = false, this.turnCount = 0, this.totalMoves = 0, this.endTime}): assert(grid.isNotEmpty, 'Grid cannot be empty'),assert(players.isNotEmpty, 'Players list cannot be empty'),assert(currentPlayerIndex >= 0 && currentPlayerIndex < players.length, 'Current player index must be valid'),_grid = grid,_players = players,_flyingAtoms = flyingAtoms,super._();
   factory _GameState.fromJson(Map<String, dynamic> json) => _$GameStateFromJson(json);
 
  final  List<List<Cell>> _grid;
@@ -283,12 +288,14 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _GameState&&const DeepCollectionEquality().equals(other._grid, _grid)&&const DeepCollectionEquality().equals(other._players, _players)&&(identical(other.startTime, startTime) || other.startTime == startTime)&&const DeepCollectionEquality().equals(other._flyingAtoms, _flyingAtoms)&&(identical(other.currentPlayerIndex, currentPlayerIndex) || other.currentPlayerIndex == currentPlayerIndex)&&(identical(other.isGameOver, isGameOver) || other.isGameOver == isGameOver)&&(identical(other.winner, winner) || other.winner == winner)&&(identical(other.isProcessing, isProcessing) || other.isProcessing == isProcessing)&&(identical(other.turnCount, turnCount) || other.turnCount == turnCount)&&(identical(other.totalMoves, totalMoves) || other.totalMoves == totalMoves)&&(identical(other.endTime, endTime) || other.endTime == endTime));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _GameState&&const DeepCollectionEquality().equals(other.grid, _grid)&&const DeepCollectionEquality().equals(other.players, _players)&&(identical(other.startTime, startTime) || other.startTime == startTime)&&const DeepCollectionEquality().equals(other.flyingAtoms, _flyingAtoms)&&(identical(other.currentPlayerIndex, currentPlayerIndex) || other.currentPlayerIndex == currentPlayerIndex)&&(identical(other.isGameOver, isGameOver) || other.isGameOver == isGameOver)&&(identical(other.winner, winner) || other.winner == winner)&&(identical(other.isProcessing, isProcessing) || other.isProcessing == isProcessing)&&(identical(other.turnCount, turnCount) || other.turnCount == turnCount)&&(identical(other.totalMoves, totalMoves) || other.totalMoves == totalMoves)&&(identical(other.endTime, endTime) || other.endTime == endTime));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_grid),const DeepCollectionEquality().hash(_players),startTime,const DeepCollectionEquality().hash(_flyingAtoms),currentPlayerIndex,isGameOver,winner,isProcessing,turnCount,totalMoves,endTime);
+int get hashCode {
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_grid),const DeepCollectionEquality().hash(_players),startTime,const DeepCollectionEquality().hash(_flyingAtoms),currentPlayerIndex,isGameOver,winner,isProcessing,turnCount,totalMoves,endTime);
+}
 
 
 

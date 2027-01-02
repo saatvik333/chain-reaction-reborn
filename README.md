@@ -6,7 +6,7 @@
 
 **A polished, modern reimplementation of the classic atomic strategy game.**
 
-[![Flutter](https://img.shields.io/badge/Flutter-3.44-02569B?logo=flutter&style=for-the-badge)](https://flutter.dev) [![Release](https://img.shields.io/github/v/release/saatvik333/chain-reaction-reborn?style=for-the-badge)](https://github.com/saatvik333/chain-reaction-reborn/releases) [![License](https://img.shields.io/badge/License-GPLv3-green?style=for-the-badge)](LICENSE) [![Sponsor](https://img.shields.io/badge/Sponsor-GitHub-ea4aaa?style=for-the-badge&logo=github)](https://github.com/sponsors/saatvik333)
+[![Flutter](https://img.shields.io/badge/Flutter-3.50-02569B?logo=flutter&style=for-the-badge)](https://flutter.dev) [![Release](https://img.shields.io/github/v/release/saatvik333/chain-reaction-reborn?style=for-the-badge)](https://github.com/saatvik333/chain-reaction-reborn/releases) [![License](https://img.shields.io/badge/License-GPLv3-green?style=for-the-badge)](LICENSE) [![Sponsor](https://img.shields.io/badge/Sponsor-GitHub-ea4aaa?style=for-the-badge&logo=github)](https://github.com/sponsors/saatvik333)
 
 </div>
 
@@ -45,17 +45,18 @@ Place orbs, trigger chain reactions, capture enemy cells, and eliminate all oppo
 - **Local Multiplayer**
   - 2 to 8 players on one device, or one human against the computer
   - Five board sizes, from extra small (6 × 4 cells) to extra large (14 × 8 cells)
-- **Responsive UI**
+- **Revamped Hairline UI & Canvas-First Navigation (v2.0)**
   - one centred Hairline column on every screen; settings and info are single ruled columns
-  - a calm, flat Hairline design: hairlines instead of cards, one accent colour, no dialogs or snackbars (questions and results appear in place), nothing shifts as data loads
+  - calm, flat Hairline design: hairlines instead of cards, one accent colour, WCAG-verified `controlBorder` and `dangerText` tokens, unified Lucide 300 (`1.5 dp` stroke) iconography, and native Android 14+ predictive back
+  - canvas-first 56 dp top bars (`Info` / `Settings` on Home; `Pause` / live turn & orb-count pill / `Undo` on Game) with a borderless flat pause modal sheet keeping the board visible
 - **Accessibility**
-  - screen-reader labels for every control, cell and turn change
-  - 48 dp tap targets, text that scales to 200%, visible keyboard focus
-  - orbs carry a contrasting outline, and player colours are kept visible against the theme background
+  - screen-reader labels for every control, cell and turn change, with live regions instead of off-screen announcements
+  - 48 dp tap targets, text scaling up to 200% on scrolling pages (capped at 130% on fixed instrument surfaces), visible keyboard focus, and in-place Cancel/Reset confirmation
+  - orbs carry a contrasting outline, player colours stay visible against the theme background, and 3+ player / high-contrast games display seat numerals inside each orb
   - reduced motion: when the system asks to reduce animations, orb animation stops, chain reactions resolve without flight time and page transitions are instant
 - **Keyboard controls**
   - game board: arrow keys move the selection, Enter or Space places an orb
-  - `Ctrl+Z` / `Cmd+Z` undoes; `Esc` opens the pause menu
+  - `Ctrl+Z` / `Cmd+Z` undoes; `P` or `Esc` opens the pause sheet
   - elsewhere `Esc` goes back
 - **Customization**
   - appearance: System (default, follows the OS live), Light or Dark
@@ -115,7 +116,7 @@ lib/
 
 ### Prerequisites
 
-- Flutter SDK 3.44.1 (pinned in CI); Dart SDK ^3.12.0
+- Flutter SDK 3.50.4 (pinned in CI); Dart SDK ^3.14.0
 
 ### Installation
 

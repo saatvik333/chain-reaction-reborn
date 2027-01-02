@@ -168,9 +168,7 @@ class _HairlineSettingsListState extends State<HairlineSettingsList> {
       onHaptic: HairlineScope.of(context).onHaptic,
       child: LayoutBuilder(
         builder: (context, constraints) {
-          final usable = constraints.maxWidth;
-          var w = usable - 2 * HairlineTokens.columnMargin;
-          if (w > HairlineTokens.column) w = HairlineTokens.column;
+          final w = hairlineColumnWidth(constraints.maxWidth);
           return Stack(
             children: [
               SingleChildScrollView(
@@ -283,9 +281,7 @@ class _SettingsRowView extends StatelessWidget {
                 inGroup: true,
                 checked: i == r.selected,
                 child: ConstrainedBox(
-                  constraints: BoxConstraints(
-                    minHeight: _optionH(context),
-                  ),
+                  constraints: BoxConstraints(minHeight: _optionH(context)),
                   child: Row(
                     children: [
                       Expanded(

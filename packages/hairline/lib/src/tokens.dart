@@ -45,6 +45,17 @@ abstract final class HairlineTokens {
   static const double outlinedPillStroke = 1;
   static const double outlinedPillDimAlpha = 0.7;
   static const double pressWash = 0.08;
+
+  /// Wash on a filled accent control, light enough to read on the black pill.
+  static const double pressWashOnAccent = 0.22;
+
+  /// Gap between a control edge and its tap wash, matching the stepper
+  /// press circle (`rr - 3 dp`). Circle and arrow highlights keep this.
+  static const double pressInset = 4;
+
+  /// Pill-toggle wash inset. Smaller than [pressInset] so the highlight
+  /// sits close to the selected pill. Arrow highlights keep [pressInset].
+  static const double segmentPressInset = 2;
   static const double headerChevron = 6;
   static const double headerStroke = 1.5;
   static const double stepperChevron = 5;
@@ -62,6 +73,10 @@ abstract final class HairlineTokens {
   static const double swatchGapMin = 8;
   static const double swatchGapMax = 16;
   static const double bottomBarAboveInset = 40;
+  static const double topBar = 56;
+  static const double dockGap = 16;
+  static const double sheetRadius = 20;
+  static const double sheetScrim = 0.42;
   static const double pillMinWidth = 112;
   static const double pillMinWidthFloor = 72;
   static const double pillHorizontalPad = 24;

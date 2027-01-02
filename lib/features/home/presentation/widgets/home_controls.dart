@@ -100,8 +100,7 @@ class HomeControls extends ConsumerWidget {
             );
             final stacked =
                 constraints.maxWidth < 340 ||
-                MediaQuery.textScalerOf(context).scale(HairlineTokens.control) >
-                    16;
+                context.hairlineTextScaler.scale(HairlineTokens.control) > 16;
             if (stacked) {
               return Column(
                 children: [
@@ -151,9 +150,11 @@ class HomeControls extends ConsumerWidget {
           label: l10n.startGame,
           filled: !hasSave,
           onTap: () => unawaited(
-            context.pushNamed(
-              AppRouteNames.game,
-              extra: NewGameArgs(
+            _startMatch(
+              context,
+              l10n: l10n,
+              hasSave: hasSave,
+              args: NewGameArgs(
                 playerCount: isVsComputer ? 2 : state.playerCount,
                 gridSize: state.currentGridSize,
                 aiDifficulty: isVsComputer ? state.aiDifficulty : null,
@@ -163,6 +164,49 @@ class HomeControls extends ConsumerWidget {
         ),
       ],
     );
+  }
+
+  Future<void> _startMatch(
+    BuildContext context, {
+    required AppLocalizations l10n,
+    required bool hasSave,
+    required NewGameArgs args,
+  }) async {
+    if (hasSave) {
+      final confirmed = await showHairlineSheet<bool>(
+        context: context,
+        builder: (sheetContext) => Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            HairlineValue(l10n.newGame, size: HairlineTokens.valueHud),
+            const SizedBox(height: HairlineTokens.gap),
+            Text(
+              l10n.newGameQuestion,
+              textAlign: TextAlign.center,
+              style: HairlineType.sub.copyWith(
+                fontSize: sheetContext.hairlineSp(HairlineTokens.sub),
+                color: sheetContext.hairline.accentText,
+              ),
+            ),
+            const SizedBox(height: HairlineTokens.pad + HairlineTokens.gap),
+            HairlineActionPill(
+              label: l10n.cancel,
+              onTap: () => Navigator.of(sheetContext).pop(false),
+            ),
+            const SizedBox(height: HairlineTokens.pad),
+            HairlineActionPill(
+              label: l10n.startOver,
+              filled: true,
+              onTap: () => Navigator.of(sheetContext).pop(true),
+            ),
+          ],
+        ),
+      );
+      if (confirmed != true || !context.mounted) return;
+    }
+    if (!context.mounted) return;
+    unawaited(context.pushNamed(AppRouteNames.game, extra: args));
   }
 }
 
@@ -180,16 +224,7 @@ class _PlayPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        return HairlinePill(
-          label: label,
-          filled: filled,
-          maxWidth: constraints.maxWidth,
-          onTap: onTap,
-        );
-      },
-    );
+    return HairlineActionPill(label: label, filled: filled, onTap: onTap);
   }
 }
 

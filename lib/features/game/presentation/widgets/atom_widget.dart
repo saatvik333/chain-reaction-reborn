@@ -17,10 +17,12 @@ class AtomWidget extends StatelessWidget {
     this.isAtomRotationOn = true,
     this.isAtomVibrationOn = true,
     this.isAtomBreathingOn = true,
+    this.seatLabel,
   });
   final Color color;
   final Color outlineColor;
   final int count;
+  final int? seatLabel;
   final bool isUnstable;
   final bool isCritical;
   final bool isAtomRotationOn;
@@ -54,6 +56,7 @@ class AtomWidget extends StatelessWidget {
           isBreathingOn: isAtomBreathingOn,
           angleOffset: angleOffset,
           cellSize: cellSize,
+          seatLabel: seatLabel,
         ),
       ),
     );

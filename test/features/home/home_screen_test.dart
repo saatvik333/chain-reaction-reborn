@@ -43,7 +43,8 @@ Future<void> back(WidgetTester tester) async {
 
 Finder pill(String text) => find.widgetWithText(HairlinePill, text);
 
-GameState savedLocalGame() => createTestState(rows: 10, cols: 6);
+GameState savedLocalGame() =>
+    createTestState(rows: 10, cols: 6).copyWith(totalMoves: 1);
 
 GameState savedComputerGame(AIDifficulty difficulty) {
   final state = createTestState(rows: 10, cols: 6);
@@ -110,6 +111,21 @@ void main() {
     expect(AppDimensions.gridSizes, contains(args.gridSize));
   });
 
+  testWidgets('Start game asks before discarding an active save', (
+    tester,
+  ) async {
+    final extras = <Object?>[];
+    await pumpHome(tester, savedGame: savedLocalGame(), gameExtras: extras);
+    await tap(tester, pill('Start game'));
+    expect(find.text('Discard this game and start over?'), findsOneWidget);
+    expect(extras, isEmpty);
+    await tap(tester, pill('Cancel'));
+    expect(extras, isEmpty);
+    await tap(tester, pill('Start game'));
+    await tap(tester, pill('Start over'));
+    expect(extras.single, isA<NewGameArgs>());
+  });
+
   testWidgets('against the computer it starts a two-player game', (
     tester,
   ) async {
@@ -121,6 +137,20 @@ void main() {
     final args = extras.single! as NewGameArgs;
     expect(args.playerCount, 2);
     expect(args.aiDifficulty, AIDifficulty.hard);
+  });
+
+  testWidgets('grid size labels shorten the extra sizes', (tester) async {
+    await pumpHome(tester);
+    expect(find.text('Medium'), findsOneWidget);
+    await tap(tester, find.bySemanticsLabel('Previous grid size'));
+    await tap(tester, find.bySemanticsLabel('Previous grid size'));
+    expect(find.text('X Small'), findsOneWidget);
+    expect(find.text('Extra small'), findsNothing);
+    for (var i = 0; i < 4; i++) {
+      await tap(tester, find.bySemanticsLabel('Next grid size'));
+    }
+    expect(find.text('X Large'), findsOneWidget);
+    expect(find.text('Extra large'), findsNothing);
   });
 
   testWidgets('local play offers 2 to 8 players', (tester) async {
@@ -184,21 +214,24 @@ void main() {
     });
   }
 
-  testWidgets('home shows the orb and no app title', (tester) async {
+  testWidgets('home shows the top bar, app title, and orb', (tester) async {
     await pumpHome(tester);
+    expect(find.byType(HairlineTopBar), findsOneWidget);
     expect(find.byType(HomeOrb), findsOneWidget);
-    expect(find.text('Chain Reaction Reborn'), findsNothing);
+    expect(find.text('Chain Reaction Reborn'), findsOneWidget);
   });
 
-  testWidgets('the orb sits above the setup list and the bar', (tester) async {
+  testWidgets('top bar sits above the orb and setup is docked below', (
+    tester,
+  ) async {
     await pumpHome(tester);
+    final bar = tester.getRect(find.byType(HairlineTopBar));
     final orb = tester.getRect(find.byType(HomeOrb));
     final start = tester.getRect(pill('Start game'));
-    final bar = tester.getRect(find.byType(HairlineBottomBar));
     final page = tester.getRect(find.byType(HairlineInstrumentPage));
+    expect(bar.bottom, lessThanOrEqualTo(orb.top));
     expect(orb.bottom, lessThan(start.top));
-    expect(start.bottom, lessThan(bar.top));
-    expect(bar.top - start.bottom, greaterThanOrEqualTo(HairlineTokens.pad));
+    expect(page.bottom - start.bottom, greaterThanOrEqualTo(HairlineTokens.dockGap - 1));
     expect(orb.center.dx, closeTo(page.center.dx, 2));
     expect(start.center.dx, closeTo(page.center.dx, 2));
     final tabs = tester.getRect(find.byType(HairlineTabs));
@@ -208,6 +241,19 @@ void main() {
     expect(grid.right, closeTo(tabs.right, 1));
     expect(players.left, closeTo(start.left, 1));
     expect(grid.right, closeTo(start.right, 1));
+    expect(players.width, closeTo(grid.width, 1));
+    expect(tabs.height, closeTo(start.height, 1));
+    expect(players.height, closeTo(start.height, 1));
+    expect(grid.height, closeTo(start.height, 1));
+    expect(
+      start.width,
+      closeTo(
+        hairlineColumnWidth(
+          tester.view.physicalSize.width / tester.view.devicePixelRatio,
+        ),
+        1,
+      ),
+    );
     expect(
       tester.getSize(find.byType(HairlineStepper).first).width,
       greaterThanOrEqualTo(152),

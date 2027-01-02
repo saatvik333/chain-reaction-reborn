@@ -48,7 +48,7 @@ Practical deviations:
 
 ## 3. Technology Stack
 
-From `pubspec.yaml` (Dart SDK `^3.12.0`, Flutter 3.44.1 pinned in CI; `pubspec.lock` is committed and CI installs with `--enforce-lockfile`):
+From `pubspec.yaml` (Dart SDK `^3.14.0`, Flutter 3.50.4 pinned in CI; `pubspec.lock` is committed and CI installs with `--enforce-lockfile`):
 
 - Framework: Flutter, `flutter_localizations`, `intl`
 - State management: `flutter_riverpod`, `riverpod_annotation`, `riverpod_generator`
@@ -142,7 +142,7 @@ Startup sequence in `main()`:
   - haptic feedback (shown only where haptics exist)
   - orb spin, orb shake, orb pulse and cell highlight
   - the eight players: a colour dot and the name; pressing a row turns the name into a text field in the same place (Enter or leaving the field saves, Escape cancels)
-  - Reset settings (the button becomes "Are you sure?" / "Hold to confirm."; a five-second hold resets and says "Settings reset"; a short tap does not reset; the colour theme is kept)
+  - Reset settings (in-place accessible two-pill confirmation with outlined `Cancel` and filled `Reset`, announcing `Settings reset` via `liveRegion`; the colour theme is kept). The appearance control matches the separator width.
   - Theme: every swatch is free and selectable.
 
 ## 6. Routing (`lib/routing`)
@@ -337,7 +337,7 @@ Important correctness note:
 ### 11.3 Player names
 
 - Managed by `playerNamesProvider`; loaded synchronously at build from `SettingsRepository.getPlayerNames()` (SharedPreferences key `playerNames`, a JSON map of 1-based index to name) so a game started right after launch uses them, and saved on every change.
-- "Reset settings" clears them after a five-second hold (`resetNames()` and `clearSettings()`).
+- "Reset settings" clears them after in-place confirmation (`resetNames()` and `clearSettings()`).
 
 ## 12. Free content and support
 
@@ -369,7 +369,7 @@ Every theme is free. There is no shop, purchase, restore, or lock. Info shows on
 ### 13.4 Build and release
 
 - Android signing: a release is signed only when `KEYSTORE_PATH` (relative to `android/app/`), `KEYSTORE_PASSWORD`, `KEY_ALIAS` and `KEY_PASSWORD` are all set. Otherwise local release builds use the debug key and release builds with `CI` set fail with a `GradleException`.
-- `.github/actions/setup-flutter` pins Flutter 3.44.1, runs `flutter pub get --enforce-lockfile` and `build_runner`. `.github/actions/build-android-release` checks the four secrets (`KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`), decodes the keystore into `$RUNNER_TEMP`, builds obfuscated per-ABI APKs (arm, arm64, x64) and deletes the keystore.
+- `.github/actions/setup-flutter` pins Flutter 3.50.4, runs `flutter pub get --enforce-lockfile` and `build_runner`. `.github/actions/build-android-release` checks the four secrets (`KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`), decodes the keystore into `$RUNNER_TEMP`, builds obfuscated per-ABI APKs (arm, arm64, x64) and deletes the keystore.
 - `android.yml` (push and pull request to `main`/`develop`): analyze, test with coverage, then a signed release APK build on push or a debug APK build on pull requests.
 - `release.yml` (tags `v*`): quality gate (tag must equal the pubspec version name; the release must not already exist; analyze; test), then Android, Linux (Ubuntu 22.04, so glibc 2.35+), Windows (VC++ runtime DLLs bundled), macOS (unsigned, zipped with `ditto`) and Web builds, then one GitHub release. Only the release job has `contents: write`.
 

@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'flying_atom.dart';
@@ -9,6 +9,7 @@ part of 'flying_atom.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -27,23 +28,29 @@ $FlyingAtomCopyWith<FlyingAtom> get copyWith => _$FlyingAtomCopyWithImpl<FlyingA
 
 @override
 void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+  final _this = this as FlyingAtom;
   properties
     ..add(DiagnosticsProperty('type', 'FlyingAtom'))
-    ..add(DiagnosticsProperty('id', id))..add(DiagnosticsProperty('fromX', fromX))..add(DiagnosticsProperty('fromY', fromY))..add(DiagnosticsProperty('toX', toX))..add(DiagnosticsProperty('toY', toY))..add(DiagnosticsProperty('color', color));
+    ..add(DiagnosticsProperty('id', _this.id))..add(DiagnosticsProperty('fromX', _this.fromX))..add(DiagnosticsProperty('fromY', _this.fromY))..add(DiagnosticsProperty('toX', _this.toX))..add(DiagnosticsProperty('toY', _this.toY))..add(DiagnosticsProperty('color', _this.color));
 }
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is FlyingAtom&&(identical(other.id, id) || other.id == id)&&(identical(other.fromX, fromX) || other.fromX == fromX)&&(identical(other.fromY, fromY) || other.fromY == fromY)&&(identical(other.toX, toX) || other.toX == toX)&&(identical(other.toY, toY) || other.toY == toY)&&(identical(other.color, color) || other.color == color));
+  final _this = this as FlyingAtom;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is FlyingAtom&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.fromX, _this.fromX) || other.fromX == _this.fromX)&&(identical(other.fromY, _this.fromY) || other.fromY == _this.fromY)&&(identical(other.toX, _this.toX) || other.toX == _this.toX)&&(identical(other.toY, _this.toY) || other.toY == _this.toY)&&(identical(other.color, _this.color) || other.color == _this.color));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,fromX,fromY,toX,toY,color);
+int get hashCode {
+  final _this = this as FlyingAtom;
+  return Object.hash(runtimeType,_this.id,_this.fromX,_this.fromY,_this.toX,_this.toY,_this.color);
+}
 
 @override
 String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
-  return 'FlyingAtom(id: $id, fromX: $fromX, fromY: $fromY, toX: $toX, toY: $toY, color: $color)';
+  final _this = this as FlyingAtom;
+  return 'FlyingAtom(id: ${_this.id}, fromX: ${_this.fromX}, fromY: ${_this.fromY}, toX: ${_this.toX}, toY: ${_this.toY}, color: ${_this.color})';
 }
 
 
@@ -72,7 +79,7 @@ class _$FlyingAtomCopyWithImpl<$Res>
 /// Create a copy of FlyingAtom
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? fromX = null,Object? fromY = null,Object? toX = null,Object? toY = null,Object? color = null,}) {
-  return _then(_self.copyWith(
+  return _then(FlyingAtom(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,fromX: null == fromX ? _self.fromX : fromX // ignore: cast_nullable_to_non_nullable
 as int,fromY: null == fromY ? _self.fromY : fromY // ignore: cast_nullable_to_non_nullable
@@ -242,23 +249,25 @@ Map<String, dynamic> toJson() {
 }
 @override
 void debugFillProperties(DiagnosticPropertiesBuilder properties) {
-  properties
+    properties
     ..add(DiagnosticsProperty('type', 'FlyingAtom'))
     ..add(DiagnosticsProperty('id', id))..add(DiagnosticsProperty('fromX', fromX))..add(DiagnosticsProperty('fromY', fromY))..add(DiagnosticsProperty('toX', toX))..add(DiagnosticsProperty('toY', toY))..add(DiagnosticsProperty('color', color));
 }
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _FlyingAtom&&(identical(other.id, id) || other.id == id)&&(identical(other.fromX, fromX) || other.fromX == fromX)&&(identical(other.fromY, fromY) || other.fromY == fromY)&&(identical(other.toX, toX) || other.toX == toX)&&(identical(other.toY, toY) || other.toY == toY)&&(identical(other.color, color) || other.color == color));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _FlyingAtom&&(identical(other.id, id) || other.id == id)&&(identical(other.fromX, fromX) || other.fromX == fromX)&&(identical(other.fromY, fromY) || other.fromY == fromY)&&(identical(other.toX, toX) || other.toX == toX)&&(identical(other.toY, toY) || other.toY == toY)&&(identical(other.color, color) || other.color == color));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,fromX,fromY,toX,toY,color);
+int get hashCode {
+    return Object.hash(runtimeType,id,fromX,fromY,toX,toY,color);
+}
 
 @override
 String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
-  return 'FlyingAtom(id: $id, fromX: $fromX, fromY: $fromY, toX: $toX, toY: $toY, color: $color)';
+    return 'FlyingAtom(id: $id, fromX: $fromX, fromY: $fromY, toX: $toX, toY: $toY, color: $color)';
 }
 
 

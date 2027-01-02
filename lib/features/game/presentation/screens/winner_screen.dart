@@ -34,6 +34,7 @@ class WinnerScreen extends ConsumerWidget {
             style: HairlineType.control.copyWith(
               fontSize: context.hairlineSp(HairlineTokens.label),
               color: p.fg,
+              fontFeatures: const [FontFeature.tabularFigures()],
             ),
           ),
         ],
@@ -66,18 +67,13 @@ class WinnerScreen extends ConsumerWidget {
           const SizedBox(height: HairlineTokens.pad),
           const HairlineRule(),
           Padding(
-            padding: const EdgeInsets.symmetric(
-              vertical: HairlineTokens.pad,
-            ),
+            padding: const EdgeInsets.symmetric(vertical: HairlineTokens.pad),
             child: LayoutBuilder(
               builder: (context, constraints) {
                 final stats = [
                   score(l10n.totalMoves, '${args.totalMoves}'),
                   score(l10n.duration, args.gameDuration),
-                  score(
-                    l10n.territory,
-                    '${args.territoryPercentage}%',
-                  ),
+                  score(l10n.territory, '${args.territoryPercentage}%'),
                 ];
                 if (constraints.maxWidth < 280) {
                   return Column(
@@ -90,9 +86,7 @@ class WinnerScreen extends ConsumerWidget {
                   );
                 }
                 return Row(
-                  children: [
-                    for (final child in stats) Expanded(child: child),
-                  ],
+                  children: [for (final child in stats) Expanded(child: child)],
                 );
               },
             ),
@@ -107,24 +101,18 @@ class WinnerScreen extends ConsumerWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          LayoutBuilder(
-            builder: (context, constraints) => HairlinePill(
-              label: l10n.playAgain,
-              filled: true,
-              maxWidth: constraints.maxWidth,
-              onTap: () => context.pushReplacementNamed(
-                AppRouteNames.game,
-                extra: args.playAgain,
-              ),
+          HairlineActionPill(
+            label: l10n.playAgain,
+            filled: true,
+            onTap: () => context.pushReplacementNamed(
+              AppRouteNames.game,
+              extra: args.playAgain,
             ),
           ),
           const SizedBox(height: HairlineTokens.pad),
-          LayoutBuilder(
-            builder: (context, constraints) => HairlinePill(
-              label: l10n.mainMenu,
-              maxWidth: constraints.maxWidth,
-              onTap: () => context.goNamed(AppRouteNames.home),
-            ),
+          HairlineActionPill(
+            label: l10n.mainMenu,
+            onTap: () => context.goNamed(AppRouteNames.home),
           ),
         ],
       ),
@@ -136,7 +124,7 @@ class WinnerScreen extends ConsumerWidget {
         builder: (context, constraints) {
           final fill =
               constraints.maxHeight >= 560 &&
-              MediaQuery.textScalerOf(context).scale(1) <= 1.3;
+              context.hairlineTextScaler.scale(1) <= HairlineTokens.maxFontScale;
           if (!fill) {
             return HairlineCenteredScroll(
               child: Column(

@@ -4,6 +4,7 @@ import 'dart:developer';
 import 'package:chain_reaction/core/constants/constants.dart';
 import 'package:chain_reaction/core/utils/app_version.dart';
 import 'package:chain_reaction/l10n/generated/app_localizations.dart';
+import 'package:chain_reaction/routing/routes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
@@ -46,7 +47,11 @@ class InfoScreen extends ConsumerWidget {
     return HairlinePage(
       title: l10n.infoTitle,
       onBack: () {
-        if (context.canPop()) context.pop();
+        if (context.canPop()) {
+          context.pop();
+        } else {
+          context.goNamed(AppRouteNames.home);
+        }
       },
       child: SingleChildScrollView(
         padding: const EdgeInsets.only(

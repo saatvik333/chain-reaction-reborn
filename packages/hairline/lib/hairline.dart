@@ -22,6 +22,7 @@ export 'src/pressable.dart';
 export 'src/rules.dart';
 export 'src/scope.dart';
 export 'src/settings_page.dart';
+export 'src/sheet.dart';
 export 'src/tabs.dart';
 export 'src/shop.dart';
 export 'src/state_widgets.dart';

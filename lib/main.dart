@@ -18,13 +18,15 @@ import 'package:flutter_displaymode/flutter_displaymode.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:window_manager/window_manager.dart';
+import 'package:window_manager/legacy.dart';
 
 /// Shortest side (in logical pixels) from which a screen counts as a tablet.
 const double _tabletShortestSide = 600;
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  unawaited(SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge));
 
   if (isDesktopPlatform) await _showDesktopWindow();
 

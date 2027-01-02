@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'cell.dart';
@@ -9,6 +9,7 @@ part of 'cell.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -30,23 +31,29 @@ $CellCopyWith<Cell> get copyWith => _$CellCopyWithImpl<Cell>(this as Cell, _$ide
 
 @override
 void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+  final _this = this as Cell;
   properties
     ..add(DiagnosticsProperty('type', 'Cell'))
-    ..add(DiagnosticsProperty('x', x))..add(DiagnosticsProperty('y', y))..add(DiagnosticsProperty('capacity', capacity))..add(DiagnosticsProperty('atomCount', atomCount))..add(DiagnosticsProperty('ownerId', ownerId));
+    ..add(DiagnosticsProperty('x', _this.x))..add(DiagnosticsProperty('y', _this.y))..add(DiagnosticsProperty('capacity', _this.capacity))..add(DiagnosticsProperty('atomCount', _this.atomCount))..add(DiagnosticsProperty('ownerId', _this.ownerId));
 }
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Cell&&(identical(other.x, x) || other.x == x)&&(identical(other.y, y) || other.y == y)&&(identical(other.capacity, capacity) || other.capacity == capacity)&&(identical(other.atomCount, atomCount) || other.atomCount == atomCount)&&(identical(other.ownerId, ownerId) || other.ownerId == ownerId));
+  final _this = this as Cell;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Cell&&(identical(other.x, _this.x) || other.x == _this.x)&&(identical(other.y, _this.y) || other.y == _this.y)&&(identical(other.capacity, _this.capacity) || other.capacity == _this.capacity)&&(identical(other.atomCount, _this.atomCount) || other.atomCount == _this.atomCount)&&(identical(other.ownerId, _this.ownerId) || other.ownerId == _this.ownerId));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,x,y,capacity,atomCount,ownerId);
+int get hashCode {
+  final _this = this as Cell;
+  return Object.hash(runtimeType,_this.x,_this.y,_this.capacity,_this.atomCount,_this.ownerId);
+}
 
 @override
 String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
-  return 'Cell(x: $x, y: $y, capacity: $capacity, atomCount: $atomCount, ownerId: $ownerId)';
+  final _this = this as Cell;
+  return 'Cell(x: ${_this.x}, y: ${_this.y}, capacity: ${_this.capacity}, atomCount: ${_this.atomCount}, ownerId: ${_this.ownerId})';
 }
 
 
@@ -75,7 +82,7 @@ class _$CellCopyWithImpl<$Res>
 /// Create a copy of Cell
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? x = null,Object? y = null,Object? capacity = null,Object? atomCount = null,Object? ownerId = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(Cell(
 x: null == x ? _self.x : x // ignore: cast_nullable_to_non_nullable
 as int,y: null == y ? _self.y : y // ignore: cast_nullable_to_non_nullable
 as int,capacity: null == capacity ? _self.capacity : capacity // ignore: cast_nullable_to_non_nullable
@@ -246,23 +253,25 @@ Map<String, dynamic> toJson() {
 }
 @override
 void debugFillProperties(DiagnosticPropertiesBuilder properties) {
-  properties
+    properties
     ..add(DiagnosticsProperty('type', 'Cell'))
     ..add(DiagnosticsProperty('x', x))..add(DiagnosticsProperty('y', y))..add(DiagnosticsProperty('capacity', capacity))..add(DiagnosticsProperty('atomCount', atomCount))..add(DiagnosticsProperty('ownerId', ownerId));
 }
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Cell&&(identical(other.x, x) || other.x == x)&&(identical(other.y, y) || other.y == y)&&(identical(other.capacity, capacity) || other.capacity == capacity)&&(identical(other.atomCount, atomCount) || other.atomCount == atomCount)&&(identical(other.ownerId, ownerId) || other.ownerId == ownerId));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Cell&&(identical(other.x, x) || other.x == x)&&(identical(other.y, y) || other.y == y)&&(identical(other.capacity, capacity) || other.capacity == capacity)&&(identical(other.atomCount, atomCount) || other.atomCount == atomCount)&&(identical(other.ownerId, ownerId) || other.ownerId == ownerId));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,x,y,capacity,atomCount,ownerId);
+int get hashCode {
+    return Object.hash(runtimeType,x,y,capacity,atomCount,ownerId);
+}
 
 @override
 String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
-  return 'Cell(x: $x, y: $y, capacity: $capacity, atomCount: $atomCount, ownerId: $ownerId)';
+    return 'Cell(x: $x, y: $y, capacity: $capacity, atomCount: $atomCount, ownerId: $ownerId)';
 }
 
 
