@@ -11,9 +11,11 @@ SystemUiOverlayStyle hairlineOverlayStyle(HairlinePalette palette) {
     statusBarColor: const Color(0x00000000),
     statusBarIconBrightness: lightIcons ? Brightness.light : Brightness.dark,
     statusBarBrightness: palette.dark ? Brightness.dark : Brightness.light,
+    systemStatusBarContrastEnforced: false,
     systemNavigationBarColor: const Color(0x00000000),
     systemNavigationBarIconBrightness: lightIcons
         ? Brightness.light
         : Brightness.dark,
+    systemNavigationBarContrastEnforced: false,
   );
 }

@@ -2,17 +2,17 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:chain_reaction/core/constants/app_dimensions.dart';
-import 'package:chain_reaction/core/design/design.dart';
+import 'package:chain_reaction/core/theme/palette_derive.dart';
 import 'package:chain_reaction/core/theme/providers/theme_provider.dart';
 import 'package:chain_reaction/features/game/domain/entities/flying_atom.dart';
 import 'package:chain_reaction/features/game/presentation/providers/providers.dart';
-import 'package:chain_reaction/features/game/presentation/widgets/atom_painter.dart';
 import 'package:chain_reaction/features/game/presentation/widgets/flying_atom_widget.dart';
 import 'package:chain_reaction/features/game/presentation/widgets/scoped_cell_widget.dart';
 import 'package:chain_reaction/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:hairline/hairline.dart';
 
 /// The game board: cells ruled by hairlines, plus the orbs flying between
 /// them.
@@ -31,7 +31,6 @@ class GameGrid extends ConsumerStatefulWidget {
 
 class _GameGridState extends ConsumerState<GameGrid>
     with SingleTickerProviderStateMixin {
-  /// Drives every orb animation on the board, 0.0 to 1.0 on a loop.
   late final AnimationController _motion = AnimationController(
     vsync: this,
     duration: const Duration(seconds: AppDimensions.masterAnimationDurationSec),
@@ -40,7 +39,6 @@ class _GameGridState extends ConsumerState<GameGrid>
   int _selectedRow = 0;
   int _selectedCol = 0;
 
-  /// The selection ring is only for keyboard users.
   bool _showSelection =
       FocusManager.instance.highlightMode == FocusHighlightMode.traditional;
 
@@ -126,12 +124,18 @@ class _GameGridState extends ConsumerState<GameGrid>
           !widget.isPaused && (isRotationOn || isVibrationOn || isBreathingOn),
     );
 
-    if (rows == 0 || cols == 0) return const SizedBox.shrink();
+    if (rows == 0 || cols == 0) {
+      return const HairlineSlot(
+        state: HairlineUiState.loading,
+        minHeight: HairlineTokens.boardSlot,
+        child: SizedBox.expand(),
+      );
+    }
 
     final selectedRow = _selectedRow.clamp(0, rows - 1);
     final selectedCol = _selectedCol.clamp(0, cols - 1);
     final showSelection = _showSelection && _focusNode.hasFocus;
-    final p = context.palette;
+    final p = context.hairline;
     final outlineColor = orbOutlineColor(p);
     final flightDuration = reduceMotion
         ? Duration.zero
@@ -215,7 +219,6 @@ class _GameGridState extends ConsumerState<GameGrid>
     );
   }
 
-  /// Spreads animation phases over the board so cells don't move in lockstep.
   static double _phaseOffset(int row, int col) {
     const phasePrime1 = 13;
     const phasePrime2 = 23;
@@ -224,7 +227,6 @@ class _GameGridState extends ConsumerState<GameGrid>
   }
 }
 
-/// The 1 dp lines between the cells and around the board.
 class _GridLinesPainter extends CustomPainter {
   _GridLinesPainter({
     required this.rows,
@@ -240,9 +242,8 @@ class _GridLinesPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
       ..color = color
-      ..strokeWidth = AppDimensions.hairline;
-    // The outer lines sit just inside the board.
-    const half = AppDimensions.hairline / 2;
+      ..strokeWidth = HairlineTokens.hairline;
+    const half = HairlineTokens.hairline / 2;
     for (var col = 0; col <= cols; col++) {
       final x = (size.width * col / cols).clamp(half, size.width - half);
       canvas.drawLine(Offset(x, 0), Offset(x, size.height), paint);
@@ -258,7 +259,6 @@ class _GridLinesPainter extends CustomPainter {
       old.rows != rows || old.cols != cols || old.color != color;
 }
 
-/// The orbs in flight; rebuilds without touching the cells.
 class _FlyingAtomsLayer extends ConsumerWidget {
   const _FlyingAtomsLayer({
     required this.cellSize,

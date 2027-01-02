@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'home_provider.dart';
@@ -9,6 +9,7 @@ part of 'home_provider.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -25,16 +26,21 @@ $HomeStateCopyWith<HomeState> get copyWith => _$HomeStateCopyWithImpl<HomeState>
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is HomeState&&(identical(other.selectedMode, selectedMode) || other.selectedMode == selectedMode)&&(identical(other.playerCount, playerCount) || other.playerCount == playerCount)&&(identical(other.aiDifficulty, aiDifficulty) || other.aiDifficulty == aiDifficulty)&&(identical(other.gridSizeIndex, gridSizeIndex) || other.gridSizeIndex == gridSizeIndex));
+  final _this = this as HomeState;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is HomeState&&(identical(other.selectedMode, _this.selectedMode) || other.selectedMode == _this.selectedMode)&&(identical(other.playerCount, _this.playerCount) || other.playerCount == _this.playerCount)&&(identical(other.aiDifficulty, _this.aiDifficulty) || other.aiDifficulty == _this.aiDifficulty)&&(identical(other.gridSizeIndex, _this.gridSizeIndex) || other.gridSizeIndex == _this.gridSizeIndex));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,selectedMode,playerCount,aiDifficulty,gridSizeIndex);
+int get hashCode {
+  final _this = this as HomeState;
+  return Object.hash(runtimeType,_this.selectedMode,_this.playerCount,_this.aiDifficulty,_this.gridSizeIndex);
+}
 
 @override
 String toString() {
-  return 'HomeState(selectedMode: $selectedMode, playerCount: $playerCount, aiDifficulty: $aiDifficulty, gridSizeIndex: $gridSizeIndex)';
+  final _this = this as HomeState;
+  return 'HomeState(selectedMode: ${_this.selectedMode}, playerCount: ${_this.playerCount}, aiDifficulty: ${_this.aiDifficulty}, gridSizeIndex: ${_this.gridSizeIndex})';
 }
 
 
@@ -63,7 +69,7 @@ class _$HomeStateCopyWithImpl<$Res>
 /// Create a copy of HomeState
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? selectedMode = null,Object? playerCount = null,Object? aiDifficulty = null,Object? gridSizeIndex = null,}) {
-  return _then(_self.copyWith(
+  return _then(HomeState(
 selectedMode: null == selectedMode ? _self.selectedMode : selectedMode // ignore: cast_nullable_to_non_nullable
 as GameMode,playerCount: null == playerCount ? _self.playerCount : playerCount // ignore: cast_nullable_to_non_nullable
 as int,aiDifficulty: null == aiDifficulty ? _self.aiDifficulty : aiDifficulty // ignore: cast_nullable_to_non_nullable
@@ -227,16 +233,18 @@ _$HomeStateCopyWith<_HomeState> get copyWith => __$HomeStateCopyWithImpl<_HomeSt
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _HomeState&&(identical(other.selectedMode, selectedMode) || other.selectedMode == selectedMode)&&(identical(other.playerCount, playerCount) || other.playerCount == playerCount)&&(identical(other.aiDifficulty, aiDifficulty) || other.aiDifficulty == aiDifficulty)&&(identical(other.gridSizeIndex, gridSizeIndex) || other.gridSizeIndex == gridSizeIndex));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _HomeState&&(identical(other.selectedMode, selectedMode) || other.selectedMode == selectedMode)&&(identical(other.playerCount, playerCount) || other.playerCount == playerCount)&&(identical(other.aiDifficulty, aiDifficulty) || other.aiDifficulty == aiDifficulty)&&(identical(other.gridSizeIndex, gridSizeIndex) || other.gridSizeIndex == gridSizeIndex));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,selectedMode,playerCount,aiDifficulty,gridSizeIndex);
+int get hashCode {
+    return Object.hash(runtimeType,selectedMode,playerCount,aiDifficulty,gridSizeIndex);
+}
 
 @override
 String toString() {
-  return 'HomeState(selectedMode: $selectedMode, playerCount: $playerCount, aiDifficulty: $aiDifficulty, gridSizeIndex: $gridSizeIndex)';
+    return 'HomeState(selectedMode: $selectedMode, playerCount: $playerCount, aiDifficulty: $aiDifficulty, gridSizeIndex: $gridSizeIndex)';
 }
 
 

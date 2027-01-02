@@ -6,6 +6,7 @@ import 'package:chain_reaction/routing/route_args.dart';
 import 'package:chain_reaction/routing/routes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hairline/hairline.dart';
 
 import 'game_test_app.dart';
 
@@ -45,10 +46,30 @@ void main() {
 
     expect(find.bySemanticsLabel('Winner'), findsOneWidget);
     expect(find.text('Computer'), findsOneWidget);
+    expect(find.text('—'), findsNothing);
     expect(find.bySemanticsLabel('Total moves, 17'), findsOneWidget);
     expect(find.bySemanticsLabel('Duration, 01:05'), findsOneWidget);
     expect(find.bySemanticsLabel('Territory, 63%'), findsOneWidget);
     semantics.dispose();
+
+    final playAgain = tester.getRect(
+      find.widgetWithText(HairlinePill, 'Play again'),
+    );
+    final mainMenu = tester.getRect(
+      find.widgetWithText(HairlinePill, 'Main menu'),
+    );
+    expect(mainMenu.width, closeTo(playAgain.width, 1));
+    expect(mainMenu.height, closeTo(playAgain.height, 1));
+    expect(mainMenu.left, closeTo(playAgain.left, 1));
+    expect(
+      playAgain.width,
+      closeTo(
+        hairlineColumnWidth(
+          tester.view.physicalSize.width / tester.view.devicePixelRatio,
+        ),
+        1,
+      ),
+    );
   });
 
   testWidgets('Play again starts the same setup in place of this page', (

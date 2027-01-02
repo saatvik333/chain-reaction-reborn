@@ -1,12 +1,13 @@
-import 'package:chain_reaction/core/constants/app_dimensions.dart';
-import 'package:chain_reaction/core/design/design.dart';
-import 'package:chain_reaction/core/presentation/widgets/pill_button.dart';
 import 'package:chain_reaction/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:hairline/hairline.dart';
 
 /// What the player chose on the [PauseMenu].
 enum PauseMenuAction {
+  /// Open Settings above the paused game.
+  settings,
+
   /// Discard the current game and start over (already confirmed).
   newGame,
 
@@ -14,20 +15,15 @@ enum PauseMenuAction {
   exit,
 }
 
-/// The pause menu: a page over the game on the canvas colour. Pops with the
-/// chosen [PauseMenuAction]; Resume, back and Escape pop null, which means
-/// resume.
-///
-/// New game asks in place: the question takes Resume's place, Keep playing
-/// takes New game's (and its keyboard focus) and Start over takes Exit
-/// game's, so nothing moves.
+/// Flat contextual pause sheet over the live board (`showHairlineSheet`).
+/// Resume, Settings, New game (inline confirmation), and Exit.
 class PauseMenu extends StatefulWidget {
   const PauseMenu({super.key});
 
-  /// Opens the menu over the current page.
   static Future<PauseMenuAction?> open(BuildContext context) =>
-      Navigator.of(context).push(
-        CanvasPageRoute<PauseMenuAction>(builder: (_) => const PauseMenu()),
+      showHairlineSheet<PauseMenuAction>(
+        context: context,
+        builder: (_) => const PauseMenu(),
       );
 
   @override
@@ -36,15 +32,12 @@ class PauseMenu extends StatefulWidget {
 
 class _PauseMenuState extends State<PauseMenu> {
   final _resume = FocusNode(debugLabel: 'pause_resume');
-
-  /// New game, and Keep playing in its place while asking.
   final _newGame = FocusNode(debugLabel: 'pause_new_game');
   bool _asking = false;
 
   @override
   void initState() {
     super.initState();
-    // Opening a page puts focus on its first target.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _resume.requestFocus();
     });
@@ -59,93 +52,99 @@ class _PauseMenuState extends State<PauseMenu> {
 
   void _close([PauseMenuAction? action]) => Navigator.of(context).pop(action);
 
+  void _handleEscape() {
+    if (_asking) {
+      _setAsking(asking: false);
+    } else {
+      _close();
+    }
+  }
+
   void _setAsking({required bool asking}) {
     setState(() => _asking = asking);
-    _newGame.requestFocus();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        (_asking ? _newGame : _resume).requestFocus();
+      }
+    });
   }
 
   @override
   Widget build(BuildContext context) {
-    final p = context.palette;
     final l10n = AppLocalizations.of(context)!;
-    const gap = SizedBox(height: AppDimensions.paddingM);
 
-    return CallbackShortcuts(
-      bindings: {const SingleActivator(LogicalKeyboardKey.escape): _close},
-      child: Material(
-        color: p.bg,
-        child: SafeArea(
-          child: Center(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(AppDimensions.paddingL),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(
-                  maxWidth: AppDimensions.column,
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Semantics(
-                      header: true,
-                      child: Text(
-                        l10n.paused,
-                        textAlign: TextAlign.center,
-                        style: AppType.value(
-                          AppDimensions.fontGiant,
-                        ).copyWith(color: p.fg),
+    Widget action({
+      required String label,
+      required VoidCallback onTap,
+      bool filled = false,
+      bool destructive = false,
+      FocusNode? focusNode,
+    }) {
+      return HairlineActionPill(
+        label: label,
+        filled: filled,
+        destructive: destructive,
+        focusNode: focusNode,
+        onTap: onTap,
+      );
+    }
+
+    return PopScope(
+      canPop: !_asking,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && _asking) _setAsking(asking: false);
+      },
+      child: CallbackShortcuts(
+        bindings: {
+          const SingleActivator(LogicalKeyboardKey.escape): _handleEscape,
+        },
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            HairlineValue(l10n.paused, size: HairlineTokens.valueHud),
+            const SizedBox(height: HairlineTokens.pad),
+            HairlineSlot(
+              state: _asking ? HairlineUiState.active : HairlineUiState.idle,
+              child: _asking
+                  ? Text(
+                      l10n.newGameQuestion,
+                      textAlign: TextAlign.center,
+                      style: HairlineType.sub.copyWith(
+                        fontSize: context.hairlineSp(HairlineTokens.sub),
+                        color: context.hairline.accentText,
                       ),
+                    )
+                  : action(
+                      label: l10n.resume,
+                      filled: true,
+                      focusNode: _resume,
+                      onTap: _close,
                     ),
-                    const SizedBox(height: AppDimensions.paddingXL),
-                    if (_asking)
-                      ConstrainedBox(
-                        // As tall as the Resume pill it replaces.
-                        constraints: const BoxConstraints(
-                          minHeight: AppDimensions.pillButtonHeight,
-                        ),
-                        child: Center(
-                          child: Semantics(
-                            liveRegion: true,
-                            child: Text(
-                              l10n.newGameQuestion,
-                              textAlign: TextAlign.center,
-                              style: AppType.label.copyWith(
-                                color: p.accentText,
-                              ),
-                            ),
-                          ),
-                        ),
-                      )
-                    else
-                      PillButton(
-                        text: l10n.resume,
-                        type: PillButtonType.primary,
-                        focusNode: _resume,
-                        onTap: _close,
-                      ),
-                    gap,
-                    PillButton(
-                      text: _asking ? l10n.keepPlaying : l10n.newGame,
-                      focusNode: _newGame,
-                      onTap: () => _setAsking(asking: !_asking),
-                    ),
-                    gap,
-                    if (_asking)
-                      PillButton(
-                        text: l10n.startOver,
-                        type: PillButtonType.primary,
-                        onTap: () => _close(PauseMenuAction.newGame),
-                      )
-                    else
-                      PillButton(
-                        text: l10n.exitGame,
-                        onTap: () => _close(PauseMenuAction.exit),
-                      ),
-                  ],
-                ),
+            ),
+            if (!_asking) ...[
+              const SizedBox(height: HairlineTokens.pad),
+              action(
+                label: l10n.settingsTitle,
+                onTap: () => _close(PauseMenuAction.settings),
+              ),
+            ],
+            const SizedBox(height: HairlineTokens.pad),
+            action(
+              label: _asking ? l10n.cancel : l10n.newGame,
+              focusNode: _newGame,
+              onTap: () => _setAsking(asking: !_asking),
+            ),
+            const SizedBox(height: HairlineTokens.pad),
+            action(
+              label: _asking ? l10n.startOver : l10n.exitGame,
+              filled: _asking,
+              destructive: !_asking,
+              onTap: () => _close(
+                _asking ? PauseMenuAction.newGame : PauseMenuAction.exit,
               ),
             ),
-          ),
+          ],
         ),
       ),
     );

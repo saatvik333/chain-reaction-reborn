@@ -19,7 +19,7 @@ The fonts may be bundled with this software. They may not be sold by themselves.
 
 The kit is free. `HairlineRules.fullyFree` and `HairlineRules.themesUngated` mean there is no purchase, tip, paywall, lock, or upsell API. Every theme swatch is selectable. An optional Buy Me a Coffee control is a plain outbound link (`HairlineCoffeeLink`), never a purchase or a fallback nag.
 
-Caption is `HairlineTokens.CAPTION` (12 sp). Game surfaces that Java Hairline left to the app are `HairlineBottomBar`, `HairlineMenu` / `HairlineMenuPage`, `HairlineHud`, `HairlineShop` / `HairlineShopPage` / `HairlineThemeShop`, and `HairlineField`. They share `HairlineSurface`, the 480 dp column, Rubik, and `HairlineUiState`.
+Caption is `HairlineTokens.CAPTION` (12 sp). Spacing uses `HairlineTokens.pad` and `HairlineTokens.gap`. Game surfaces that Java Hairline left to the app are `HairlineBottomBar`, `HairlineMenu` / `HairlineMenuPage`, `HairlineHud`, `HairlineShop` / `HairlineShopPage` / `HairlineThemeShop`, `HairlineField`, `HairlineList`, and `HairlineTabs`. Overlay motion is `HairlineMotion.overlay`. They share `HairlineSurface`, the 480 dp column, Rubik, and `HairlineUiState`. `HairlineShop` is a free list only: no price, lock, or purchase.
 
 ## Usage
 

@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -30,7 +31,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get startGame => 'Start game';
 
   @override
-  String get gridSizeXSmall => 'Extra small';
+  String get gridSizeXSmall => 'X Small';
 
   @override
   String get gridSizeSmall => 'Small';
@@ -42,7 +43,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get gridSizeLarge => 'Large';
 
   @override
-  String get gridSizeXLarge => 'Extra large';
+  String get gridSizeXLarge => 'X Large';
 
   @override
   String get paused => 'Paused';
@@ -81,6 +82,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get themeModeTitle => 'Appearance';
 
   @override
+  String get appearanceSubtitle => 'System, light, or dark';
+
+  @override
+  String get feelLabel => 'Feel';
+
+  @override
+  String get feelSubtitle => 'Haptics and how orbs move';
+
+  @override
   String get themeModeSystem => 'System';
 
   @override
@@ -99,20 +109,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get resetSettings => 'Reset settings';
 
   @override
+  String get resetSettingsSubtitle => 'Appearance, feel, and player names';
+
+  @override
   String get resetSettingsConfirm => 'Reset';
 
   @override
   String get settingsResetDone => 'Settings reset';
 
   @override
-  String get resetSettingsQuestion =>
-      'Reset appearance, haptic feedback, orb animations, cell highlight and player names? Your color theme is kept.';
-
-  @override
-  String get keepSettings => 'Keep';
+  String get resetSettingsHold => 'Hold';
 
   @override
   String get themeSettingLabel => 'Theme';
+
+  @override
+  String get themeSettingSubtitle => 'Colours for the board and the interface';
 
   @override
   String get orbSpin => 'Orb spin';
@@ -139,19 +151,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cellHighlightSubtitle => 'Tint cells that hold orbs';
 
   @override
+  String get playerNamesLabel => 'Player names';
+
+  @override
+  String get playerNamesSubtitle => 'Tap a name to edit it';
+
+  @override
   String editPlayerTitle(int index) {
     return 'Edit player $index';
   }
-
-  @override
-  String get shopTitle => 'Shop';
-
-  @override
-  String get restorePurchasesText =>
-      'Bought theme packs before, or on another device? Restore them here.';
-
-  @override
-  String get restorePurchasesButton => 'Restore purchases';
 
   @override
   String get infoTitle => 'Info';
@@ -248,6 +256,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get continueGame => 'Continue game';
 
   @override
+  String get coffeeSupport => 'Optional support for Saatvik';
+
+  @override
   String get difficultyLabel => 'Difficulty';
 
   @override
@@ -339,137 +350,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get editPlayerNameHint => 'Edit name';
 
   @override
-  String get ownedLabel => 'Owned';
-
-  @override
-  String get buyCoffee => 'Buy me a coffee';
-
-  @override
-  String get supportDeveloper => 'A one-off tip to support development';
+  String get buyCoffee => 'Buy Me a Coffee';
 
   @override
   String get openLabel => 'Open';
 
   @override
-  String get restoringPurchases => 'Restoring…';
-
-  @override
-  String lockedThemeLabel(Object themeName) {
-    return '$themeName, locked theme';
-  }
-
-  @override
   String themeLabel(Object themeName) {
     return '$themeName theme';
   }
-
-  @override
-  String themePackTitle(Object themeName) {
-    return '$themeName theme pack';
-  }
-
-  @override
-  String get buy => 'Buy';
-
-  @override
-  String get purchasesUnsupported =>
-      'Purchases are available in the Android app.';
-
-  @override
-  String get shopLoading => 'Loading…';
-
-  @override
-  String get shopLoadFailed =>
-      'Couldn\'t load the shop. Check your connection and try again.';
-
-  @override
-  String get shopRetry => 'Retry';
-
-  @override
-  String get shopItemLoadFailed => 'Couldn\'t load';
-
-  @override
-  String get themePackLocked => 'Locked';
-
-  @override
-  String get themeInUse => 'In use';
-
-  @override
-  String get useTheme => 'Use';
-
-  @override
-  String get restoreButton => 'Restore';
-
-  @override
-  String get productUnavailableLabel => 'Unavailable';
-
-  @override
-  String get purchasingLabel => 'Purchasing…';
-
-  @override
-  String get purchasePendingLabel => 'Pending';
-
-  @override
-  String themeUnlocked(Object themeName) {
-    return '$themeName theme pack unlocked';
-  }
-
-  @override
-  String get coffeeThanks => 'Thanks for the coffee!';
-
-  @override
-  String get purchasePending =>
-      'Payment pending. Your purchase unlocks once the payment clears.';
-
-  @override
-  String get purchaseCancelled => 'Purchase cancelled';
-
-  @override
-  String get purchaseFailedAlreadyOwned =>
-      'You already own this. Restoring your purchases…';
-
-  @override
-  String get purchaseFailedNetwork =>
-      'Couldn\'t reach the store. Check your connection and try again.';
-
-  @override
-  String get purchaseFailedStoreUnavailable =>
-      'The store isn\'t available on this device.';
-
-  @override
-  String get purchaseFailedProductUnavailable =>
-      'This item isn\'t available right now.';
-
-  @override
-  String get purchaseFailedVerification =>
-      'This purchase couldn\'t be verified, so it wasn\'t completed.';
-
-  @override
-  String get purchaseFailedNotSaved =>
-      'Couldn\'t save this purchase on your device. It will be restored the next time you open the app.';
-
-  @override
-  String get purchaseFailedNotStarted => 'Couldn\'t open the store. Try again.';
-
-  @override
-  String get purchaseFailedUnknown =>
-      'The purchase didn\'t go through. Try again.';
-
-  @override
-  String restoreCompleted(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Restored $count theme packs',
-      one: 'Restored 1 theme pack',
-      zero: 'Nothing to restore',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get restoreFailed =>
-      'Couldn\'t restore purchases. Check your connection and try again.';
 
   @override
   String get routeErrorTitle => 'Page not found';

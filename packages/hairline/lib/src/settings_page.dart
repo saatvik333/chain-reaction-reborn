@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 
 import 'components.dart';
+import 'glyphs.dart';
 import 'hits.dart';
 import 'page.dart';
 import 'palette.dart';
 import 'pressable.dart';
 import 'rules.dart';
 import 'scope.dart';
+import 'state_widgets.dart';
 import 'text.dart';
 import 'themes.dart';
 import 'tokens.dart';
@@ -137,10 +139,23 @@ class HairlineSettingsPage extends StatelessWidget {
 }
 
 /// The scrolling list alone, for a host that draws its own header.
-class HairlineSettingsList extends StatelessWidget {
+class HairlineSettingsList extends StatefulWidget {
   const HairlineSettingsList({required this.rows, super.key});
 
   final List<HairlineSettingsRow> rows;
+
+  @override
+  State<HairlineSettingsList> createState() => _HairlineSettingsListState();
+}
+
+class _HairlineSettingsListState extends State<HairlineSettingsList> {
+  final _scroll = ScrollController();
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -149,33 +164,53 @@ class HairlineSettingsList extends StatelessWidget {
       palette: p,
       motion: HairlineScope.of(context).motion,
       fullText: true,
+      textScaler: HairlineScope.of(context).textScaler,
       onHaptic: HairlineScope.of(context).onHaptic,
       child: LayoutBuilder(
         builder: (context, constraints) {
-          final usable = constraints.maxWidth;
-          var w = usable - 2 * HairlineTokens.columnMargin;
-          if (w > HairlineTokens.column) w = HairlineTokens.column;
-          return Scrollbar(
-            thumbVisibility: true,
-            thickness: HairlineTokens.scrollThumb,
-            radius: Radius.zero,
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.only(
-                top: HairlineTokens.settingsListStart,
-                bottom: HairlineTokens.settingsListEnd,
-              ),
-              child: Center(
-                child: SizedBox(
-                  width: w,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: hairlineRuled([
-                      for (final row in rows) _SettingsRowView(row: row, width: w),
-                    ]),
+          final w = hairlineColumnWidth(constraints.maxWidth);
+          return Stack(
+            children: [
+              SingleChildScrollView(
+                controller: _scroll,
+                padding: const EdgeInsets.only(
+                  top: HairlineTokens.settingsListStart,
+                  bottom: HairlineTokens.settingsListEnd,
+                ),
+                child: Center(
+                  child: SizedBox(
+                    width: w,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: hairlineRuled([
+                        for (final row in widget.rows)
+                          _SettingsRowView(row: row, width: w),
+                      ]),
+                    ),
                   ),
                 ),
               ),
-            ),
+              Positioned(
+                top: 0,
+                right: 0,
+                bottom: 0,
+                width: HairlineTokens.columnMargin,
+                child: AnimatedBuilder(
+                  animation: _scroll,
+                  builder: (context, _) {
+                    if (!_scroll.hasClients) return const SizedBox.shrink();
+                    final pos = _scroll.position;
+                    return HairlineScrollThumb(
+                      viewExtent: pos.viewportDimension,
+                      contentExtent:
+                          pos.maxScrollExtent + pos.viewportDimension,
+                      scroll: pos.pixels,
+                      maxScroll: pos.maxScrollExtent,
+                    );
+                  },
+                ),
+              ),
+            ],
           );
         },
       ),
@@ -220,7 +255,8 @@ class _SettingsRowView extends StatelessWidget {
     final size = context.hairlineSp(HairlineTokens.control);
     final style = HairlineType.control.copyWith(fontSize: size);
     final stacked = r.options.any((o) {
-      final room = (width / r.options.length - 12) / HairlineTokens.minSegmentFit;
+      final room =
+          (width / r.options.length - 12) / HairlineTokens.minSegmentFit;
       return hairlineMeasure(o, style, scaler) > room;
     });
     return _pad(
@@ -245,9 +281,7 @@ class _SettingsRowView extends StatelessWidget {
                 inGroup: true,
                 checked: i == r.selected,
                 child: ConstrainedBox(
-                  constraints: BoxConstraints(
-                    minHeight: _optionH(context),
-                  ),
+                  constraints: BoxConstraints(minHeight: _optionH(context)),
                   child: Row(
                     children: [
                       Expanded(
@@ -439,9 +473,7 @@ class _SettingsRowView extends StatelessWidget {
   ) {
     assert(HairlineRules.themesUngated);
     final n = r.themes.length;
-    var d = n == 0
-        ? 0.0
-        : (width - (n - 1) * HairlineTokens.swatchGapMin) / n;
+    var d = n == 0 ? 0.0 : (width - (n - 1) * HairlineTokens.swatchGapMin) / n;
     if (d > HairlineTokens.swatchMax) d = HairlineTokens.swatchMax;
     final gap = n > 1
         ? ((width - n * d) / (n - 1)).clamp(
@@ -457,6 +489,7 @@ class _SettingsRowView extends StatelessWidget {
           const SizedBox(height: HairlineTokens.swatchAbove),
           if (n > 0)
             Wrap(
+              alignment: WrapAlignment.center,
               spacing: gap,
               runSpacing: HairlineTokens.swatchGapMin,
               children: [

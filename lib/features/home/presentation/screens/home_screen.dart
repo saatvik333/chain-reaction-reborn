@@ -1,129 +1,99 @@
-import 'package:chain_reaction/core/constants/app_dimensions.dart';
-import 'package:chain_reaction/core/constants/breakpoints.dart';
-import 'package:chain_reaction/core/design/design.dart';
-import 'package:chain_reaction/features/home/presentation/widgets/home_bottom_bar.dart';
+import 'dart:async';
+import 'dart:math' as math;
+
 import 'package:chain_reaction/features/home/presentation/widgets/home_controls.dart';
 import 'package:chain_reaction/features/home/presentation/widgets/home_orb.dart';
+import 'package:chain_reaction/l10n/generated/app_localizations.dart';
+import 'package:chain_reaction/routing/routes.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:hairline/hairline.dart';
 
-/// How wide Home's controls get. Wider windows keep them this wide, centred.
-const double _controlsMaxWidth = 400;
-
-/// The home screen: one step, no header.
-///
-/// - **xs/sm**: one centred column, the orb above the controls.
-/// - **md+**: two panes, the orb on the left and the controls on the right.
-///
-/// Either way the content is centred on the screen's vertical centre line
-/// (the bottom bar's height is reserved above it too) and scrolls when the
-/// window or the text size leaves too little room. Back is the platform
-/// default: Home is the root page.
+/// Canvas-first lobby: minimal top utility bar (`Info` | title | `Settings`),
+/// centred game mark, and match setup with Play docked in the thumb zone.
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: context.palette.bg,
-      body: SafeArea(
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final twoPane = breakpointForWidth(
-              constraints.maxWidth,
-            ).supportsTwoPaneLayout;
-
-            return twoPane
-                ? const _TwoPaneLayout()
-                : const _ControlsPane(
-                    leading: HomeOrb(),
-                    horizontalPadding: AppDimensions.paddingM,
-                  );
-          },
+    final l10n = AppLocalizations.of(context)!;
+    return HairlineInstrumentPage(
+      topBar: HairlineTopBar(
+        leading: HairlineTopBarButton(
+          icon: const HairlineInfoIcon(),
+          label: l10n.infoTitle,
+          onTap: () => unawaited(context.pushNamed(AppRouteNames.info)),
+        ),
+        title: l10n.appName,
+        trailing: HairlineTopBarButton(
+          icon: const HairlineSettingsIcon(),
+          label: l10n.settingsTitle,
+          onTap: () => unawaited(context.pushNamed(AppRouteNames.settings)),
         ),
       ),
+      instrument: const _HomeLobby(),
     );
   }
 }
 
-/// The controls and the bottom bar. [leading] (the orb, in the single-column
-/// layout) sits above the controls, in the same centred block.
-class _ControlsPane extends StatelessWidget {
-  const _ControlsPane({
-    required this.horizontalPadding,
-    this.leading,
-  });
+class _HomeLobby extends StatelessWidget {
+  const _HomeLobby();
 
-  final Widget? leading;
-  final double horizontalPadding;
+  static const double _fillMinHeight = 620;
 
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        return SingleChildScrollView(
-          child: ConstrainedBox(
-            constraints: BoxConstraints(minHeight: constraints.maxHeight),
-            child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
+        final fill = constraints.maxHeight >= _fillMinHeight;
+        final identity = _HomeIdentity(
+          maxWidth: constraints.maxWidth,
+          maxHeight: fill ? math.max(140, constraints.maxHeight * 0.40) : 148,
+        );
+        const setup = HairlineColumn(child: HomeControls());
+        if (!fill) {
+          return HairlineCenteredScroll(
+            child: HairlineColumn(
               child: Column(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  // As tall as the bar below: the block between them is
-                  // centred on the whole screen.
-                  const SizedBox(height: HomeBottomBar.height),
-                  ConstrainedBox(
-                    constraints: const BoxConstraints(
-                      maxWidth: _controlsMaxWidth,
-                    ),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        if (leading != null) ...[
-                          Center(child: leading),
-                          const SizedBox(height: AppDimensions.paddingL),
-                        ],
-                        const HomeControls(),
-                      ],
-                    ),
+                  identity,
+                  const SizedBox(
+                    height: HairlineTokens.pad + HairlineTokens.gap,
                   ),
-                  ConstrainedBox(
-                    constraints: const BoxConstraints(
-                      maxWidth: _controlsMaxWidth,
-                    ),
-                    child: const HomeBottomBar(),
-                  ),
+                  const HomeControls(),
+                  const SizedBox(height: HairlineTokens.dockGap),
                 ],
               ),
             ),
-          ),
+          );
+        }
+        return Column(
+          children: [
+            Expanded(child: Center(child: identity)),
+            const SizedBox(height: HairlineTokens.pad + HairlineTokens.gap),
+            setup,
+            const SizedBox(height: HairlineTokens.dockGap),
+          ],
         );
       },
     );
   }
 }
 
-/// Orb on the left, controls on the right, both centred on the same line.
-class _TwoPaneLayout extends StatelessWidget {
-  const _TwoPaneLayout();
+class _HomeIdentity extends StatelessWidget {
+  const _HomeIdentity({required this.maxWidth, required this.maxHeight});
+
+  final double maxWidth;
+  final double maxHeight;
 
   @override
   Widget build(BuildContext context) {
-    return const Row(
-      children: [
-        Expanded(
-          child: Column(
-            children: [
-              SizedBox(height: HomeBottomBar.height),
-              Expanded(child: Center(child: HomeOrb())),
-              SizedBox(height: HomeBottomBar.height),
-            ],
-          ),
-        ),
-        Expanded(
-          child: _ControlsPane(horizontalPadding: AppDimensions.paddingXL),
-        ),
-      ],
+    final side = math.min(maxWidth, maxHeight);
+    final size = (side * 0.7).clamp(96.0, math.min(188.0, side)).toDouble();
+    return SizedBox.square(
+      dimension: size,
+      child: HomeOrb(maxSize: size),
     );
   }
 }

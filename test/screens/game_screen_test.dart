@@ -1,7 +1,5 @@
 import 'dart:async';
 
-import 'package:chain_reaction/core/design/design.dart';
-import 'package:chain_reaction/core/presentation/widgets/pill_button.dart';
 import 'package:chain_reaction/features/game/domain/entities/game_state.dart';
 import 'package:chain_reaction/features/game/domain/entities/player.dart';
 import 'package:chain_reaction/features/game/domain/logic/game_rules.dart';
@@ -14,6 +12,7 @@ import 'package:chain_reaction/routing/route_args.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hairline/hairline.dart';
 
 import '../features/game/presentation/game_fakes.dart';
 import '../features/settings/fake_settings_repository.dart';
@@ -38,7 +37,7 @@ GameState nearWin() {
   ];
   grid[0][0] = grid[0][0].copyWith(ownerId: 'player_1', atomCount: 1);
   grid[0][1] = grid[0][1].copyWith(ownerId: 'player_2', atomCount: 1);
-  return game.copyWith(grid: grid, turnCount: 2);
+  return game.copyWith(grid: grid, turnCount: 2, totalMoves: 2);
 }
 
 /// Plays the fastest win for player 1 on a fresh x_small board.
@@ -58,17 +57,38 @@ Future<void> chooseNewGame(WidgetTester tester, {required bool confirm}) async {
   await tester.tap(find.text('New game'));
   await tester.pump();
   expect(find.text(newGameQuestion), findsOneWidget);
-  await tester.tap(find.text(confirm ? 'Start over' : 'Keep playing'));
+  await tester.tap(find.text(confirm ? 'Start over' : 'Cancel'));
   await tester.pumpAndSettle();
 }
 
 /// The pill labelled [text].
 Finder pill(String text) =>
-    find.ancestor(of: find.text(text), matching: find.byType(PillButton));
+    find.ancestor(of: find.text(text), matching: find.byType(HairlinePill));
 
 /// Whether the control showing [text] has keyboard focus.
-bool hasFocus(WidgetTester tester, String text) =>
-    Focus.of(tester.element(find.text(text))).hasPrimaryFocus;
+bool hasFocus(WidgetTester tester, String text) {
+  final focused = FocusManager.instance.primaryFocus?.context;
+  if (focused is! Element) return false;
+  final target = tester.element(pill(text));
+  if (identical(focused, target)) return true;
+  var found = false;
+  focused.visitAncestorElements((ancestor) {
+    if (identical(ancestor, target)) {
+      found = true;
+      return false;
+    }
+    return true;
+  });
+  if (found) return true;
+  target.visitAncestorElements((ancestor) {
+    if (identical(ancestor, focused)) {
+      found = true;
+      return false;
+    }
+    return true;
+  });
+  return found;
+}
 
 /// The winner screen scrolls on the small test surface.
 Future<void> tapPlayAgain(WidgetTester tester) async {
@@ -77,9 +97,10 @@ Future<void> tapPlayAgain(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
-int orbsOnBoard(WidgetTester tester) => gameOf(
-  tester,
-)!.grid.expand((row) => row).fold(0, (sum, cell) => sum + cell.atomCount);
+int orbsOnBoard(WidgetTester tester) =>
+    gameOf(tester)!.grid
+        .expand((row) => row)
+        .fold(0, (sum, cell) => sum + cell.atomCount);
 
 void main() {
   testWidgets('starts a new game with default player names', (tester) async {
@@ -87,6 +108,24 @@ void main() {
 
     expect(find.byType(ScopedCellWidget), findsNWidgets(24));
     expect(find.text('Player 1'), findsOneWidget);
+    expect(find.text('—'), findsNothing);
+    final pause = tester.getRect(find.bySemanticsLabel('Pause game'));
+    final undo = tester.getRect(find.bySemanticsLabel('Undo move'));
+    expect(find.byType(HairlineTopBar), findsOneWidget);
+    expect(find.byType(HairlinePauseIcon), findsOneWidget);
+    expect(find.byType(HairlineUndoIcon), findsOneWidget);
+    expect(
+      tester.getSize(find.byType(HairlineUndoIcon)),
+      tester.getSize(find.byType(HairlinePauseIcon)),
+    );
+    expect(tester.getSize(find.byType(HairlineUndoIcon)), const Size(24, 24));
+    expect(pause.height, greaterThanOrEqualTo(HairlineTokens.touch));
+    expect(undo.height, greaterThanOrEqualTo(HairlineTokens.touch));
+    expect(undo.center.dy, closeTo(pause.center.dy, 1));
+    expect(
+      pause.center.dy,
+      closeTo(tester.getRect(find.text('Player 1')).center.dy, 2),
+    );
   });
 
   testWidgets('tapping a cell places an orb for the current player', (
@@ -99,6 +138,7 @@ void main() {
     final cell = gameOf(tester)!.grid[3][2];
     expect(cell.ownerId, 'player_1');
     expect(cell.atomCount, 1);
+    expect(find.text('Player 2 · 1'), findsNothing);
     expect(find.text('Player 2'), findsOneWidget);
   });
 
@@ -135,23 +175,19 @@ void main() {
     expect(cells.where((c) => c.isKeyboardSelected), isEmpty);
   });
 
-  testWidgets(
-    'the board is a single Tab stop',
-    (tester) async {
-      await pumpGameApp(tester, args: twoPlayers);
+  testWidgets('the board is a single Tab stop', (tester) async {
+    await pumpGameApp(tester, args: twoPlayers);
 
-      final visited = <FocusNode?>{};
-      for (var i = 0; i < 10; i++) {
-        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
-        await tester.pump();
-        visited.add(FocusManager.instance.primaryFocus);
-      }
+    final visited = <FocusNode?>{};
+    for (var i = 0; i < 10; i++) {
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pump();
+      visited.add(FocusManager.instance.primaryFocus);
+    }
 
-      // The pause button and the board; the undo button is disabled.
-      expect(visited, hasLength(2));
-    },
-    variant: TargetPlatformVariant.only(TargetPlatform.linux),
-  );
+    // The pause button and the board; the undo button is disabled.
+    expect(visited, hasLength(2));
+  }, variant: TargetPlatformVariant.only(TargetPlatform.linux));
 
   testWidgets('cells tell screen readers whether they can be played', (
     tester,
@@ -189,10 +225,7 @@ void main() {
 
     await tapCell(tester, 0, 0);
 
-    expect(
-      find.bySemanticsLabel("Player 2's turn"),
-      findsOneWidget,
-    );
+    expect(find.bySemanticsLabel("Player 2's turn"), findsOneWidget);
     expect(
       tester.getSemantics(find.bySemanticsLabel("Player 2's turn")),
       isSemantics(isLiveRegion: true),
@@ -259,6 +292,8 @@ void main() {
     expect(tester.takeException(), isNull);
 
     await openMenu(tester);
+    expect(find.text('—'), findsNothing);
+    expect(find.text('Paused'), findsOneWidget);
     expect(tester.takeException(), isNull);
     await tester.tap(find.text('New game'));
     await tester.pump();
@@ -397,31 +432,43 @@ void main() {
       expect(orbsOnBoard(tester), 1);
     });
 
-    testWidgets('New game asks in place: the answers take the places of the '
-        'actions, on the same page', (tester) async {
+    testWidgets('New game asks in place inside the pause sheet', (
+      tester,
+    ) async {
       await pumpGameApp(tester, args: twoPlayers);
       await openMenu(tester);
-      final page = ModalRoute.of(tester.element(find.text('Paused')));
-      final title = tester.getRect(find.text('Paused'));
-      final newGame = tester.getRect(pill('New game'));
-      final exitGame = tester.getRect(pill('Exit game'));
+      final sheet = ModalRoute.of(tester.element(find.text('Paused')));
 
       await tester.tap(find.text('New game'));
       await tester.pump();
 
       expect(find.text(newGameQuestion), findsOneWidget);
       expect(find.text('Resume'), findsNothing);
+      expect(find.text('Settings'), findsNothing);
       expect(find.text('Exit game'), findsNothing);
-      expect(tester.getRect(pill('Keep playing')), newGame);
-      expect(tester.getRect(pill('Start over')), exitGame);
-      expect(tester.getRect(find.text('Paused')), title);
-      expect(hasFocus(tester, 'Keep playing'), isTrue);
-      // No dialog: the question is on the pause page itself.
-      expect(page, isA<CanvasPageRoute<dynamic>>());
-      expect(ModalRoute.of(tester.element(find.text('Start over'))), page);
+      expect(find.widgetWithText(HairlinePill, 'Cancel'), findsOneWidget);
+      expect(find.widgetWithText(HairlinePill, 'Start over'), findsOneWidget);
+      expect(hasFocus(tester, 'Cancel'), isTrue);
+      expect(sheet, isA<ModalBottomSheetRoute<dynamic>>());
+      expect(ModalRoute.of(tester.element(find.text('Start over'))), sheet);
     });
 
-    testWidgets('Keep playing brings back the three actions and the game', (
+    testWidgets('pause pills share one width and height', (tester) async {
+      await pumpGameApp(tester, args: twoPlayers);
+      await openMenu(tester);
+      final resume = tester.getRect(pill('Resume'));
+      final settings = tester.getRect(pill('Settings'));
+      final next = tester.getRect(pill('New game'));
+      final exit = tester.getRect(pill('Exit game'));
+      expect(tester.widget<HairlinePill>(pill('Exit game')).destructive, isTrue);
+      for (final rect in [settings, next, exit]) {
+        expect(rect.width, closeTo(resume.width, 1));
+        expect(rect.height, closeTo(resume.height, 1));
+        expect(rect.left, closeTo(resume.left, 1));
+      }
+    });
+
+    testWidgets('Cancel brings back all four actions and the game', (
       tester,
     ) async {
       await pumpGameApp(tester, args: twoPlayers);
@@ -432,10 +479,10 @@ void main() {
       expect(find.byType(PauseMenu), findsOneWidget);
       expect(find.text(newGameQuestion), findsNothing);
       expect(find.text('Start over'), findsNothing);
-      for (final action in ['Resume', 'New game', 'Exit game']) {
+      for (final action in ['Resume', 'Settings', 'New game', 'Exit game']) {
         expect(find.text(action), findsOneWidget);
       }
-      expect(hasFocus(tester, 'New game'), isTrue);
+      expect(hasFocus(tester, 'Resume'), isTrue);
 
       await tester.tap(find.text('Resume'));
       await tester.pumpAndSettle();
@@ -480,7 +527,7 @@ void main() {
       );
 
       expect(gameOf(tester)!.grid[0][1].ownerId, 'player_2');
-      expect(find.text('P1'), findsOneWidget);
+      expect(find.text('P1 · 1'), findsOneWidget);
     });
 
     testWidgets('without a save, returns home', (tester) async {

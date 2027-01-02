@@ -5,8 +5,6 @@ import 'package:go_router/go_router.dart';
 
 /// A router with the real route names, nested under Home like the app's, whose
 /// pages are placeholders showing `<name> page`.
-///
-/// Extras pushed to the game route are recorded in [gameExtras].
 GoRouter buildHomeRouter({List<Object?>? gameExtras}) {
   GoRoute page(String path, String name) => GoRoute(
     path: path,
@@ -26,7 +24,6 @@ GoRouter buildHomeRouter({List<Object?>? gameExtras}) {
         routes: [
           page(AppRoutes.game, AppRouteNames.game),
           page(AppRoutes.settings, AppRouteNames.settings),
-          page(AppRoutes.shop, AppRouteNames.shop),
           page(AppRoutes.info, AppRouteNames.info),
         ],
       ),

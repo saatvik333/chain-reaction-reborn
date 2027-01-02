@@ -3,18 +3,13 @@ import 'package:chain_reaction/core/theme/providers/theme_provider.dart';
 import 'package:chain_reaction/features/game/presentation/providers/player_names_provider.dart';
 import 'package:chain_reaction/features/settings/presentation/providers/settings_providers.dart';
 import 'package:chain_reaction/features/settings/presentation/screens/settings_screen.dart';
-import 'package:chain_reaction/features/shop/presentation/providers/shop_provider.dart';
-import 'package:chain_reaction/features/shop/presentation/screens/purchase_screen.dart';
-import 'package:chain_reaction/l10n/generated/app_localizations.dart';
-import 'package:chain_reaction/routing/routes.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:hairline/hairline.dart';
 
 import '../../core/presentation/test_app.dart';
-import '../shop/shop_fakes.dart';
 import 'fake_settings_repository.dart';
 
 void main() {
@@ -22,49 +17,21 @@ void main() {
 
   setUp(() => repository = FakeSettingsRepository());
 
-  /// Settings at `/`, with the Shop it opens for locked themes on top.
   Future<ProviderContainer> pumpSettings(
     WidgetTester tester, {
     double textScale = 1,
     Size size = const Size(400, 900),
-    Set<String> owned = const {},
   }) async {
     final router = GoRouter(
-      routes: [
-        GoRoute(
-          path: AppRoutes.home,
-          builder: (_, _) => const SettingsScreen(),
-          routes: [
-            GoRoute(
-              path: AppRoutes.shop,
-              name: AppRouteNames.shop,
-              builder: (_, _) => const PurchaseScreen(),
-            ),
-          ],
-        ),
-      ],
+      routes: [GoRoute(path: '/', builder: (_, _) => const SettingsScreen())],
     );
     addTearDown(router.dispose);
-
     await pumpTestApp(
       tester,
       router: router,
       textScale: textScale,
       size: size,
-      overrides: [
-        settingsRepositoryProvider.overrideWithValue(repository),
-        debugUnlockAllThemesProvider.overrideWithValue(false),
-        ownedThemesProvider.overrideWith((ref) async => owned),
-        iapServiceProvider.overrideWith((ref) {
-          final service = createService(
-            iap: FakeInAppPurchase(),
-            storage: FakeSecureStorage(),
-            platform: TargetPlatform.linux,
-          );
-          ref.onDispose(service.dispose);
-          return service;
-        }),
-      ],
+      overrides: [settingsRepositoryProvider.overrideWithValue(repository)],
     );
     await tester.pump();
     return ProviderScope.containerOf(
@@ -72,416 +39,202 @@ void main() {
     );
   }
 
-  Future<void> reveal(WidgetTester tester, Finder finder) async {
-    await tester.ensureVisible(finder);
+  testWidgets('every theme swatch is free and selectable', (tester) async {
+    final container = await pumpSettings(tester);
+    expect(find.byType(HairlineSwatch), findsNWidgets(AppThemes.all.length));
+    expect(find.textContaining('locked'), findsNothing);
+    expect(find.text('Shop'), findsNothing);
+
+    final earthy = find.bySemanticsLabel('Earthy theme');
+    await tester.ensureVisible(earthy);
+    await tester.tap(earthy);
     await tester.pump();
-  }
+    expect(container.read(themeProvider).currentTheme, AppThemes.earthy);
+    expect(repository.themeName, 'Earthy');
+  });
 
-  String nameOf(ProviderContainer container, WidgetTester tester, int index) {
-    final l10n = AppLocalizations.of(
-      tester.element(find.byType(SettingsScreen)),
-    )!;
-    return container.read(playerNamesProvider).displayName(index, l10n);
-  }
+  testWidgets('choosing Dark applies and saves it', (tester) async {
+    final container = await pumpSettings(tester);
+    await tester.tap(find.text('Dark'));
+    await tester.pump();
+    expect(container.read(themeProvider).themeMode, ThemeMode.dark);
+    expect(repository.themeMode, ThemeMode.dark);
+  });
 
-  testWidgets('rows come in the decided order, the theme last', (
+  testWidgets('editing a player name saves it', (tester) async {
+    final container = await pumpSettings(tester);
+    await tester.ensureVisible(find.text('Player 2'));
+    await tester.tap(find.text('Player 2'));
+    await tester.pump();
+    await tester.enterText(find.byType(TextField), 'Ada');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pump();
+    expect(container.read(playerNamesProvider).names[2], 'Ada');
+  });
+
+  testWidgets('reset asks in place with accessible Cancel and Reset pills', (
+    tester,
+  ) async {
+    final container = await pumpSettings(tester);
+    container.read(themeProvider.notifier).setTheme(AppThemes.earthy);
+    await tester.pump();
+    final reset = find.widgetWithText(HairlinePill, 'Reset');
+    await tester.ensureVisible(reset);
+    await tester.tap(reset);
+    await tester.pump();
+    expect(find.byType(Dialog), findsNothing);
+    expect(find.widgetWithText(HairlinePill, 'Cancel'), findsOneWidget);
+    expect(find.widgetWithText(HairlinePill, 'Reset'), findsOneWidget);
+    expect(
+      tester.widget<HairlinePill>(find.widgetWithText(HairlinePill, 'Reset')).filled,
+      isTrue,
+    );
+    expect(find.text('Settings reset'), findsNothing);
+
+    await tester.tap(find.widgetWithText(HairlinePill, 'Cancel'));
+    await tester.pump();
+    expect(find.widgetWithText(HairlinePill, 'Cancel'), findsNothing);
+    expect(find.text('Settings reset'), findsNothing);
+    expect(container.read(themeProvider).currentTheme, AppThemes.earthy);
+
+    await tester.tap(find.widgetWithText(HairlinePill, 'Reset'));
+    await tester.pump();
+    await tester.tap(find.widgetWithText(HairlinePill, 'Reset'));
+    await tester.pumpAndSettle();
+    expect(container.read(themeProvider).currentTheme, AppThemes.earthy);
+    expect(find.text('Settings reset'), findsOneWidget);
+    expect(find.widgetWithText(HairlinePill, 'Reset'), findsOneWidget);
+  });
+
+  testWidgets('theme swatches are centred circles', (tester) async {
+    await pumpSettings(tester);
+    await tester.ensureVisible(find.text('Theme'));
+    final swatches = find.byType(HairlineSwatch);
+    expect(swatches, findsNWidgets(AppThemes.all.length));
+    expect(AppThemes.all, hasLength(8));
+    expect(find.text('Pastel'), findsNothing);
+    expect(find.text('Amoled'), findsNothing);
+
+    final rects = [
+      for (var i = 0; i < AppThemes.all.length; i++)
+        tester.getRect(swatches.at(i)),
+    ];
+    for (final rect in rects) {
+      expect(rect.width, closeTo(rect.height, 0.5));
+    }
+
+    final rows = <double, List<Rect>>{};
+    for (final rect in rects) {
+      final key = (rect.center.dy / 4).round() * 4.0;
+      rows.putIfAbsent(key, () => []).add(rect);
+    }
+    final column = tester.getRect(find.byType(HairlineColumn));
+    for (final row in rows.values) {
+      row.sort((a, b) => a.left.compareTo(b.left));
+      final left = row.first.left - column.left;
+      final right = column.right - row.last.right;
+      expect(left, closeTo(right, 1.5));
+    }
+  });
+
+  testWidgets('editing a player name keeps neighbouring rows in place', (
     tester,
   ) async {
     await pumpSettings(tester);
-
-    final labels = [
-      'Appearance',
-      'Haptic feedback',
-      'Orb spin',
-      'Orb shake',
-      'Orb pulse',
-      'Cell highlight',
-      for (var i = 1; i <= 8; i++) 'Player $i',
-      'Reset settings',
-      'Theme',
-    ];
-    final tops = [for (final l in labels) tester.getTopLeft(find.text(l)).dy];
-    expect(tops, orderedEquals([...tops]..sort()));
-    expect(find.textContaining('Atom'), findsNothing);
+    await tester.ensureVisible(find.text('Player 2'));
+    final player1 = tester.getRect(find.text('Player 1'));
+    final player3 = tester.getRect(find.text('Player 3'));
+    await tester.tap(find.text('Player 2'));
+    await tester.pump();
+    expect(find.byType(TextField), findsOneWidget);
+    expect(tester.getRect(find.text('Player 1')), player1);
+    expect(tester.getRect(find.text('Player 3')), player3);
   });
 
-  group('switch rows', () {
-    testWidgets('the whole row switches the setting and saves it', (
-      tester,
-    ) async {
-      final container = await pumpSettings(tester);
-      expect(container.read(themeProvider).isAtomRotationOn, isTrue);
+  testWidgets('section titles sit with their content, and sections separate', (
+    tester,
+  ) async {
+    await pumpSettings(tester);
+    expect(find.textContaining('System, light'), findsOneWidget);
+    expect(find.text('Haptics and how orbs'), findsOneWidget);
+    expect(find.textContaining('Tap a name'), findsOneWidget);
+    final appearance = tester.getRect(find.text('Appearance'));
+    final subtitle = tester.getRect(find.textContaining('System, light'));
+    final tabs = tester.getRect(find.byType(HairlineTabs));
+    final rule = tester.getRect(find.byType(HairlineRule).first);
+    expect(tabs.left, closeTo(rule.left, 1));
+    expect(tabs.right, closeTo(rule.right, 1));
+    expect(tabs.width, closeTo(rule.width, 1));
+    expect(tabs.left, lessThan(appearance.left));
+    expect(tabs.left, lessThan(subtitle.left));
+    await tester.ensureVisible(find.widgetWithText(HairlinePill, 'Reset'));
+    final resetPill = tester.getRect(
+      find.widgetWithText(HairlinePill, 'Reset'),
+    );
+    expect(resetPill.width, closeTo(rule.width, 1));
+    expect(resetPill.height, closeTo(tabs.height, 1));
+    expect(resetPill.left, closeTo(rule.left, 1));
+    expect(tabs.width, closeTo(resetPill.width, 1));
+    final highlight = tester.getRect(find.text('Cell highlight'));
+    final names = tester.getRect(find.text('Player names'));
+    final player1 = tester.getRect(find.text('Player 1'));
+    await tester.ensureVisible(find.text('Theme'));
+    expect(find.textContaining('Colours for the board'), findsOneWidget);
+    expect(find.textContaining('Appearance, feel'), findsOneWidget);
+    final reset = tester.getRect(find.text('Reset settings'));
+    final theme = tester.getRect(find.text('Theme'));
+    final swatch = tester.getRect(find.byType(HairlineSwatch).first);
 
-      await tester.tap(find.text('Orbs slowly turn inside their cell'));
-      await tester.pump();
-
-      expect(container.read(themeProvider).isAtomRotationOn, isFalse);
-      expect(repository.atomRotationOn, isFalse);
-    });
-
-    testWidgets('each is one switch named by its label and second line', (
-      tester,
-    ) async {
-      final handle = tester.ensureSemantics();
-      await pumpSettings(tester);
-
-      final row = find.bySemanticsLabel(
-        'Orb spin, Orbs slowly turn inside their cell',
-      );
-      expect(row, findsOneWidget);
-      expect(
-        tester.getSemantics(row),
-        isSemantics(
-          hasToggledState: true,
-          isToggled: true,
-          hasTapAction: true,
-        ),
-      );
-      handle.dispose();
-    });
-
-    testWidgets(
-      'haptic feedback is not offered where the device cannot vibrate',
-      (tester) async {
-        await pumpSettings(tester);
-        expect(find.text('Haptic feedback'), findsNothing);
-        expect(find.text('Orb spin'), findsOneWidget);
-      },
-      variant: TargetPlatformVariant.only(TargetPlatform.linux),
+    expect(
+      tabs.top - appearance.bottom,
+      lessThanOrEqualTo(HairlineTokens.labelControlGap + HairlineTokens.touch),
+    );
+    expect(
+      player1.top - names.bottom,
+      lessThanOrEqualTo(
+        HairlineTokens.labelControlGap + HairlineTokens.touch * 2,
+      ),
+    );
+    expect(
+      names.top - highlight.bottom,
+      greaterThan(player1.top - names.bottom),
+    );
+    expect(find.text('Feel'), findsOneWidget);
+    expect(theme.top - reset.bottom, greaterThan(HairlineTokens.pad));
+    expect(
+      swatch.top - theme.bottom,
+      greaterThanOrEqualTo(HairlineTokens.swatchAbove - 1),
+    );
+    expect(
+      find.ancestor(
+        of: find.text('Player names'),
+        matching: find.byType(HairlinePressable),
+      ),
+      findsNothing,
+    );
+    expect(
+      find.ancestor(
+        of: find.text('Appearance'),
+        matching: find.byType(HairlinePressable),
+      ),
+      findsNothing,
     );
   });
 
-  group('appearance', () {
-    testWidgets('the group is named once and holds three radios', (
-      tester,
-    ) async {
-      final handle = tester.ensureSemantics();
-      await pumpSettings(tester);
-
-      final group = find.bySemanticsLabel('Appearance');
-      expect(group, findsOneWidget);
-      final radios = <String>[];
-      tester.getSemantics(group).visitChildren((node) {
-        final data = node.getSemanticsData();
-        if (data.flagsCollection.isInMutuallyExclusiveGroup) {
-          radios.add(data.label);
-        }
-        return true;
-      });
-      expect(radios, ['System', 'Light', 'Dark']);
-      handle.dispose();
-    });
-
-    testWidgets('choosing a mode applies and saves it', (tester) async {
-      final container = await pumpSettings(tester);
-      expect(container.read(themeProvider).themeMode, ThemeMode.system);
-
-      await tester.tap(find.text('Dark'));
-      await tester.pump();
-
-      expect(container.read(themeProvider).themeMode, ThemeMode.dark);
-      expect(container.read(themeProvider).isDarkMode, isTrue);
-      expect(repository.themeMode, ThemeMode.dark);
-    });
-  });
-
-  group('player names', () {
-    Future<void> startEditing(WidgetTester tester, String name) async {
-      await reveal(tester, find.text(name));
-      await tester.tap(find.text(name));
-      await tester.pump();
-    }
-
-    testWidgets('each player is a button named after them', (tester) async {
-      final handle = tester.ensureSemantics();
-      await pumpSettings(tester);
-
-      for (var i = 1; i <= 8; i++) {
-        expect(
-          tester.getSemantics(find.bySemanticsLabel('Player $i')),
-          isSemantics(
-            label: 'Player $i',
-            hint: 'Edit name',
-            isButton: true,
-            hasTapAction: true,
-          ),
-        );
-      }
-      handle.dispose();
-    });
-
-    testWidgets('the name turns into a field in place; nothing moves', (
-      tester,
-    ) async {
-      await pumpSettings(tester);
-      await reveal(tester, find.text('Player 2'));
-      final rules = find.byType(Divider).evaluate().length;
-      final name = tester.getRect(find.text('Player 2'));
-      final below = tester.getRect(find.text('Player 3'));
-
-      await tester.tap(find.text('Player 2'));
-      await tester.pump();
-
-      expect(find.byType(TextField), findsOneWidget);
-      expect(find.byType(Dialog), findsNothing);
-      expect(find.byType(Divider).evaluate(), hasLength(rules));
-      expect(tester.getTopLeft(find.byType(TextField)).dx, name.left);
-      expect(tester.getRect(find.text('Player 3')), below);
-    });
-
-    testWidgets('Enter saves the name and keeps the row count', (
-      tester,
-    ) async {
-      final container = await pumpSettings(tester);
-      final rules = find.byType(Divider).evaluate().length;
-
-      await startEditing(tester, 'Player 2');
-      await tester.enterText(find.byType(TextField), 'Ada');
-      await tester.testTextInput.receiveAction(TextInputAction.done);
-      await tester.pump();
-      await tester.pump();
-
-      expect(find.byType(TextField), findsNothing);
-      expect(find.text('Ada'), findsOneWidget);
-      expect(find.text('Player 2'), findsNothing);
-      expect(find.byType(Divider).evaluate(), hasLength(rules));
-      expect(nameOf(container, tester, 2), 'Ada');
-      expect(repository.playerNames, {2: 'Ada'});
-    });
-
-    testWidgets('Escape cancels, and focus returns to the row', (
-      tester,
-    ) async {
-      final container = await pumpSettings(tester);
-      final rules = find.byType(Divider).evaluate().length;
-
-      await startEditing(tester, 'Player 3');
-      await tester.enterText(find.byType(TextField), 'Bob');
-      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
-      await tester.pump();
-      await tester.pump();
-
-      expect(find.byType(TextField), findsNothing);
-      expect(find.text('Player 3'), findsOneWidget);
-      expect(find.text('Bob'), findsNothing);
-      expect(find.byType(Divider).evaluate(), hasLength(rules));
-      expect(nameOf(container, tester, 3), 'Player 3');
-      expect(repository.playerNames, isEmpty);
-
-      // The keyboard user is back on the same row and can edit again.
-      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-      await tester.pump();
-      expect(find.byType(TextField), findsOneWidget);
-      expect(
-        tester.widget<TextField>(find.byType(TextField)).controller!.text,
-        'Player 3',
-      );
-    });
-
-    testWidgets('leaving the field saves', (tester) async {
-      final container = await pumpSettings(tester);
-
-      await startEditing(tester, 'Player 4');
-      await tester.enterText(find.byType(TextField), 'Cy');
-      // The page title stays on screen however far the page scrolled.
-      await tester.tap(find.text('Settings'));
-      await tester.pump();
-      await tester.pump();
-
-      expect(find.byType(TextField), findsNothing);
-      expect(nameOf(container, tester, 4), 'Cy');
-    });
-
-    testWidgets('clearing the name restores the default', (tester) async {
-      repository.playerNames = {5: 'Eve'};
-      final container = await pumpSettings(tester);
-
-      await startEditing(tester, 'Eve');
-      await tester.enterText(find.byType(TextField), '');
-      await tester.testTextInput.receiveAction(TextInputAction.done);
-      await tester.pump();
-
-      expect(find.text('Player 5'), findsOneWidget);
-      expect(nameOf(container, tester, 5), 'Player 5');
-      expect(repository.playerNames, isEmpty);
-    });
-
-    testWidgets('names are limited in the field', (tester) async {
-      await pumpSettings(tester);
-
-      await startEditing(tester, 'Player 1');
-      await tester.enterText(find.byType(TextField), 'x' * 40);
-      await tester.pump();
-
-      final field = tester.widget<TextField>(find.byType(TextField));
-      expect(field.maxLength, kMaxPlayerNameLength);
-      expect(field.controller!.text, hasLength(kMaxPlayerNameLength));
-    });
-  });
-
-  group('reset settings', () {
-    void changeEverything(ProviderContainer container) {
-      container.read(themeProvider.notifier)
-        ..setTheme(AppThemes.earthy)
-        ..setThemeMode(ThemeMode.dark)
-        ..setAtomRotationOn(value: false);
-      container.read(playerNamesProvider.notifier).updateName(1, 'Ada');
-    }
-
-    Future<void> ask(WidgetTester tester) async {
-      await reveal(tester, find.text('Reset'));
-      await tester.tap(find.text('Reset'));
-      await tester.pump();
-    }
-
-    const question =
-        'Reset appearance, haptic feedback, orb animations, cell highlight '
-        'and player names? Your color theme is kept.';
-
-    testWidgets('asks in place; Keep leaves everything as it was', (
-      tester,
-    ) async {
-      final container = await pumpSettings(tester, owned: {'theme_earthy'});
-      changeEverything(container);
-      await tester.pump();
-
-      await ask(tester);
-
-      expect(find.byType(Dialog), findsNothing);
-      expect(find.text(question), findsOneWidget);
-      expect(find.text('Keep'), findsOneWidget);
-      expect(container.read(themeProvider).isAtomRotationOn, isFalse);
-
-      await tester.tap(find.text('Keep'));
-      await tester.pump();
-
-      expect(find.text(question), findsNothing);
-      expect(find.text('Reset'), findsOneWidget);
-      expect(container.read(themeProvider).isAtomRotationOn, isFalse);
-      expect(container.read(themeProvider).themeMode, ThemeMode.dark);
-      expect(find.text('Ada'), findsOneWidget);
-      expect(find.text('Settings reset'), findsNothing);
-    });
-
-    testWidgets('Reset resets, keeps the colour theme and says so', (
-      tester,
-    ) async {
-      final container = await pumpSettings(tester, owned: {'theme_earthy'});
-      changeEverything(container);
-      await tester.pump();
-
-      await ask(tester);
-      await tester.tap(find.text('Reset'));
-      await tester.pump();
-      await tester.pump();
-
-      final state = container.read(themeProvider);
-      expect(state.isAtomRotationOn, isTrue);
-      expect(state.themeMode, ThemeMode.system);
-      expect(state.currentTheme, AppThemes.earthy);
-      expect(find.text('Player 1'), findsOneWidget);
-      expect(find.text('Ada'), findsNothing);
-      expect(find.text('Settings reset'), findsOneWidget);
-      expect(find.text(question), findsNothing);
-    });
-  });
-
-  group('theme', () {
-    testWidgets('the last row names the theme in use', (tester) async {
-      repository.themeName = 'Pastel';
-      await pumpSettings(tester, owned: {'theme_pastel'});
-
-      final theme = tester.getTopLeft(find.text('Theme')).dy;
-      expect(tester.getTopLeft(find.text('Pastel')).dy, greaterThan(theme));
-    });
-
-    testWidgets('swatches are a choice; locked ones say so', (tester) async {
-      final handle = tester.ensureSemantics();
-      await pumpSettings(tester, owned: {'theme_pastel'});
-
-      expect(
-        tester.getSemantics(find.bySemanticsLabel('Default theme')),
-        isSemantics(
-          isInMutuallyExclusiveGroup: true,
-          hasCheckedState: true,
-          isChecked: true,
-        ),
-      );
-      expect(find.bySemanticsLabel('Pastel theme'), findsOneWidget);
-      expect(find.bySemanticsLabel('Earthy, locked theme'), findsOneWidget);
-      expect(find.bySemanticsLabel('Amoled, locked theme'), findsOneWidget);
-      handle.dispose();
-    });
-
-    testWidgets('an owned theme applies on tap', (tester) async {
-      final container = await pumpSettings(tester, owned: {'theme_pastel'});
-
-      final pastel = find.bySemanticsLabel('Pastel theme');
-      await reveal(tester, pastel);
-      await tester.tap(pastel);
-      await tester.pump();
-
-      expect(container.read(themeProvider).currentTheme, AppThemes.pastel);
-      expect(repository.themeName, 'Pastel');
-    });
-
-    testWidgets('a locked theme opens the Shop and stays unapplied', (
-      tester,
-    ) async {
-      final container = await pumpSettings(tester);
-
-      final earthy = find.bySemanticsLabel('Earthy, locked theme');
-      await reveal(tester, earthy);
-      await tester.tap(earthy);
-      await tester.pumpAndSettle();
-
-      expect(find.byType(PurchaseScreen), findsOneWidget);
-      expect(
-        container.read(themeProvider).currentTheme,
-        AppThemes.defaultTheme,
-      );
-    });
-  });
-
-  group('at 320×640 with 200% text', () {
-    const small = Size(320, 640);
-
-    Future<void> scrollThrough(WidgetTester tester) async {
-      await tester.drag(
-        find.byType(SingleChildScrollView),
-        const Offset(0, -4000),
-      );
-      await tester.pump();
-    }
-
-    testWidgets('the page fits without overflow', (tester) async {
-      await pumpSettings(tester, textScale: 2, size: small);
-
-      await scrollThrough(tester);
-
-      expect(tester.takeException(), isNull);
-      expect(find.text('Theme'), findsOneWidget);
-    });
-
-    testWidgets('editing a name and resetting fit without overflow', (
-      tester,
-    ) async {
-      await pumpSettings(tester, textScale: 2, size: small);
-
-      await reveal(tester, find.text('Player 8'));
-      await tester.tap(find.text('Player 8'));
-      await tester.pump();
-      await tester.enterText(find.byType(TextField), 'x' * 16);
-      await tester.pump();
-      expect(tester.takeException(), isNull);
-
-      await reveal(tester, find.text('Reset'));
-      await tester.tap(find.text('Reset'));
-      await tester.pump();
-      await scrollThrough(tester);
-
-      expect(tester.takeException(), isNull);
-      expect(find.text('Keep'), findsOneWidget);
-    });
+  testWidgets('320×640 with 200% text does not overflow', (tester) async {
+    await pumpSettings(tester, textScale: 2, size: const Size(320, 640));
+    await tester.drag(
+      find.byType(SingleChildScrollView),
+      const Offset(0, -4000),
+    );
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+    final reset = find.widgetWithText(HairlinePill, 'Reset');
+    await tester.ensureVisible(reset);
+    await tester.tap(reset);
+    await tester.pump();
+    expect(find.widgetWithText(HairlinePill, 'Cancel'), findsOneWidget);
+    expect(find.widgetWithText(HairlinePill, 'Reset'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }

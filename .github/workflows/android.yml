@@ -21,10 +21,18 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+      - name: Install native test dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libgtk-3-dev libx11-dev libxi-dev
+
       - uses: ./.github/actions/setup-flutter
 
       - name: Analyze
         run: flutter analyze --no-fatal-infos
+
+      - name: Test Hairline package
+        run: cd packages/hairline && flutter test
 
       - name: Run tests
         run: flutter test --coverage

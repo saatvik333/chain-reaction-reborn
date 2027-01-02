@@ -2,7 +2,7 @@ class AppDimensions {
   // Design system: flat colour, hairlines, one accent, circles and pills,
   // one centred column (see architecture.md "Design system").
 
-  /// The reading column (settings, shop, info) is at most this wide.
+  /// The reading column (settings, info) is at most this wide.
   static const double column = 560;
 
   /// Rules between rows and outlines of containers.

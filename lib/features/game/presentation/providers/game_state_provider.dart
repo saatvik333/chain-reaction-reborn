@@ -32,11 +32,11 @@ bool canHumanPlace(GameRules rules, GameState? state, int x, int y) =>
 /// The save is written at every turn boundary and deleted when the game ends.
 @riverpod
 class GameNotifier extends _$GameNotifier {
-  late final PlaceAtomUseCase _placeAtom;
-  late final GameRules _gameRules;
-  late final AIService _aiService;
-  late final GameRepository _gameRepository;
-  late final HapticService _hapticService;
+  PlaceAtomUseCase get _placeAtom => ref.read(placeAtomUseCaseProvider);
+  GameRules get _gameRules => ref.read(gameRulesProvider);
+  AIService get _aiService => ref.read(aiServiceProvider);
+  GameRepository get _gameRepository => ref.read(gameRepositoryProvider);
+  HapticService get _hapticService => ref.read(hapticServiceProvider);
 
   StreamSubscription<GameState>? _move;
 
@@ -59,12 +59,6 @@ class GameNotifier extends _$GameNotifier {
 
   @override
   GameState? build() {
-    _placeAtom = ref.watch(placeAtomUseCaseProvider);
-    _gameRules = ref.watch(gameRulesProvider);
-    _aiService = ref.watch(aiServiceProvider);
-    _gameRepository = ref.watch(gameRepositoryProvider);
-    _hapticService = ref.watch(hapticServiceProvider);
-
     ref.onDispose(() {
       _epoch++;
       _cancelMove();
@@ -130,7 +124,7 @@ class GameNotifier extends _$GameNotifier {
     }
     final previous = _history.removeLast();
     state = previous;
-    unawaited(_save(previous));
+    unawaited(previous.totalMoves > 0 ? _save(previous) : _clearSave());
   }
 
   bool get canUndo => _history.isNotEmpty;
@@ -294,6 +288,7 @@ class GameNotifier extends _$GameNotifier {
   }
 
   Future<void> _save(GameState turn) async {
+    if (turn.totalMoves <= 0) return;
     await _gameRepository.saveGame(turn);
     if (ref.mounted) ref.invalidate(savedGameProvider);
   }

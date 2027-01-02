@@ -35,12 +35,12 @@ void main() {
     test('restores the saved mode and colour theme', () async {
       repository
         ..themeMode = ThemeMode.light
-        ..themeName = AppThemes.amoled.name;
+        ..themeName = AppThemes.notte.name;
       await start();
 
       expect(state().themeMode, ThemeMode.light);
       expect(state().isDarkMode, isFalse);
-      expect(state().currentTheme, AppThemes.amoled);
+      expect(state().currentTheme, AppThemes.notte);
     });
 
     test('setThemeMode resolves and persists the choice', () async {
@@ -107,7 +107,7 @@ void main() {
     test('restores defaults but keeps the colour theme', () async {
       await start();
       notifier()
-        ..setTheme(AppThemes.pastel)
+        ..setTheme(AppThemes.earthy)
         ..setThemeMode(ThemeMode.dark)
         ..setHapticOn(value: false)
         ..setAtomRotationOn(value: false)
@@ -117,14 +117,14 @@ void main() {
 
       await notifier().resetSettings();
 
-      expect(state().currentTheme, AppThemes.pastel);
+      expect(state().currentTheme, AppThemes.earthy);
       expect(state().themeMode, ThemeMode.system);
       expect(state().isHapticOn, isTrue);
       expect(state().isAtomRotationOn, isTrue);
       expect(state().isAtomVibrationOn, isTrue);
       expect(state().isAtomBreathingOn, isTrue);
       expect(state().isCellHighlightOn, isTrue);
-      expect(repository.themeName, AppThemes.pastel.name);
+      expect(repository.themeName, AppThemes.earthy.name);
       expect(repository.themeMode, isNull);
     });
   });

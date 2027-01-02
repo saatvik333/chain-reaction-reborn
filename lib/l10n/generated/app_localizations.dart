@@ -77,8 +77,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -86,9 +85,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -139,7 +136,7 @@ abstract class AppLocalizations {
   /// No description provided for @gridSizeXSmall.
   ///
   /// In en, this message translates to:
-  /// **'Extra small'**
+  /// **'X Small'**
   String get gridSizeXSmall;
 
   /// No description provided for @gridSizeSmall.
@@ -163,7 +160,7 @@ abstract class AppLocalizations {
   /// No description provided for @gridSizeXLarge.
   ///
   /// In en, this message translates to:
-  /// **'Extra large'**
+  /// **'X Large'**
   String get gridSizeXLarge;
 
   /// No description provided for @paused.
@@ -238,6 +235,24 @@ abstract class AppLocalizations {
   /// **'Appearance'**
   String get themeModeTitle;
 
+  /// No description provided for @appearanceSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'System, light, or dark'**
+  String get appearanceSubtitle;
+
+  /// No description provided for @feelLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Feel'**
+  String get feelLabel;
+
+  /// No description provided for @feelSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Haptics and how orbs move'**
+  String get feelSubtitle;
+
   /// No description provided for @themeModeSystem.
   ///
   /// In en, this message translates to:
@@ -274,6 +289,12 @@ abstract class AppLocalizations {
   /// **'Reset settings'**
   String get resetSettings;
 
+  /// No description provided for @resetSettingsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance, feel, and player names'**
+  String get resetSettingsSubtitle;
+
   /// No description provided for @resetSettingsConfirm.
   ///
   /// In en, this message translates to:
@@ -286,23 +307,23 @@ abstract class AppLocalizations {
   /// **'Settings reset'**
   String get settingsResetDone;
 
-  /// No description provided for @resetSettingsQuestion.
+  /// No description provided for @resetSettingsHold.
   ///
   /// In en, this message translates to:
-  /// **'Reset appearance, haptic feedback, orb animations, cell highlight and player names? Your color theme is kept.'**
-  String get resetSettingsQuestion;
-
-  /// No description provided for @keepSettings.
-  ///
-  /// In en, this message translates to:
-  /// **'Keep'**
-  String get keepSettings;
+  /// **'Hold'**
+  String get resetSettingsHold;
 
   /// No description provided for @themeSettingLabel.
   ///
   /// In en, this message translates to:
   /// **'Theme'**
   String get themeSettingLabel;
+
+  /// No description provided for @themeSettingSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Colours for the board and the interface'**
+  String get themeSettingSubtitle;
 
   /// No description provided for @orbSpin.
   ///
@@ -352,29 +373,23 @@ abstract class AppLocalizations {
   /// **'Tint cells that hold orbs'**
   String get cellHighlightSubtitle;
 
+  /// No description provided for @playerNamesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Player names'**
+  String get playerNamesLabel;
+
+  /// No description provided for @playerNamesSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a name to edit it'**
+  String get playerNamesSubtitle;
+
   /// No description provided for @editPlayerTitle.
   ///
   /// In en, this message translates to:
   /// **'Edit player {index}'**
   String editPlayerTitle(int index);
-
-  /// No description provided for @shopTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Shop'**
-  String get shopTitle;
-
-  /// No description provided for @restorePurchasesText.
-  ///
-  /// In en, this message translates to:
-  /// **'Bought theme packs before, or on another device? Restore them here.'**
-  String get restorePurchasesText;
-
-  /// No description provided for @restorePurchasesButton.
-  ///
-  /// In en, this message translates to:
-  /// **'Restore purchases'**
-  String get restorePurchasesButton;
 
   /// No description provided for @infoTitle.
   ///
@@ -550,6 +565,12 @@ abstract class AppLocalizations {
   /// **'Continue game'**
   String get continueGame;
 
+  /// No description provided for @coffeeSupport.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional support for Saatvik'**
+  String get coffeeSupport;
+
   /// No description provided for @difficultyLabel.
   ///
   /// In en, this message translates to:
@@ -686,23 +707,11 @@ abstract class AppLocalizations {
   /// **'Edit name'**
   String get editPlayerNameHint;
 
-  /// No description provided for @ownedLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Owned'**
-  String get ownedLabel;
-
   /// No description provided for @buyCoffee.
   ///
   /// In en, this message translates to:
-  /// **'Buy me a coffee'**
+  /// **'Buy Me a Coffee'**
   String get buyCoffee;
-
-  /// No description provided for @supportDeveloper.
-  ///
-  /// In en, this message translates to:
-  /// **'A one-off tip to support development'**
-  String get supportDeveloper;
 
   /// No description provided for @openLabel.
   ///
@@ -710,191 +719,11 @@ abstract class AppLocalizations {
   /// **'Open'**
   String get openLabel;
 
-  /// No description provided for @restoringPurchases.
-  ///
-  /// In en, this message translates to:
-  /// **'Restoring…'**
-  String get restoringPurchases;
-
-  /// No description provided for @lockedThemeLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'{themeName}, locked theme'**
-  String lockedThemeLabel(Object themeName);
-
   /// No description provided for @themeLabel.
   ///
   /// In en, this message translates to:
   /// **'{themeName} theme'**
   String themeLabel(Object themeName);
-
-  /// No description provided for @themePackTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'{themeName} theme pack'**
-  String themePackTitle(Object themeName);
-
-  /// No description provided for @buy.
-  ///
-  /// In en, this message translates to:
-  /// **'Buy'**
-  String get buy;
-
-  /// No description provided for @purchasesUnsupported.
-  ///
-  /// In en, this message translates to:
-  /// **'Purchases are available in the Android app.'**
-  String get purchasesUnsupported;
-
-  /// No description provided for @shopLoading.
-  ///
-  /// In en, this message translates to:
-  /// **'Loading…'**
-  String get shopLoading;
-
-  /// No description provided for @shopLoadFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Couldn\'t load the shop. Check your connection and try again.'**
-  String get shopLoadFailed;
-
-  /// No description provided for @shopRetry.
-  ///
-  /// In en, this message translates to:
-  /// **'Retry'**
-  String get shopRetry;
-
-  /// No description provided for @shopItemLoadFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Couldn\'t load'**
-  String get shopItemLoadFailed;
-
-  /// No description provided for @themePackLocked.
-  ///
-  /// In en, this message translates to:
-  /// **'Locked'**
-  String get themePackLocked;
-
-  /// No description provided for @themeInUse.
-  ///
-  /// In en, this message translates to:
-  /// **'In use'**
-  String get themeInUse;
-
-  /// No description provided for @useTheme.
-  ///
-  /// In en, this message translates to:
-  /// **'Use'**
-  String get useTheme;
-
-  /// No description provided for @restoreButton.
-  ///
-  /// In en, this message translates to:
-  /// **'Restore'**
-  String get restoreButton;
-
-  /// No description provided for @productUnavailableLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Unavailable'**
-  String get productUnavailableLabel;
-
-  /// No description provided for @purchasingLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Purchasing…'**
-  String get purchasingLabel;
-
-  /// No description provided for @purchasePendingLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Pending'**
-  String get purchasePendingLabel;
-
-  /// No description provided for @themeUnlocked.
-  ///
-  /// In en, this message translates to:
-  /// **'{themeName} theme pack unlocked'**
-  String themeUnlocked(Object themeName);
-
-  /// No description provided for @coffeeThanks.
-  ///
-  /// In en, this message translates to:
-  /// **'Thanks for the coffee!'**
-  String get coffeeThanks;
-
-  /// No description provided for @purchasePending.
-  ///
-  /// In en, this message translates to:
-  /// **'Payment pending. Your purchase unlocks once the payment clears.'**
-  String get purchasePending;
-
-  /// No description provided for @purchaseCancelled.
-  ///
-  /// In en, this message translates to:
-  /// **'Purchase cancelled'**
-  String get purchaseCancelled;
-
-  /// No description provided for @purchaseFailedAlreadyOwned.
-  ///
-  /// In en, this message translates to:
-  /// **'You already own this. Restoring your purchases…'**
-  String get purchaseFailedAlreadyOwned;
-
-  /// No description provided for @purchaseFailedNetwork.
-  ///
-  /// In en, this message translates to:
-  /// **'Couldn\'t reach the store. Check your connection and try again.'**
-  String get purchaseFailedNetwork;
-
-  /// No description provided for @purchaseFailedStoreUnavailable.
-  ///
-  /// In en, this message translates to:
-  /// **'The store isn\'t available on this device.'**
-  String get purchaseFailedStoreUnavailable;
-
-  /// No description provided for @purchaseFailedProductUnavailable.
-  ///
-  /// In en, this message translates to:
-  /// **'This item isn\'t available right now.'**
-  String get purchaseFailedProductUnavailable;
-
-  /// No description provided for @purchaseFailedVerification.
-  ///
-  /// In en, this message translates to:
-  /// **'This purchase couldn\'t be verified, so it wasn\'t completed.'**
-  String get purchaseFailedVerification;
-
-  /// No description provided for @purchaseFailedNotSaved.
-  ///
-  /// In en, this message translates to:
-  /// **'Couldn\'t save this purchase on your device. It will be restored the next time you open the app.'**
-  String get purchaseFailedNotSaved;
-
-  /// No description provided for @purchaseFailedNotStarted.
-  ///
-  /// In en, this message translates to:
-  /// **'Couldn\'t open the store. Try again.'**
-  String get purchaseFailedNotStarted;
-
-  /// No description provided for @purchaseFailedUnknown.
-  ///
-  /// In en, this message translates to:
-  /// **'The purchase didn\'t go through. Try again.'**
-  String get purchaseFailedUnknown;
-
-  /// Result of a restore the user asked for: how many theme packs the store confirmed.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =0{Nothing to restore} =1{Restored 1 theme pack} other{Restored {count} theme packs}}'**
-  String restoreCompleted(int count);
-
-  /// No description provided for @restoreFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Couldn\'t restore purchases. Check your connection and try again.'**
-  String get restoreFailed;
 
   /// No description provided for @routeErrorTitle.
   ///

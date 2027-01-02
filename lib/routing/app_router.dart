@@ -1,12 +1,9 @@
-import 'package:chain_reaction/core/constants/app_dimensions.dart';
-import 'package:chain_reaction/core/design/design.dart';
-import 'package:chain_reaction/core/presentation/widgets/pill_button.dart';
+import 'package:chain_reaction/features/game/presentation/providers/game_providers.dart';
 import 'package:chain_reaction/features/game/presentation/screens/game_screen.dart';
 import 'package:chain_reaction/features/game/presentation/screens/winner_screen.dart';
 import 'package:chain_reaction/features/home/presentation/screens/home_screen.dart';
 import 'package:chain_reaction/features/home/presentation/screens/info_screen.dart';
 import 'package:chain_reaction/features/settings/presentation/screens/settings_screen.dart';
-import 'package:chain_reaction/features/shop/presentation/screens/purchase_screen.dart';
 import 'package:chain_reaction/l10n/generated/app_localizations.dart';
 import 'package:chain_reaction/routing/route_args.dart';
 import 'package:chain_reaction/routing/routes.dart';
@@ -14,6 +11,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:hairline/hairline.dart';
 
 /// Provider for the GoRouter instance.
 ///
@@ -29,18 +27,25 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.home,
         name: AppRouteNames.home,
-        pageBuilder: (context, state) =>
-            _page(context, state, const HomeScreen()),
+        pageBuilder: (context, state) => _page(context, state, const HomeScreen()),
         routes: [
           GoRoute(
             path: AppRoutes.game,
             name: AppRouteNames.game,
-            redirect: (context, state) =>
-                state.extra is GameRouteArgs ? null : AppRoutes.home,
+            redirect: (context, state) {
+              if (state.extra is GameRouteArgs) return null;
+              return ref.read(savedGameProvider) != null
+                  ? null
+                  : AppRoutes.home;
+            },
             pageBuilder: (context, state) => _page(
               context,
               state,
-              GameScreen(args: state.extra! as GameRouteArgs),
+              GameScreen(
+                args: state.extra is GameRouteArgs
+                    ? state.extra! as GameRouteArgs
+                    : const ResumeGameArgs(),
+              ),
             ),
           ),
           GoRoute(
@@ -61,12 +66,6 @@ final goRouterProvider = Provider<GoRouter>((ref) {
                 _page(context, state, const SettingsScreen()),
           ),
           GoRoute(
-            path: AppRoutes.shop,
-            name: AppRouteNames.shop,
-            pageBuilder: (context, state) =>
-                _page(context, state, const PurchaseScreen()),
-          ),
-          GoRoute(
             path: AppRoutes.info,
             name: AppRouteNames.info,
             pageBuilder: (context, state) =>
@@ -82,27 +81,22 @@ final goRouterProvider = Provider<GoRouter>((ref) {
   return router;
 });
 
-/// A cross-fade between pages; no transition at all when the OS asks to
-/// reduce motion.
-CustomTransitionPage<void> _page(
-  BuildContext context,
-  GoRouterState state,
-  Widget child,
-) {
-  final duration = context.motion(AppDimensions.pageMotionMs);
-
-  return CustomTransitionPage(
+/// Platform-native page route: Android 14+ predictive back via
+/// `PageTransitionsTheme` in `hairlineTheme`, Cupertino on iOS/macOS, and a
+/// reduced-motion-aware fade on desktop/web. Uses [NoTransitionPage] when the
+/// OS disables animations so the previous route is unmounted immediately.
+Page<void> _page(BuildContext context, GoRouterState state, Widget child) {
+  if (MediaQuery.disableAnimationsOf(context)) {
+    return NoTransitionPage<void>(
+      key: state.pageKey,
+      name: state.name,
+      child: child,
+    );
+  }
+  return MaterialPage<void>(
     key: state.pageKey,
+    name: state.name,
     child: child,
-    transitionDuration: duration,
-    reverseTransitionDuration: duration,
-    transitionsBuilder: (context, animation, secondaryAnimation, child) {
-      if (duration == Duration.zero) return child;
-      return FadeTransition(
-        opacity: CurveTween(curve: Curves.easeOut).animate(animation),
-        child: child,
-      );
-    },
   );
 }
 
@@ -113,44 +107,26 @@ class RouteErrorScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final p = context.palette;
     final l10n = AppLocalizations.of(context)!;
 
-    return Material(
-      color: p.bg,
-      child: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(AppDimensions.paddingL),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(
-                maxWidth: AppDimensions.column,
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Semantics(
-                    header: true,
-                    child: Text(
-                      l10n.routeErrorTitle,
-                      textAlign: TextAlign.center,
-                      style: AppType.title.copyWith(color: p.fg),
-                    ),
-                  ),
-                  const SizedBox(height: AppDimensions.paddingS),
-                  Text(
-                    l10n.routeErrorMessage,
-                    textAlign: TextAlign.center,
-                    style: AppType.sub.copyWith(color: p.dim),
-                  ),
-                  const SizedBox(height: AppDimensions.paddingXL),
-                  PillButton(
-                    text: l10n.mainMenu,
-                    type: PillButtonType.primary,
-                    onTap: () => context.goNamed(AppRouteNames.home),
-                  ),
-                ],
-              ),
+    return HairlineSurface(
+      child: Center(
+        child: SingleChildScrollView(
+          child: HairlineColumn(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                HairlineRowText(
+                  label: l10n.routeErrorTitle,
+                  sub: l10n.routeErrorMessage,
+                ),
+                const SizedBox(height: HairlineTokens.pad),
+                HairlineActionPill(
+                  label: l10n.mainMenu,
+                  filled: true,
+                  onTap: () => context.goNamed(AppRouteNames.home),
+                ),
+              ],
             ),
           ),
         ),

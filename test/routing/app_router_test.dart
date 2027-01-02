@@ -4,14 +4,13 @@ import 'package:chain_reaction/features/game/presentation/screens/game_screen.da
 import 'package:chain_reaction/features/home/presentation/screens/home_screen.dart';
 import 'package:chain_reaction/features/home/presentation/screens/info_screen.dart';
 import 'package:chain_reaction/features/settings/presentation/screens/settings_screen.dart';
-import 'package:chain_reaction/features/shop/presentation/providers/shop_provider.dart';
-import 'package:chain_reaction/features/shop/presentation/screens/purchase_screen.dart';
 import 'package:chain_reaction/l10n/generated/app_localizations.dart';
 import 'package:chain_reaction/routing/app_router.dart';
 import 'package:chain_reaction/routing/route_args.dart';
 import 'package:chain_reaction/routing/routes.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:hairline/hairline.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 import 'test_app.dart';
@@ -57,28 +56,18 @@ void main() {
     expect(find.byType(SettingsScreen), findsNothing);
   });
 
-  testWidgets('the Shop opened from a locked theme goes back to Settings', (
-    tester,
-  ) async {
-    await pumpMainApp(
-      tester,
-      overrides: [debugUnlockAllThemesProvider.overrideWithValue(false)],
-    );
+  testWidgets('a free theme swatch applies without a Shop', (tester) async {
+    await pumpMainApp(tester);
     await openSettings(tester);
 
-    final locked = find.bySemanticsLabel('Earthy, locked theme');
-    await tester.ensureVisible(locked);
+    final earthy = find.bySemanticsLabel('Earthy theme');
+    await tester.ensureVisible(earthy);
     await tester.pump();
-    await tester.tap(locked);
-    await finishTransition(tester);
-    expect(find.byType(PurchaseScreen), findsOneWidget);
+    await tester.tap(earthy);
+    await tester.pump();
 
-    final handled = await tester.binding.handlePopRoute();
-    await finishTransition(tester);
-
-    expect(handled, isTrue);
     expect(find.byType(SettingsScreen), findsOneWidget);
-    expect(find.byType(PurchaseScreen), findsNothing);
+    expect(find.bySemanticsLabel('Shop'), findsNothing);
   });
 
   testWidgets('a sub-page opened with go still sits on top of Home', (
@@ -110,7 +99,6 @@ void main() {
         AppRouteNames.game,
         AppRouteNames.winner,
         AppRouteNames.settings,
-        AppRouteNames.shop,
         AppRouteNames.info,
       ]),
     );
@@ -171,6 +159,18 @@ void main() {
     expect(find.byType(RouteErrorScreen), findsOneWidget);
     expect(find.text('Page not found'), findsOneWidget);
     expect(find.textContaining('Exception'), findsNothing);
+    final errorPill = tester.getRect(
+      find.widgetWithText(HairlinePill, 'Main menu'),
+    );
+    expect(
+      errorPill.width,
+      closeTo(
+        hairlineColumnWidth(
+          tester.view.physicalSize.width / tester.view.devicePixelRatio,
+        ),
+        1,
+      ),
+    );
 
     final l10n = AppLocalizations.of(
       tester.element(find.byType(RouteErrorScreen)),

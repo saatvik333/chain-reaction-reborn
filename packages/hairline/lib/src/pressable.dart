@@ -17,6 +17,9 @@ class HairlinePressable extends StatefulWidget {
     this.inGroup = false,
     this.focusNode,
     this.enabled = true,
+    this.visualPadding = EdgeInsets.zero,
+    this.wash,
+    this.washInset = HairlineTokens.pressInset,
     super.key,
   });
 
@@ -30,6 +33,18 @@ class HairlinePressable extends StatefulWidget {
   final bool inGroup;
   final FocusNode? focusNode;
   final bool enabled;
+
+  /// Insets the wash and focus ring onto the drawn control when the hit
+  /// target is larger than the control.
+  final EdgeInsets visualPadding;
+
+  /// Override for the tap wash. Filled accent controls pass [onAccentText]
+  /// so the highlight stays visible on the black pill.
+  final Color? wash;
+
+  /// Gap between the drawn control and the tap wash. Circles keep
+  /// [HairlineTokens.pressInset]; pill toggles pass a smaller inset.
+  final double washInset;
 
   @override
   State<HairlinePressable> createState() => _HairlinePressableState();
@@ -84,8 +99,14 @@ class _HairlinePressableState extends State<HairlinePressable> {
           child: CustomPaint(
             foregroundPainter: _FeedbackPainter(
               shape: widget.shape,
-              wash: _pressed && widget.shape != HairlineHitShape.area
-                  ? p.fg.withValues(alpha: HairlineTokens.pressWash)
+              visualPadding: widget.visualPadding,
+              washInset: widget.washInset,
+              wash: _pressed
+                  ? (widget.wash ?? p.fg).withValues(
+                      alpha: widget.wash == null
+                          ? HairlineTokens.pressWash
+                          : HairlineTokens.pressWashOnAccent,
+                    )
                   : null,
               ring: _focused ? p.accentStroke : null,
             ),
@@ -98,23 +119,32 @@ class _HairlinePressableState extends State<HairlinePressable> {
 }
 
 class _FeedbackPainter extends CustomPainter {
-  _FeedbackPainter({required this.shape, this.wash, this.ring});
+  _FeedbackPainter({
+    required this.shape,
+    required this.visualPadding,
+    required this.washInset,
+    this.wash,
+    this.ring,
+  });
 
   final HairlineHitShape shape;
+  final EdgeInsets visualPadding;
+  final double washInset;
   final Color? wash;
   final Color? ring;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final rect = Offset.zero & size;
+    final rect = visualPadding.deflateRect(Offset.zero & size);
+    final washRect = rect.deflate(washInset);
     final rrect = switch (shape) {
       HairlineHitShape.circle => RRect.fromRectAndRadius(
-        Rect.fromCircle(center: rect.center, radius: size.shortestSide / 2),
-        Radius.circular(size.shortestSide / 2),
+        Rect.fromCircle(center: rect.center, radius: rect.shortestSide / 2),
+        Radius.circular(rect.shortestSide / 2),
       ),
       HairlineHitShape.pill => RRect.fromRectAndRadius(
         rect,
-        Radius.circular(size.height / 2),
+        Radius.circular(rect.height / 2),
       ),
       HairlineHitShape.area => RRect.fromRectAndRadius(
         rect.deflate(HairlineTokens.focusGap),
@@ -123,7 +153,26 @@ class _FeedbackPainter extends CustomPainter {
     };
 
     final wash = this.wash;
-    if (wash != null) canvas.drawRRect(rrect, Paint()..color = wash);
+    if (wash != null && washRect.width > 0 && washRect.height > 0) {
+      final washShape = switch (shape) {
+        HairlineHitShape.circle => RRect.fromRectAndRadius(
+          Rect.fromCircle(
+            center: washRect.center,
+            radius: washRect.shortestSide / 2,
+          ),
+          Radius.circular(washRect.shortestSide / 2),
+        ),
+        HairlineHitShape.pill => RRect.fromRectAndRadius(
+          washRect,
+          Radius.circular(washRect.height / 2),
+        ),
+        HairlineHitShape.area => RRect.fromRectAndRadius(
+          washRect,
+          const Radius.circular(10),
+        ),
+      };
+      canvas.drawRRect(washShape, Paint()..color = wash);
+    }
 
     final ring = this.ring;
     if (ring != null) {
@@ -143,5 +192,9 @@ class _FeedbackPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_FeedbackPainter old) =>
-      old.shape != shape || old.wash != wash || old.ring != ring;
+      old.shape != shape ||
+      old.visualPadding != visualPadding ||
+      old.washInset != washInset ||
+      old.wash != wash ||
+      old.ring != ring;
 }

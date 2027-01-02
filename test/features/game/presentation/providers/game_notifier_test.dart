@@ -42,6 +42,7 @@ GameState gameWith(
   return game.copyWith(
     grid: grid,
     turnCount: turnCount,
+    totalMoves: turnCount,
     currentPlayerIndex: currentPlayerIndex,
   );
 }
@@ -92,8 +93,8 @@ void main() {
       expect(game(), isNull);
     });
 
-    test('initGame starts on the requested board, saves it and refreshes '
-        'savedGameProvider', () async {
+    test('initGame starts on the requested board without writing a 0-move '
+        'save, and saves after the first move', () async {
       container.listen(savedGameProvider, (_, _) {});
       expect(container.read(savedGameProvider), isNull);
 
@@ -103,8 +104,24 @@ void main() {
       expect(game()!.rows, 8);
       expect(game()!.cols, 5);
       expect(game()!.currentPlayer.id, 'player_1');
+      expect(repository.savedState, isNull);
+      expect(container.read(savedGameProvider), isNull);
+
+      notifier().placeAtom(0, 0);
+      await settle();
       expect(repository.savedState, game());
       expect(container.read(savedGameProvider), game());
+    });
+
+    test('invalidate(gameProvider) does not crash with LateInitializationError',
+        () async {
+      notifier().initGame([human(1), human(2)], gridSize: 'small');
+      await settle();
+      container.invalidate(gameProvider);
+      expect(container.read(gameProvider), isNull);
+      notifier().initGame([human(1), human(2)], gridSize: 'small');
+      await settle();
+      expect(game()!.rows, 8);
     });
 
     test('loadSavedGame returns false when nothing is saved', () {
@@ -261,7 +278,11 @@ void main() {
 
     test('flight time is zero when motion is reduced', () async {
       final orbs = {(0, 0): ('player_1', 1)};
-      repository.savedState = gameWith([human(1), human(2)], orbs: orbs);
+      repository.savedState = gameWith(
+        [human(1), human(2)],
+        orbs: orbs,
+        turnCount: 1,
+      );
       notifier().loadSavedGame();
 
       notifier()
@@ -414,7 +435,7 @@ void main() {
 
       expect(game()!.currentPlayer.id, 'player_1');
       expect(orbCount(game()!), 0);
-      expect(repository.savedState, game());
+      expect(repository.savedState, isNull);
     });
 
     test('against the computer takes back both moves', () async {

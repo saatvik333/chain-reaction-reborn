@@ -30,6 +30,8 @@ class HairlinePalette {
     final fgI = fg.toARGB32();
     final accentI = accent.toARGB32();
     final onAccentI = onAccent.toARGB32();
+    final dangerBase = dark ? 0xFFE5534B : 0xFFC62828;
+    final dangerPole = dark ? _paper : _ink;
     return HairlinePalette._(
       name: name,
       dark: dark,
@@ -42,6 +44,8 @@ class HairlinePalette {
       accentText: Color(_accentText(bgI, fgI, accentI, 4.5)),
       onAccentText: Color(_onAccentText(onAccentI, accentI, 4.5)),
       accentStroke: Color(_accentStroke(bgI, fgI, accentI, 3)),
+      controlBorder: Color(toward(line.toARGB32(), fgI, bgI, 3)),
+      dangerText: Color(toward(dangerBase, dangerPole, bgI, 4.5)),
     );
   }
 
@@ -57,6 +61,8 @@ class HairlinePalette {
     required this.accentText,
     required this.onAccentText,
     required this.accentStroke,
+    required this.controlBorder,
+    required this.dangerText,
   });
 
   final String name;
@@ -71,6 +77,15 @@ class HairlinePalette {
   final Color onAccentText;
   final Color accentStroke;
 
+  /// `line` lifted to at least 3:1 on `bg` (4.5:1 high contrast) for
+  /// interactive control outlines (pills, steppers, segments, swatches,
+  /// sheets) per WCAG 2.2 SC 1.4.11.
+  final Color controlBorder;
+
+  /// High-contrast semantic red for destructive action foregrounds: at least
+  /// 4.5:1 on `bg` (7:1 in [contrasted]).
+  final Color dangerText;
+
   /// High-contrast variant: same name, bg and accent; raised bars as in Java.
   HairlinePalette contrasted() {
     final bgI = bg.toARGB32();
@@ -78,6 +93,7 @@ class HairlinePalette {
         ? _ink
         : _paper;
     final f = toward(fg.toARGB32(), pole, bgI, 7);
+    final dangerBase = dark ? 0xFFE5534B : 0xFFC62828;
     return HairlinePalette._(
       name: name,
       dark: dark,
@@ -90,6 +106,8 @@ class HairlinePalette {
       accentText: Color(_accentText(bgI, pole, accent.toARGB32(), 7)),
       onAccentText: Color(_onAccentText(onAccent.toARGB32(), accent.toARGB32(), 7)),
       accentStroke: Color(_accentStroke(bgI, f, accent.toARGB32(), 4.5)),
+      controlBorder: Color(toward(line.toARGB32(), f, bgI, 4.5)),
+      dangerText: Color(toward(dangerBase, pole, bgI, 7)),
     );
   }
 
@@ -109,6 +127,8 @@ class HairlinePalette {
       accentText: mix(a.accentText, b.accentText, t),
       onAccentText: mix(a.onAccentText, b.onAccentText, t),
       accentStroke: mix(a.accentStroke, b.accentStroke, t),
+      controlBorder: mix(a.controlBorder, b.controlBorder, t),
+      dangerText: mix(a.dangerText, b.dangerText, t),
     );
   }
 
@@ -125,7 +145,9 @@ class HairlinePalette {
       other.onAccent == onAccent &&
       other.accentText == accentText &&
       other.onAccentText == onAccentText &&
-      other.accentStroke == accentStroke;
+      other.accentStroke == accentStroke &&
+      other.controlBorder == controlBorder &&
+      other.dangerText == dangerText;
 
   @override
   int get hashCode => Object.hash(
@@ -140,6 +162,8 @@ class HairlinePalette {
     accentText,
     onAccentText,
     accentStroke,
+    controlBorder,
+    dangerText,
   );
 }
 

@@ -15,11 +15,13 @@ void main() {
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
     prefs = await SharedPreferences.getInstance();
-    saved = const GameRules().initializeGame(
-      [human(1), human(2)],
-      gridSize: 'small',
-      startTime: DateTime(2025),
-    );
+    saved = const GameRules()
+        .initializeGame(
+          [human(1), human(2)],
+          gridSize: 'small',
+          startTime: DateTime(2025),
+        )
+        .copyWith(totalMoves: 1);
   });
 
   /// A container reading the save through the real repository.
@@ -39,6 +41,12 @@ void main() {
 
     // No await between creating the container and reading it.
     expect(containerOnPrefs().read(savedGameProvider), saved);
+  });
+
+  test('a 0-move untouched board is not offered', () async {
+    await GameRepositoryImpl(prefs).saveGame(saved.copyWith(totalMoves: 0));
+
+    expect(containerOnPrefs().read(savedGameProvider), isNull);
   });
 
   test('a finished game is not offered', () async {
