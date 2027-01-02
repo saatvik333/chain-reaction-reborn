@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:developer';
 
 import 'package:chain_reaction/core/presentation/widgets/desktop_integration_wrapper.dart';
+import 'package:chain_reaction/core/services/desktop_window.dart';
 import 'package:chain_reaction/core/services/platform_support.dart';
 import 'package:chain_reaction/core/theme/app_palette_scope.dart';
 import 'package:chain_reaction/core/theme/material_theme.dart';
@@ -18,7 +19,6 @@ import 'package:flutter_displaymode/flutter_displaymode.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:window_manager/legacy.dart';
 
 /// Shortest side (in logical pixels) from which a screen counts as a tablet.
 const double _tabletShortestSide = 600;
@@ -28,7 +28,7 @@ Future<void> main() async {
 
   unawaited(SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge));
 
-  if (isDesktopPlatform) await _showDesktopWindow();
+  if (isDesktopPlatform) await showDesktopWindow();
 
   final prefs = await _loadPreferences();
 
@@ -42,24 +42,6 @@ Future<void> main() async {
   runApp(
     UncontrolledProviderScope(container: container, child: const MainApp()),
   );
-}
-
-Future<void> _showDesktopWindow() async {
-  await windowManager.ensureInitialized();
-
-  const windowOptions = WindowOptions(
-    size: Size(1024, 768),
-    minimumSize: Size(800, 600),
-    center: true,
-    backgroundColor: Colors.transparent,
-    skipTaskbar: false,
-    title: 'Chain Reaction Reborn',
-  );
-
-  await windowManager.waitUntilReadyToShow(windowOptions, () async {
-    await windowManager.show();
-    await windowManager.focus();
-  });
 }
 
 /// Opens the preferences store; falls back to an in-memory one when the

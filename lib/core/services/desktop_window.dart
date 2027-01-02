@@ -1,5 +1,9 @@
+import 'package:chain_reaction/core/services/desktop_window_stub.dart'
+    if (dart.library.io) 'package:chain_reaction/core/services/desktop_window_io.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:window_manager/legacy.dart';
+
+export 'package:chain_reaction/core/services/desktop_window_stub.dart'
+    if (dart.library.io) 'package:chain_reaction/core/services/desktop_window_io.dart';
 
 /// Desktop window actions used by the menu bar and shortcuts.
 ///
@@ -11,20 +15,6 @@ abstract class DesktopWindow {
   Future<bool> isFullScreen();
 
   Future<void> setFullScreen(bool value);
-}
-
-/// The real window, through `window_manager`.
-class PluginDesktopWindow implements DesktopWindow {
-  const PluginDesktopWindow();
-
-  @override
-  Future<void> close() => windowManager.close();
-
-  @override
-  Future<bool> isFullScreen() => windowManager.isFullScreen();
-
-  @override
-  Future<void> setFullScreen(bool value) => windowManager.setFullScreen(value);
 }
 
 final desktopWindowProvider = Provider<DesktopWindow>(
